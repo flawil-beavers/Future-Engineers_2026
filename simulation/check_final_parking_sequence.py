@@ -23,6 +23,8 @@ def fixture_source():
     fixture=fixture.replace('void resetState(){',
         'void resetHostServo();\nvoid resetState(){resetHostServo();')
     path=(ROOT/'src/obstacle_path.cpp').read_text()
+    header=(ROOT/'include/final_parking.h').read_text()
+    fixture+=block(header,header.index('enum class ParkingApproach'))+';\n'
     fixture+=block(path,path.index('bool obstacle_path_parking_approach_target('))
     fixture+=r'''
 #include <sstream>
@@ -110,6 +112,58 @@ bool get_tof_diagnostic_snapshot(TofSensor sensor,TofDiagnosticSnapshot &s){
 def main():
     fixture=fixture_source()
     fixture+=r'''
+bool checkCwRailCaptureLog67(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();park::final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanPhase=5;park::scanFieldSign=-1;
+ park::measuredFixedInsideX=560.3f;park::measuredMovingInsideX=316.55f;
+ park::latestWallPose={199.0f,-1212.4f,180.0f};
+ park::latestWallRange=263.0f;park::stoppedWallFrames=3;
+ if(!park::applyScanLocalization()||fabsf(park::captureTargetX-201.25f)>0.1f)return false;
+ PositionEstimate offset{186.7f,-1205.4f,176.1f};
+ PositionEstimate corrected{park::captureTargetX,park::parkingScanLineY(),180.0f};
+ const bool nominal=!park::cwFirstEntryArcClear(offset)&&park::cwFirstEntryArcClear(corrected);
+ park::measuredFixedInsideX=560.3f;park::measuredMovingInsideX=316.55f;
+ park::cwClearMovingInsideX=306.55f;
+ const bool refined=park::applyScanLocalization()&&fabsf(park::captureTargetX-191.25f)<0.1f;
+ const bool ok=nominal&&refined;
+ std::cout<<"LOG67 CW rail capture "<<(ok?"PASS":"FAIL")<<"\n";
+ return ok;
+}
+
+bool checkCloseCwWallLog70(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();park::final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(const int seat:{0,4,8,13,16,19})seats[seat].confirmed=true;
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=-1;
+ park::scanArmed=park::scanLineEstablished=true;park::state=park::FP_SCAN_DRIVE;
+ hostTime=1000;park::stateStartMs=hostTime;encoder=0;stop(false);framePeriod=30;
+ hostPose={912.4f,-1210.3f,185.7f};truePose=hostPose;truePose.y_mm-=84.0f;
+ hostWallRangeOverride=park::expectedOuterWallRange(TOF_LEFT,truePose);
+ park::final_parking_update(-1);
+ const bool waiting=park::state==park::FP_SCAN_DRIVE&&!park::cwCloseWallRecovery;
+ hostTime+=60;park::final_parking_update(-1);
+ const bool held=park::state==park::FP_SCAN_ALIGN_BRAKE&&dc_state==DC_HOLDING&&
+  fabsf(hostPose.y_mm-truePose.y_mm)<2.0f;
+ hostWallRangeOverride=NAN;
+ for(int tick=0;tick<1400&&park::state!=park::FP_SCAN_SETTLE&&!park::final_parking_aborted();++tick){
+  hostTime+=20;park::final_parking_update(-1);steer(set_degree);
+  if(dc_state==DC_ENABLED){
+   const float ds=command*.02f;encoder+=ds;
+   park::advanceParkingPose(hostPose,steeringCommand,ds);
+   park::advanceParkingPose(truePose,steeringCommand,ds);
+  }
+ }
+ const bool ok=waiting&&held&&park::state==park::FP_SCAN_SETTLE&&park::linePoseReady(truePose,park::parkingScanLineY());
+ std::cout<<"LOG70 CW minimum wall range "<<(ok?"PASS":"FAIL")
+  <<" waiting/held/state="<<waiting<<"/"<<held<<"/"<<int(park::state)
+  <<" error_y="<<truePose.y_mm-park::parkingScanLineY()<<"\n";
+ if(!ok)std::cout<<robot_logger.lines.str();
+ return ok;
+}
+
 bool checkLoggedCapture(int dir){
  namespace park=parking_module;
  routeTurnSign=dir;resetState();baseline();park::final_parking_reset();park::routeTurnSign=dir;
@@ -212,6 +266,51 @@ bool checkCcwRailApproachLog28(){
  std::cout<<"LOG28 progressive approach max_servo="<<maximum<<" "
   <<(ok?"PASS":"FAIL")<<" clear_x="<<clearX<<" state="<<int(park::state)<<"\n";
  if(!ok)std::cout<<robot_logger.lines.str();
+ return ok;
+}
+
+bool checkEarlyCwWallRegistration(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();park::final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=1;
+ park::state=park::FP_LEFT_TO_WALL;
+ hostTime=1000;park::stateStartMs=hostTime;framePeriod=30;encoder=0;stop(false);
+ hostPose={-180.0f,park::parkingScanLineY()+42.0f,178.0f};
+ truePose=hostPose;truePose.y_mm-=39.0f;
+ hostWallRangeOverride=park::expectedOuterWallRange(TOF_LEFT,truePose);
+ park::final_parking_update(-1);
+ const bool waiting=park::state==park::FP_LEFT_TO_WALL&&!park::scanWallRegistered;
+ hostTime+=60;
+ park::final_parking_update(-1);
+ hostWallRangeOverride=NAN;
+ return waiting&&park::scanWallRegistered&&fabsf(hostPose.y_mm-truePose.y_mm)<2.0f;
+}
+
+bool checkRollingWallTrimLog62(){
+ namespace park=parking_module;
+ routeTurnSign=1;resetState();baseline();park::final_parking_reset();
+ park::routeTurnSign=1;park::outerSensor=TOF_RIGHT;
+ park::state=park::FP_CORNER_TO_WALL;
+ park::scanWallRegistered=park::scanLineEstablished=true;
+ hostTime=1000;framePeriod=30;
+ hostPose={-658.8f,-1207.3f,0.4f};
+ truePose=hostPose;truePose.y_mm+=35.0f;
+ hostWallRangeOverride=park::expectedOuterWallRange(TOF_RIGHT,truePose);
+ const float initialY=hostPose.y_mm;
+ const bool waiting=!park::updateOuterWallReference(false) && hostPose.y_mm==initialY;
+ hostTime+=60;
+ const bool stepped=park::updateOuterWallReference(false) &&
+  fabsf(hostPose.y_mm-initialY-4.0f)<0.1f;
+ for(int frame=0;frame<20;++frame){
+  hostTime+=60;
+  park::updateOuterWallReference(false);
+ }
+ hostWallRangeOverride=NAN;
+ const bool ok=waiting&&stepped&&fabsf(hostPose.y_mm-truePose.y_mm)<5.0f;
+ std::cout<<"LOG62 rolling wall correction "<<(ok?"PASS":"FAIL")
+  <<" waiting="<<waiting<<" stepped="<<stepped
+  <<" error_mm="<<hostPose.y_mm-truePose.y_mm<<"\n";
  return ok;
 }
 
@@ -400,8 +499,9 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
  }
  std::cout<<"REGISTRATION 5 FAILED 0\n";
  if(!checkMixedStoppedWallLog23())return 1;
- if(!checkCcwRailApproachLog28()||!checkRollingWallLog40())return 1;
- if(!checkLoggedCapture(-1)||!checkLoggedCapture(1))return 1;
+ if(!checkCcwRailApproachLog28()||!checkRollingWallLog40()||!checkEarlyCwWallRegistration()||
+    !checkRollingWallTrimLog62())return 1;
+ if(!checkCwRailCaptureLog67()||!checkCloseCwWallLog70()||!checkLoggedCapture(-1)||!checkLoggedCapture(1))return 1;
 
  for(int dir:{-1,1}){
   for(float yaw:{-11.0f,-10.0f,0.0f,10.0f,11.0f})
@@ -455,7 +555,7 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
     cpp=destination/'check.cpp';exe=destination/'check.exe';cpp.write_text(fixture)
     subprocess.run([shutil.which('g++'),'-std=c++17','-O2','-I',str(ROOT/'include'),'-I',str(ROOT/'local_workspace/later-laps'),str(cpp),'-o',str(exe)],check=True)
     r=subprocess.run([str(exe)],capture_output=True,text=True);(destination/'output.txt').write_text(r.stdout)
-    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('REGISTRATION','LOG23','LOG28','LOG40','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
+    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
     raise SystemExit(r.returncode)
 
 if __name__=='__main__':main()

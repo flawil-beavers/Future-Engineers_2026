@@ -18,6 +18,7 @@ constexpr float PI=3.14159265358979323846f;
 #include "config.h"
 #include "course_map.h"
 #include "obstacle_path.h"
+#include "obstacle_section_layout.h"
 #include "position_estimator.h"
 using std::isfinite;
 struct NullLog{template<class T>void print(T){} template<class T>void print(T,int){}
@@ -37,21 +38,33 @@ bool greenSeatCandidateThisFrame[OBSTACLE_SEAT_COUNT]={};
 uint32_t greenSeatCandidateLastSeenMs[OBSTACLE_SEAT_COUNT]={};
 uint8_t completedLaps=0;bool parkingEntryActive=true,parkingEntryObserving=true;
 int8_t routeTurnSign=1;
-bool parkingEntryScouting=false;
-constexpr int CORNER_VIEW_IDLE=0;int cornerViewPhase=0,cornerViewStation=-1;
+bool parkingEntryScouting=false,parkingEntryJoining=false,parkingEntryConnectorActive=false,parkingEntryTestHold=false;
+constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_LOCKED=8;
+int cornerViewPhase=0,cornerViewStation=-1;
+int sectionLayoutMode=OBSTACLE_SECTION_LAYOUT_OFFICIAL;
+bool replayInference=false;
 int8_t parkingEntryTargetStation=2;uint32_t clockMs=1000;
 uint32_t millis(){return clockMs;}
-bool stationResolved(uint8_t){return false;}
+uint8_t sectionInferredEmpty(uint8_t);
+bool stationDirectlyResolved(uint8_t);
+bool stationResolved(uint8_t station){
+ return replayInference&&(stationDirectlyResolved(station)||
+  (sectionInferredEmpty(station/3)&(1U<<(station%3))));
+}
 int visibleSeat=5;float visibleRange=309, visibleBearing=0.0f;
-bool seatComfortablyVisible(uint8_t seat,const PositionEstimate &){return seat==visibleSeat;}
+bool seatComfortablyVisible(uint8_t seat,const PositionEstimate &){
+ return seat==visibleSeat && visibleRange>=OBSTACLE_DISCOVERY_VIEW_MIN_MM &&
+  visibleRange<=OBSTACLE_DISCOVERY_VIEW_MAX_MM;
+}
 void seatCameraGeometry(uint8_t,const PositionEstimate &,float &bearing,float &range){bearing=visibleBearing;range=visibleRange;}
 bool unmappedForegroundBlocksClear(const Blob *raw,const ObstacleObservationResult &,float,float){return raw!=nullptr;}
 bool rejectedBlobBlocksSeatClear(const Blob *raw,float){return raw!=nullptr;}
 bool observationAllowsClearAtGeometry(const ObstacleObservationResult &,float,float){return true;}
 void logParkingStartClearImage(uint8_t,const PositionEstimate &){}
-uint8_t sectionInferredEmpty(uint8_t){return 0;}
 void course_map_record_clear_station(uint8_t,uint8_t,float,float,float,float){}
 '''
+    code += block(source, source.index("uint8_t sectionInferredEmpty("))
+    code += block(source, source.index("bool stationDirectlyResolved("))
     code += block(source, source.index("float wrap180("))
     code += block(source, source.index("bool rejectedGreenBehindSeat("))
     code += block(source, source.index("bool confirmedPillarOccludesSeat("))
@@ -130,6 +143,27 @@ int main(){
  if(discoveryStations[3].clearFrames[0])return 13;
  std::cout<<"LOG18 DEPTH PASS: distant green clears, near green still vetoes EMPTY\n";
 
+ // 74/75: observation of the neighbouring 50 mm RED locks mid-search.
+ // The right row was already directly cleared. The remaining row still
+ // needs real frames, even with the official solitary-middle inference.
+ replayInference=true;routeTurnSign=-1;visibleSeat=6;visibleRange=344;visibleBearing=17;
+ seats[6]={};seats[6].headingDeg=90;
+ seats[8].confirmed=true;seats[8].x=-900;seats[8].y=0;
+ seats[6].x=-900;seats[6].y=-500;
+ pose={-752.8f,-940.1f,96.67f};
+ discoveryStations[3]={};discoveryStations[3].seatObservedClear[1]=true;
+ if(!stationResolved(3)||stationDirectlyResolved(3))return 18;
+ cornerViewPhase=1;cornerViewStation=3;
+ if(stationResolved(3)||!(sectionInferredEmpty(1)&4))return 19;
+ visibleRange=211;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,nullptr);}
+ if(stationDirectlyResolved(3))return 20;
+ visibleRange=344;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,&background);}
+ if(stationDirectlyResolved(3))return 21;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,nullptr);}
+ if(!stationDirectlyResolved(3))return 22;
+ std::cout<<"LOG74/75 ACTIVE STATION PASS: inference cannot suppress direct evidence\n";
 }
 '''
     out = ROOT / "local_workspace" / "green-occupancy-hold-589"

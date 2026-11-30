@@ -9,6 +9,40 @@ namespace parking_start_footprint {
 struct Point { float x, y; };
 struct Quad { Point p[4]; };
 
+constexpr float CHASSIS_HALF_WIDTH_MM = 50.0f;
+
+// Half of the convex hull of robotQuads at zero yaw with both full steering
+// locks and its default racing dimensions. A linear projection reaches its
+// extrema at hull vertices. The other half has mirrored Y coordinates.
+constexpr Point RACING_PASS_HALF_HULL[] = {
+    {-40.0f,25.0f}, {-35.0f,50.0f}, {-21.6f,62.5f},
+    {98.905716f,74.932159f}, {121.071914f,63.371031f},
+    {124.743404f,46.748236f}, {125.0f,25.0f}
+};
+
+struct PassingExtents { float minForward, minSide, maxSide; };
+
+inline PassingExtents racingPassingExtents(float cosine, float sine)
+{
+    PassingExtents result{INFINITY,INFINITY,-INFINITY};
+    const float absCosine=fabsf(cosine),absSine=fabsf(sine);
+    for (const Point &p:RACING_PASS_HALF_HULL)
+    {
+        const float forward=p.x*cosine, side=p.x*sine;
+        const float forwardHalf=p.y*absSine, sideHalf=p.y*absCosine;
+        result.minForward=fminf(result.minForward,forward-forwardHalf);
+        result.minSide=fminf(result.minSide,side-sideHalf);
+        result.maxSide=fmaxf(result.maxSide,side+sideHalf);
+    }
+    return result;
+}
+
+constexpr float straightHalfWidth(float outsideWidth)
+{
+    return outsideWidth*0.5f > CHASSIS_HALF_WIDTH_MM
+        ? outsideWidth*0.5f : CHASSIS_HALF_WIDTH_MM;
+}
+
 inline Quad rectangle(float x, float y, float hx, float hy, float angle) {
     Quad q{};
     const float c = cosf(angle), s = sinf(angle);
@@ -55,7 +89,8 @@ inline void robotQuads(float x, float y, float headingDeg, int wheelSign,
     //the measured rear overhang. Defaults retain the established exit model.
     const float wideRear=fminf(35.0f,rearOverhang);
     const Quad local[6] = {
-        rectangle((110.0f-wideRear)*0.5f,0,(110.0f+wideRear)*0.5f+bodyMargin,50+bodyMargin,0),
+        rectangle((110.0f-wideRear)*0.5f,0,(110.0f+wideRear)*0.5f+bodyMargin,
+                  CHASSIS_HALF_WIDTH_MM+bodyMargin,0),
         rectangle((frontTip-rearOverhang)*0.5f,0,(frontTip+rearOverhang)*0.5f+bodyMargin,25+bodyMargin,0),
         rectangle(0,wheelY,21.6f+bodyMargin,12.5f+bodyMargin,0),
         rectangle(0,-wheelY,21.6f+bodyMargin,12.5f+bodyMargin,0),

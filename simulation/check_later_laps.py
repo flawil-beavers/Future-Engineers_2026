@@ -47,6 +47,8 @@ def later_lap_fixture(source=None):
 constexpr int COURSE_SECTION_COUNT=4,COURSE_STATIONS_PER_SECTION=3;
 constexpr int OBSTACLE_SECTION_LAYOUT_OFFICIAL=0,OBSTACLE_SECTION_LAYOUT_CHECK_ALL=1;
 int sectionLayoutMode=0;
+constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_LOCKED=8;
+int cornerViewPhase=CORNER_VIEW_IDLE,cornerViewStation=0;
 bool parkingEntryActive=false,parkingEntryObserving=false,parkingEntryScouting=false;
 bool parkingEntryJoining=false,parkingEntryTestHold=false,runtimeTestMode=false;
 bool optimizedBuilt=false,lapBoundaryPending=false,lapCountingArmed=false,laterLapPlanRejected=false,lapBoundaryHoldLogged=false,lapFinishPending=false;
@@ -83,6 +85,7 @@ bool obstacle_path_get_planned_clearance(uint8_t,ObstacleClearanceSample&){retur
         'void carryKnownInnerLaneToMiddle(', 'float laterLapBending(', 'void smoothKnownLaterLapRoute(',
         'float laterLapCurvatureSpeed(', 'float laterLapTrackingSpeed(', 'void planLaterLapSpeeds(',
         *(['PathPoint laterLapLookaheadTarget('] if 'PathPoint laterLapLookaheadTarget(' in source else []),
+        *(['bool laterLapAxisOutsideWallReserve('] if 'bool laterLapAxisOutsideWallReserve(' in source else []),
         'bool laterLapTrackedRouteSafe(', 'float laterLapTargetTime(',
         *(['void connectKnownLaterLapRoute('] if 'void connectKnownLaterLapRoute(' in source else []),
         'void shortenKnownInnerRoute(',
@@ -106,6 +109,7 @@ bool obstacle_path_get_planned_clearance(uint8_t,ObstacleClearanceSample&){retur
            'void refineLaterLapStartExit(', 'void refineCcwFirstSeatCorner(', 'void refineCcwGreenRedStraight(']
           if 'void refineLaterLapStartStraight(' in source else []),
         'bool buildOptimizedPath()', 'bool completePendingLap()', 'bool finalCornerVehicleClear(',
+        *(['bool parkingStartStationHasColour('] if 'ParkingApproach obstacle_path_parking_approach()' in source else []),
         'bool recordParkingFinish(', 'void updateProgress(',
         'PathPoint findLookahead(', 'float lapHandoffWeight()',
         'PathPoint lapHandoffTarget(', 'float lapHandoffSpeed(')
@@ -160,6 +164,21 @@ float discoveryCornerMinimum(bool rounded){
  return -1;
 }
 bool stateChecks(){
+ for(int i=0;i<1440;++i){
+  using namespace parking_start_footprint;
+  const float deg=i*.25f,rad=deg*PI/180.0f;
+  const auto hull=racingPassingExtents(cosf(rad),sinf(rad));
+  float f=INFINITY,lo=INFINITY,hi=-INFINITY;
+  for(int steer:{-1,1}){
+   Quad bodies[6];
+   robotQuads(0,0,deg,steer,0,bodies);
+   for(const auto &body:bodies)for(const auto &p:body.p){
+    f=fminf(f,p.x);lo=fminf(lo,p.y);hi=fmaxf(hi,p.y);
+   }
+  }
+  if(fabsf(hull.minForward-f)>.001f||fabsf(hull.minSide-lo)>.001f||
+     fabsf(hull.maxSide-hi)>.001f)return false;
+ }
  const float oldCorner=discoveryCornerMinimum(false),newCorner=discoveryCornerMinimum(true);
  if(oldCorner<=0||newCorner<90||newCorner<oldCorner+25)return false;
  std::cout<<"DISCOVERY corner old/new modeled pillar_mm="<<oldCorner<<"/"<<newCorner<<"\n";
@@ -476,6 +495,24 @@ int main(){
             ',\n  '.join(layouts))
     # baseline() must select the supplied travel direction at runtime.
     fixture = fixture.replace('anchor.heading_deg=180;', 'anchor.heading_deg=routeTurnSign>0?0:180;')
+    if 'bool laterLapAxisOutsideWallReserve(' in source:
+        fixture = fixture.replace(' std::cout<<"STATE PASS\\n";', r'''
+ int fieldProofs=0;
+ for(float x=-1490.f;x<1500.f;x+=47.f)for(float y=-1490.f;y<1500.f;y+=53.f)
+  for(float h:{0.f,23.f,45.f,67.f,90.f,145.f,225.f,315.f}){
+   const float endX=x+OBSTACLE_ROBOT_ENVELOPE_AXIS_FRONT_MM*cosf(h*PI/180);
+   const float endY=y+OBSTACLE_ROBOT_ENVELOPE_AXIS_FRONT_MM*sinf(h*PI/180);
+   for(float floor:{40.f,50.f,55.f}){
+    if(!laterLapAxisOutsideWallReserve(x,y,endX,endY,floor))continue;
+    ObstacleClearanceSample exact{};
+    if(!calculateClearanceAtPose(seats[0],x,y,h,exact)||exact.wallMm<floor)return 8;
+    ++fieldProofs;
+   }
+  }
+ if(!fieldProofs || laterLapAxisOutsideWallReserve(0,-900,NAN,-900,50))return 8;
+ std::cout<<"FIELD GEOMETRY "<<fieldProofs<<" conservative checks PASS\n";
+ std::cout<<"STATE PASS\n";
+''')
     return fixture
 
 

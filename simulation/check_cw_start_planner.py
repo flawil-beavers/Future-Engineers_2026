@@ -98,6 +98,11 @@ void baseline() {
  loopLengthMm=d;initializeSeats();
 }
 int main() {
+ baseline();
+ const PositionEstimate log71{209.8f,-1172.0f,180.8f};
+ if(preflightCwStartArc(log71,parkingEntryScanArcMm()+parkingEntryScoutArcMm())||
+    !preflightCwStartArc(log71,parkingEntryScanArcMm()))return 1;
+ std::cout<<"LOG71 primary arc available after full start rejected\n";
  float x,y,h,returnX,returnY,returnH;int near,middle,far,total=0,failed=0;
  while(std::cin>>x>>y>>h>>near>>middle>>far>>returnX>>returnY>>returnH) {
   baseline();memcpy(livePath,baselinePath,sizeof(PathPoint)*pathLength);

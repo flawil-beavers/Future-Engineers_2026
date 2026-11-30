@@ -6,6 +6,11 @@ ROOT=Path(__file__).resolve().parents[1]
 tree=ast.parse((ROOT/'simulation/check_connector_servo_resume.py').read_text())
 fixture=next(ast.literal_eval(n.value) for n in ast.walk(tree) if isinstance(n,ast.Assign)
              and any(isinstance(t,ast.Name) and t.id=='fixture' for t in n.targets))
+fixture+=r'''
+int servo_last_command=999;
+unsigned long servo_last_command_ms=0;
+unsigned long millis(){return 0;}
+'''
 motor=(ROOT/'src/motor_control.cpp').read_text()
 functions='\n'.join(block(motor,motor.index(s)) for s in (
     'void steer(int angle)','void set_steering(int angle)','void set_speed(int speed)','void stop(bool hold)'))

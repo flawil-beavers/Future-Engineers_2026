@@ -33,6 +33,17 @@ void final_parking_sensor_resume();
 const char *final_parking_trace_phase();
 
 struct PositionEstimate;
+enum class ParkingApproach : uint8_t
+{
+    Unbound,
+    CwCorner,
+    CwAfterRed,
+    CcwCorner,
+    CcwAfterFirstGreen,
+    CcwAfterMiddleGreen,
+};
+
+void final_parking_bind_approach(ParkingApproach approach);
 // Bounded read-only planning during laps2/3; never issues drive commands.
 void final_parking_prepare_approach(int8_t turn_sign,const PositionEstimate &arrival);
 bool final_parking_rolling_ready(const PositionEstimate &pose);

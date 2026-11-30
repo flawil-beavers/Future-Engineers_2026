@@ -13,6 +13,7 @@ pace_helpers='\n'.join(block(s,s.index(signature)) for signature in (
     'float clampFloat(', 'float cappedPathSpeed(', 'float wrap180(',
     'bool traversingInjectedAvoidance(', 'float laterLapCurvatureSpeed(',
     'float laterLapTrackingSpeed(', 'float lap1ClearRouteSpeed(',
+    'bool confirmedStartPass(', 'float confirmedStartPassSpeed(',
     'float parkingConnectorDepartureSpeed('))
 code=r'''
 #include <cstdint>
@@ -37,8 +38,11 @@ bool parkingShortStart(){return shortStart;}
 bool stationResolved(int){return startStationResolved;}
 int completedLaps=0;float curvature=0,steering=0,commandedSpeed=100,startReturnSpeed=INFINITY;
 bool discoveryHolding=false,discoveryBlocked=false,cornerViewAttempted[12]={};
-struct Seat{bool confirmed=false,red=false,injected=false;float pathDistanceMm=0;}seats[24];
+struct CandidateSeat{bool confirmed=false,red=false,injected=false;float pathDistanceMm=0;}seats[24];
+struct ObstacleClearanceSample{float pillarMm=70,wallMm=80;};
+bool calculateClearanceAtPose(const CandidateSeat&,float,float,float,ObstacleClearanceSample&){return true;}
 struct PositionEstimate{float x_mm=0,y_mm=0,heading_deg=0;}pose;
+bool earlyDiscoveryAimCommandSafe(const PositionEstimate&,int){return true;}
 struct PathPoint{float x=0,y=0,distanceMm=0;} baselinePath[1];
 int progressIndex=0;PathPoint *path=baselinePath;
 struct Corner{float pathStartMm=500;} corners[1];
@@ -53,7 +57,7 @@ int routeTurnSign=1;float runtimeSpeedCapMmS=0;
 int discoveryHoldStation=-1,discoveryBlockedStation=-1,cornerViewStation=-1,cornerViewPhase=0,cornerViewObservationTraceCount=0;
 uint32_t nowMs=1000,discoveryHoldStartMs=0,cornerViewPhaseMs=0;
 uint8_t cornerViewExtraTriedMask=0;uint16_t cornerViewSearchCycle=0;
-bool cornerViewForwardTried=false;
+bool cornerViewForwardTried=false,cornerViewApproachTried=false,cornerViewGentleReverse=false;
 uint32_t cornerViewLastNoSafeTraceMs=0,cornerViewLastSearchMs=0;
 float cornerViewRequestedMinRange=0;
 int selectedStation=-1;float selectedForward=335;int motorSpeed=-9;
@@ -106,10 +110,11 @@ int main(){int n=0,bad=0;
  selectedStation=-1;expect(320);
  selectedStation=4;selectedForward=1000;expect(290);
  selectedForward=900;expect(260);
- selectedForward=750;expect(120);
+ selectedForward=750;expect(260);
  selectedForward=1200;
  discoveryScanStation=4;expect(260);discoveryScanStation=-1;
- parkingEntryFarGreenFollowup=true;expect(OBSTACLE_PARKING_ENTRY_JOIN_SPEED_MM_S);
+ parkingEntryFarGreenFollowup=true;startStationResolved=false;
+ expect(OBSTACLE_PARKING_ENTRY_JOIN_SPEED_MM_S);startStationResolved=true;
  parkingEntryFarGreenFollowup=false;
  pose.y_mm=40;expect(260);pose.y_mm=0;
  pose.heading_deg=18;expect(260);pose.heading_deg=INFINITY;expect(260);pose.heading_deg=0;
@@ -122,17 +127,31 @@ int main(){int n=0,bad=0;
  parkingEntryConnectorActive=true;pose.y_mm=-1150;
  for(int sign:{-1,1}){
   routeTurnSign=sign;
-  selectedStation=-1;expect(140);
+  selectedStation=-1;expect(175);
   besideStation=2;expect(80);besideStation=-1;
   selectedStation=4;selectedForward=850;expect(80);
   selectedStation=-1;pose.y_mm=-1200;expect(80);pose.y_mm=-1150;
   startStationResolved=false;expect(80);startStationResolved=true;
-  steering=21;expect(80);steering=0;
+  steering=29;expect(80);steering=0;
  }
  parkingEntryConnectorActive=false;path[0].y=pose.y_mm;
  selectedStation=-1;expect(320);
  besideStation=2;expect(260);besideStation=-1;
  selectedStation=4;selectedForward=750;expect(120);
+ seats[2]={true,true,true,150};
+ selectedForward=660;expect(219);
+ selectedForward=520;expect(120);
+ for(float dt:{.010f,.020f,.050f}){
+  float distance=750,speed=260,accel=0,limit=0;
+  while(distance>460){
+   selectedForward=roundf(distance/OBSTACLE_PATH_SAMPLE_MM)*OBSTACLE_PATH_SAMPLE_MM;
+   update();distance-=DriveProfile::advance(speed,accel,limit,motorSpeed,dt,DEFAULT_ACCELERATION);
+  }
+  ++n;if(speed>122)++bad;
+ }
+ selectedForward=335;expect(0);
+ discoveryHolding=discoveryBlocked=false;discoveryHoldStation=-1;
+ seats[2]={};
  selectedForward=1200;lapCountingArmed=true;expect(260);
  baselinePath[0].y=pose.y_mm=0;shortStart=false;seats[6].injected=true;
  // Model the actual motor ramp across quantized 50 mm route stations.

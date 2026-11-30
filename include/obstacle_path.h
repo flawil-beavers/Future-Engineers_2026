@@ -241,6 +241,8 @@ void obstacle_path_sensor_hold();
 void obstacle_path_sensor_resume();
 
 struct PositionEstimate;
+enum class ParkingApproach : uint8_t;
+ParkingApproach obstacle_path_parking_approach();
 bool obstacle_path_parking_handoff_pose(PositionEstimate &pose,float *distanceMm=nullptr);
 bool obstacle_path_parking_corner_window(const PositionEstimate &pose,bool &wallArc);
 bool obstacle_path_record_parking_finish(const PositionEstimate &pose);

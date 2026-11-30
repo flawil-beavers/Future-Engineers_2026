@@ -89,10 +89,14 @@ struct ParkingExitSegment
 static int parkingExitSegmentSpeed(uint8_t index, float remaining)
 {
     const bool longArc = index >= 3;
+    const bool finalArc = index + 1 == OBSTACLE_PARKING_EXIT_SEGMENT_COUNT;
+    // Start shedding the extra cruise speed early enough for the motor's
+    // jerk-limited profile to reach the original reversal and yaw gates.
     return DriveProfile::approachSpeed(remaining,
         longArc ? OBSTACLE_PARKING_EXIT_LONG_ARC_SPEED : OBSTACLE_PARKING_EXIT_SPEED,
         longArc ? OBSTACLE_PARKING_EXIT_LONG_END_SPEED : OBSTACLE_PARKING_EXIT_SHORT_END_SPEED,
-        longArc ? 16.0f : 10.0f, 180.0f);
+        finalArc ? 22.0f : longArc ? 52.0f : 10.0f,
+        longArc ? 183.0f : 90.0f);
 }
 
 static bool parkingExitMotionSafe(PositionEstimate pose, int steering,
@@ -3385,6 +3389,7 @@ void obstacle_challenge_update(
     if(OBSTACLE_FINAL_PARKING_ENABLED && !OBSTACLE_FIRST_LAP_TEST_ENABLED &&
        !OBSTACLE_THREE_LAP_TEST_ENABLED && obstacle_path_lap()>=1)
     {
+        final_parking_bind_approach(obstacle_path_parking_approach());
         const PositionEstimate pose=get_position_struct();
         bool wallArc=false;
         if (!obstacle_path_complete() &&

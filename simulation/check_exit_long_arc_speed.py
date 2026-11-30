@@ -8,6 +8,9 @@ path = (ROOT/'src/obstacle_path.cpp').read_text()
 exit_speed = block(obstacle, obstacle.index('static int parkingExitSegmentSpeed('))
 scan_speeds = '\n'.join(block(path, path.index(signature)) for signature in (
     'int parkingEntryScoutMotionSpeed(', 'int parkingEntryScanMotionSpeed('))
+departure_speed = '\n'.join(block(path,path.index(signature)) for signature in (
+    'bool confirmedStartPass(', 'float confirmedStartPassSpeed(',
+    'float parkingConnectorDepartureSpeed('))
 at = obstacle.index('    set_speed(segment.direction * parkingExitSegmentSpeed(')
 command = obstacle[at:obstacle.index(';', at)+1]
 run('exit-long-arc-speed', r'''
@@ -44,7 +47,9 @@ int main(){int exitChecks=0,scanChecks=0,scoutChecks=0;
  for(int dir:{-1,1})for(int i=0;i<5;++i)for(float dt:{.010f,.020f,.030f,.040f,.050f}){
   oc_parking_exit_segment=i;segment.direction=dir;
   const int terminal=i<3?80:100;
-  const auto slow=drive(lengths[i],dt,dir,[&](float){return terminal;});
+  const auto slow=drive(lengths[i],dt,dir,[&](float at){
+   return DriveProfile::approachSpeed(lengths[i]-at,i<3?88:115,terminal,i<3?10:16,180);
+  });
   const auto fast=drive(lengths[i],dt,dir,[&](float at){
    update(lengths[i],at);return dir*commanded;
   });
@@ -68,6 +73,67 @@ int main(){int exitChecks=0,scanChecks=0,scoutChecks=0;
  std::cout<<"START MOTION exit/scan/scout "<<exitChecks<<"/"<<scanChecks<<"/"<<scoutChecks
   <<" PASS; max savings s "<<exitGain<<"/"<<scanGain<<"/"<<scoutGain
   <<"; max terminal scan/scout "<<maxScanEnd<<"/"<<maxScoutEnd<<" mm/s\n";
+}
+''')
+
+run('confirmed-departure-speed', r'''
+#include <cassert>
+#include <cstdlib>
+#include <cstdint>
+#include <iostream>
+constexpr int A0=0,A1=1,A2=2;
+constexpr float PI=3.14159265358979323846f;
+#include "drive_profile.h"
+struct PositionEstimate {float x_mm,y_mm,heading_deg;};
+struct PathPoint {float distanceMm;};
+struct CandidateSeat {bool confirmed,injected,red;float pathDistanceMm;};
+struct ObstacleClearanceSample {float pillarMm,wallMm;};
+constexpr int COURSE_STATIONS_PER_SECTION=3;
+CandidateSeat seats[24]{};
+PathPoint baselinePath[40]{};
+bool runtimeTestMode=false,resolved=true,sweepSafe=true;
+int parkingEntryTargetStation=1,pathLength=40,completedLaps=0;
+float loopLengthMm=9000,wallMm=90,pillarMm=80;
+float nextUnknown=-1,runtimeCap=320;
+bool parkingShortStart(){return true;}
+bool stationResolved(int){return resolved;}
+bool earlyDiscoveryAimCommandSafe(const PositionEstimate&,int){return sweepSafe;}
+bool calculateClearanceAtPose(const CandidateSeat&,float,float,float,ObstacleClearanceSample &sample){
+ sample={pillarMm,wallMm};return true;
+}
+float cyclicDistanceForward(float from,float to){return fmodf(to-from+loopLengthMm,loopLengthMm);}
+int nearestPathIndex(const PathPoint*,float,float,int,int){return 4;}
+int nearestUpcomingUnresolvedStation(float &distance,int,float){
+ distance=nextUnknown;return nextUnknown<0 ? -1 : 4;
+}
+float cappedPathSpeed(float speed){return fminf(speed,runtimeCap);}
+'''+departure_speed+r'''
+int main(){
+ PositionEstimate clear{0,-1100,0},nearRails{0,-1190,0};
+ assert(parkingConnectorDepartureSpeed(80,clear,24)==175);
+ resolved=false;assert(parkingConnectorDepartureSpeed(80,clear,24)==80);
+ resolved=true;
+ assert(parkingConnectorDepartureSpeed(80,nearRails,24)==80);
+ assert(parkingConnectorDepartureSpeed(80,clear,29)==80);
+ nextUnknown=OBSTACLE_LOOK_START_MM;
+ assert(parkingConnectorDepartureSpeed(80,clear,24)==80);
+ nextUnknown=OBSTACLE_LOOK_START_MM+160;
+ assert(parkingConnectorDepartureSpeed(80,clear,24)==175);
+ runtimeCap=120;assert(parkingConnectorDepartureSpeed(80,clear,24)==120);
+ runtimeCap=320;nextUnknown=660;
+ seats[2]={true,false,true,200};
+ assert(parkingConnectorDepartureSpeed(80,clear,30)==80);
+ seats[2].injected=true;
+ assert(parkingConnectorDepartureSpeed(80,clear,30)==175);
+ assert(confirmedStartPassSpeed(260,120,660)>200);
+ assert(confirmedStartPassSpeed(260,120,520)==120);
+ assert(parkingConnectorDepartureSpeed(80,clear,39)==80);
+ sweepSafe=false;assert(parkingConnectorDepartureSpeed(80,clear,30)==80);
+ sweepSafe=true;wallMm=49;assert(parkingConnectorDepartureSpeed(80,clear,30)==80);
+ wallMm=90;pillarMm=44;assert(parkingConnectorDepartureSpeed(80,clear,30)==80);
+ pillarMm=80;seats[2].red=false;
+ assert(parkingConnectorDepartureSpeed(80,clear,30)==175);
+ std::cout<<"CONFIRMED DEPARTURE SPEED 16 PASS\n";
 }
 ''')
 

@@ -1405,3 +1405,56 @@ Complete originals verified by SHA-256. The tester confirmed the same physical l
 | [20261122_log_56_ccw.txt](20261122_log_56_ccw.txt) | 82584 | 224ba6b92a158136cd4b9d63f8e375291f857b267a14bec43561a32e5b2dc287 | CCW. Seat 16 confirmed ordinary RED. Gyro restarted later in S3; manually paused. |
 | [20261122_log_57_ccw.txt](20261122_log_57_ccw.txt) | 3887 | 5594a2762727a05b34b9ee96a7058abe696bc4924b6d732d3bce6f9df4857a26 | CCW. Complete but stopped during exit after 1.537 seconds. |
 | [20261122_log_58_ccw.txt](20261122_log_58_ccw.txt) | 82676 | 8b9864c0e7d4a215677fc0e02c955c90a898e33edc3e79195e4a02ff0c0ca553 | CCW. Seat 16 correctly stored as 50 mm visible RED, effective GREEN. The S3 observation retreat repeatedly paused for gyro recovery and locked at 179.1 of 180 mm. |
+
+## 2026-11-26 logs 59–62
+
+Originals were copied from PHILIPP and verified by SHA-256. The four higher-timestamp files 39–42 were byte-identical to the 2026-11-21 archive. Logs 59–62 share the corner/connector stamp 2026-11-26 14:38:20. The two full runs identify parking as `20261126_prepared_scan`.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261126_log_59_cw.txt](20261126_log_59_cw.txt) | 88353 | 45909f15213e4eba059c90f3b7ba2ce17dd01b282e6746ace290773ec3d49c97 | Lap 1 stall, 4.8 mm in 1017 ms at 120 mm/s target, then manual pause. |
+| [20261126_log_60_cw.txt](20261126_log_60_cw.txt) | 91037 | bda0f3c09c930ba3036e05e30dd987ad03e16b8487e5ce220e118279bc80a197 | S2 station 0 recovery requested 180 mm reverse; repeated gyro restarts before manual pause. |
+| [20261126_log_61_ccw.txt](20261126_log_61_ccw.txt) | 155483 | 2ccce16bc7b6a33064a1f43b754f11e06db6c93075a376d12eacd7a121a8eb44 | Three laps and completed parking. |
+| [20261126_log_62_ccw.txt](20261126_log_62_ccw.txt) | 145677 | 2ed359d2955badf1b5a8e7b1489121091c40c44114b8f2c87cc9ec903c8eeccc | Three laps; stopped wall reference rejected after increasing lateral disagreement during parking. |
+
+## 2026-11-26 logs 63–66
+
+Complete original files were copied from the test stick and the portable copies were verified by SHA-256. The completed CCW run reports parking revision `20261126_rolling_wall_trim`.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261126_log_63_cw.txt](20261126_log_63_cw.txt) | 116550 | b1bb4e192e53ac8b54e2f5efb2c184b4b6d0369a54e701ecb65ba497100e7b28 | CW corner selected, repeated roughly 24 ms preflight rejections, then stopped-merge clearance abort. |
+| [20261126_log_64_ccw.txt](20261126_log_64_ccw.txt) | 159952 | ca701508fb2629ae4cc2348fd2f5f11972766aacd5d63067f06c8bc6d961dff2 | Rolling CCW handoff and four-stroke entry, then final containment rejected. |
+| [20261126_log_65_ccw.txt](20261126_log_65_ccw.txt) | 83415 | 107be9e1d0dfb5f60ca80004aa5fe47e4356df18bc0156e87e032b87964c2d48 | Ended in lap 1 before final parking. |
+| [20261126_log_66_cw.txt](20261126_log_66_cw.txt) | 116559 | 3cd08538c6a6a25b68541f75c144a7a1d4238db531111f1546dd0e748446f405 | CW corner selected, ten roughly 24 ms preflight rejections; stopped at 181.6/-819.4/151.1 before clearance abort. |
+
+## 2026-11-26 log 67
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261126_log_67_cw.txt](20261126_log_67_cw.txt) | 139942 | 6e3be97d130aca23054d93461802fd93a18b3f3100d076846eeef5109acc7485 | CW rolling corner handoff on `20261126_corner_wall_staging`. Capture stopped at x=201.7 mm for a 201.22 mm target. Tester reports left rear wheel contacted the pink rail. Fixed step 1 stalled at heading 143.9 degrees before the 47-degree turn completed. |
+
+## 2026-11-26 logs 68–72
+
+The tester reports the same field layout across these runs. Original files copied and verified by SHA-256. All five carry parking-exit build stamp 19:37:04. Runs 69 and 70 reached the parking revision marker and report `20261126_corner_wall_staging`.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261126_log_68_ccw.txt](20261126_log_68_ccw.txt) | 94990 | d98ae81d9883f738d5174d7d07522a08415413e99336083cb22a6b1b39d7f712 | One gyro restart. Later stopped on S0 station 0 after straight retreat and one extra viewpoint. |
+| [20261126_log_69_ccw.txt](20261126_log_69_ccw.txt) | 149790 | fb77a5cd76569e29571274ce20a079e4d94076b6373c6ac9663d9b85ffcbd617 | Completed three laps and four parking strokes. Final containment rejected. No gyro restart. |
+| [20261126_log_70_cw.txt](20261126_log_70_cw.txt) | 123188 | 47aa7ceb269dc38e57feed5375d98ebc3f5428a87638f8d119c586c8082301a8 | Rolling CW parking approach. Near-parallel wall ToF 165–175 mm versus about 255 mm predicted. Stopped progressing before marker acquisition. |
+| [20261126_log_71_cw.txt](20261126_log_71_cw.txt) | 35827 | 4107fe90587520da5fb1deb3ed53ea5b11f4af9642a9f6bad9eff7e3e4c4b2bd | Exit completed. Combined initial scan/scout footprint rejected. No gyro restart. |
+| [20261126_log_72_cw.txt](20261126_log_72_cw.txt) | 90593 | a55f2daf6f31baecd6413b6e1fb8fb8db8b60bbbe4ba47f10685a81efd14b692 | Eight gyro report timeouts and restarts in lap 1. Each recovered sufficiently to resume. |
+
+## 2026-11-30 ingestion of logs 73–78
+
+Complete originals verified by SHA-256. All six carry the November 26 19:37:04 parking-exit firmware stamp. The four that reached parking identify its revision as `20261126_corner_wall_staging`. November 30 is the archive date.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_73_cw.txt](20261130_log_73_cw.txt) | 135132 | 63948797473f9a096b7d665b18f9b41d8cd8def9a17107bee1b0ad1e55daf60f | CW rolling approach. ToF about 192 mm versus 257 mm predicted. Lost progress before marker registration. |
+| [20261130_log_74_cw.txt](20261130_log_74_cw.txt) | 83211 | 22ee930cf4712bcffbc13b9609e41049ef9428d856de375025462a8e92655648 | S1 station 0 unresolved after three reverse viewpoints. |
+| [20261130_log_75_cw.txt](20261130_log_75_cw.txt) | 82910 | 00b7101b08035e4b5816d10b17396adf8f0df94ae300a3309acb6150a32fdb4c | Same S1 station 0 recovery sequence and unresolved hold. |
+| [20261130_log_76_cw.txt](20261130_log_76_cw.txt) | 119118 | 84630f1719479d64ef98209cbec12ba78ed5c9b3020a28e16e506eb1566779e6 | CW rolling approach. ToF approximately 181–186 mm versus 258 mm predicted. Lost progress before marker registration. |
+| [20261130_log_77_ccw.txt](20261130_log_77_ccw.txt) | 151182 | a5db5efe5dc06368582e2ba8629a69beb8da7053b618f46835a7e9527028af44 | One gyro restart in lap 1. Parking stopped on first fixed turn for lack of progress. |
+| [20261130_log_78_ccw.txt](20261130_log_78_ccw.txt) | 155320 | 498f323fdc926cafd9e70f27b718be88bb4ca6f639f447d72ba18632dec4927b | Drive watchdog stopped final alignment after 3.2 mm of movement in 1003 ms. |

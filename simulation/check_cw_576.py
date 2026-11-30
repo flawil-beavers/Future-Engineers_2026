@@ -21,7 +21,7 @@ struct PositionEstimate {float x_mm=0,y_mm=0,heading_deg=0;};
 struct Seat {float y=0;bool confirmed=false;};Seat seats[24];
 struct Discovery {bool observedClear=false;};Discovery discoveryStations[12];
 struct Log {template<class T>void print(T){}template<class T>void println(T){}} Serial;
-bool parkingCcwShortStart=false,parkingEntryPrimaryRetryUsed=false,
+bool parkingCwShortStart=true,parkingCcwShortStart=false,parkingEntryPrimaryRetryUsed=false,
  parkingEntryTestHold=false,parkingEntryScouting=false,servo_disabled=true;
 int parkingEntryTargetStation=1,parkingEntryScoutStation=-1,parkingEntryScoutPhase=0,
  discoveryScanStation=-1,discoveryScanSide=-1,routeTurnSign=-1,joins=0,retries=0;
@@ -32,7 +32,8 @@ float parkingEntryScoutArcMm(){return 130;}
 void set_steering(int){}void steer(int){}
 void armParkingEntryConnectorFromPose(const PositionEstimate &){++joins;}
 void startParkingEntryPrimaryRetry(){++retries;}
-bool preflightParkingEntryScout(const PositionEstimate &,uint8_t){return true;}
+float maximumScoutTravel=130;
+bool preflightParkingEntryScout(const PositionEstimate &,uint8_t,float travel){return travel<=maximumScoutTravel;}
 uint8_t sectionInferredEmpty(uint8_t section){return section==0&&seats[2].confirmed?5:0;}
 '''
     for sig in ('bool stationDirectlyResolved(', 'bool stationResolved(', 'void startParkingEntryScout('):
@@ -62,6 +63,10 @@ int main(){
   startParkingEntryScout(PositionEstimate{});
   if(parkingEntryTestHold||retries!=1||joins||!parkingEntryPrimaryRetryUsed)return 4;
  }
+ parkingCcwShortStart=false;discoveryStations[0].observedClear=false;
+ maximumScoutTravel=100;
+ startParkingEntryScout(PositionEstimate{});
+ if(!parkingEntryScouting||parkingEntryTestHold||parkingEntryScoutTargetMm!=90)return 5;
  std::cout<<"576 inferred-empty transition scouts; direct-clear/confirmed bypasses; missing primary retries PASS\n";
 }
 '''

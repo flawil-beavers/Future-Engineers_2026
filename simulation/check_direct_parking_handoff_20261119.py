@@ -10,8 +10,9 @@ s=fixture_source()+'\nbool rollingFinishAllowed=false;\nbool obstacle_path_parki
 s=s.replace('uint32_t micros(){return 0;}',
             'uint32_t clockUs=1,checkCostUs=0; uint32_t micros(){clockUs+=checkCostUs;return clockUs;}')
 for fn in ('bool obstacle_path_parking_handoff_pose(', 'void obstacle_path_allow_rolling_finish(',
-           'bool obstacle_path_record_parking_finish(', 'bool parkingStartStationHasColour(',
-           'bool parkingCanUseWallArc(', 'bool obstacle_path_parking_corner_window(', 'float parkingFinishSpeed('):
+           'bool obstacle_path_record_parking_finish(', 'ParkingApproach obstacle_path_parking_approach(',
+           'bool parkingCanUseWallArc(', 'float parkingWallArcEnd(', 'bool obstacle_path_parking_corner_window(',
+           'float parkingFinishSpeed('):
     s+=block(path,path.index(fn))+'\n'
 oc=Path('src/obstacle.cpp').read_text()
 finish=block(path,path.index('    if (finished)',path.index('void obstacle_path_update(')))
@@ -26,22 +27,49 @@ void obstacle_path_update(bool){finished=true;
 s+='void dispatchHandoff(){using namespace parking_module;\n'+oc[start:end]+'}\n'
 s+=r'''
 using namespace parking_module;
-bool checkWallRoute(int dir, int startSeat, unsigned long cadence,bool rollingLeft=false)
+bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
+                    bool rollingLeft=false,bool missEarlyArc=false,
+                    bool lastOuterRed=false,int approachBias=0)
 {
  ::routeTurnSign=dir;resetState();baseline();
  for(auto &seat:seats)seat.confirmed=seat.injected=false;
  if(startSeat>=0){
   auto &seat=seats[startSeat];seat.confirmed=seat.injected=true;seat.red=dir<0;
  }
+ if(lastOuterRed){
+  for(int i:{2,9,12,16,19,23}){
+   seats[i].confirmed=seats[i].injected=true;
+   seats[i].red=i!=9&&i!=12;
+  }
+ }
  learned();joinSameColourStraightEnds(livePath,true);roundKnownCornerPairs(livePath,true);
  if(!buildOptimizedPath())return false;
  ::completedLaps=2;lapCountingArmed=true;
  final_parking_reset();framePeriod=cadence;hostTime=1000;encoder=0;
+ const auto expected=dir<0 ?
+    (startSeat<0 ? ParkingApproach::CwCorner : ParkingApproach::CwAfterRed) :
+    (startSeat<0 ? ParkingApproach::CcwCorner :
+       startSeat<2 ? ParkingApproach::CcwAfterFirstGreen : ParkingApproach::CcwAfterMiddleGreen);
+ if(obstacle_path_parking_approach()!=expected)return false;
+ final_parking_bind_approach(expected);
+ final_parking_bind_approach(ParkingApproach::CwCorner);
+ if(selectedApproach!=expected)return false;
+ for(int tick=0;tick<100;++tick)prepareRollingScanCorridor(dir);
+ robot_logger.lines.str("");robot_logger.lines.clear();
  hostGyroHealthy=true;oc_complete=oc_lap_finish_braking=false;
  oc_parking_exit_steering=dir>0?-50:50;
  const bool expectLeft=dir<0&&startSeat>=0;
- if(expectLeft&&!rollingLeft){
+ const bool middleGreen=dir>0&&startSeat>=2;
+ const bool staged=(expectLeft&&!rollingLeft)||middleGreen;
+ if(staged){
   if(!obstacle_path_parking_handoff_pose(hostPose,nullptr))return false;
+  if(middleGreen){
+   for(::progressIndex=0;::progressIndex<pathLength;++::progressIndex){
+    const auto &p=optimizedPath[::progressIndex];
+    bool arc=false;
+    if(obstacle_path_parking_corner_window({p.x,p.y,p.headingDeg},arc))return false;
+   }
+  }
   if(!obstacle_path_record_parking_finish(hostPose))return false;
   truePose=hostPose;stop(true);
  }else{
@@ -49,21 +77,47 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,bool rollingLe
   for(::progressIndex=0;::progressIndex<pathLength;++::progressIndex){
    const auto &p=optimizedPath[::progressIndex];
    hostPose=truePose={p.x,p.y,connectorRouteHeading(optimizedPath,::progressIndex)};
+   if(lastOuterRed){
+    hostPose.x_mm+=10*approachBias;
+    hostPose.heading_deg+=2*approachBias;
+    truePose=hostPose;
+   }
    if(!obstacle_path_parking_corner_window(hostPose,arc))continue;
+   if(missEarlyArc&&arc&&(dir>0||
+      baselinePath[::progressIndex].distanceMm<=corners[3].pathStartMm+245.f))continue;
+   if(missEarlyArc&&parkingFinishSpeed(520,hostPose)>205.01f)return false;
    stop(false);set_speed(150);
-   if(final_parking_try_corner_approach(dir,arc)){eligible=true;break;}
+   if(missEarlyArc){ // A speed-only rejection must leave the next tick free.
+    measured_speed=246;
+    if(final_parking_try_corner_approach(dir,arc))return false;
+    measured_speed=150;hostTime+=20;
+   }
+   if(lastOuterRed){
+    ObstacleSeatInfo red;
+    parking_module::routeTurnSign=-1;
+    if(!cwLastOuterRedForArc(red) ||
+       cwLastRedPassSideClear({red.xMm+145.f,red.yMm,-90.f},red))return false;
+    checkCostUs=92;
+   }
+   const bool accepted=final_parking_try_corner_approach(dir,arc);
+   checkCostUs=0;
+   if(accepted){
+    if(lastOuterRed && hostPose.y_mm<=seats[23].y-125.f)return false;
+    eligible=true;break;
+   }
    hostTime+=200;
   }
-  if(!eligible||arc!=(startSeat<0)||::completedLaps!=2)return false;
+  if(!eligible||arc!=(startSeat<0&&(!missEarlyArc||dir<0))||::completedLaps!=2)return false;
  }
  bool left=false,scanned=false;
  for(int tick=0;tick<2000;++tick){
-  if(expectLeft&&!rollingLeft)final_parking_update(dir);
+  if(staged)final_parking_update(dir);
   else dispatchHandoff();
   left|=state==FP_LEFT_TO_WALL;
   if(state==FP_SCAN_DRIVE){
-   scanned=true;
-   if(scanFieldSign!=(expectLeft?1:dir))return false;
+   if(scanFieldSign!=(expectLeft?1:middleGreen?-1:dir))return false;
+   if(dir<0&&startSeat==1&&command<0&&fabsf(truePose.y_mm-parkingScanLineY())>5.0f)return false;
+   scanned|=command*(expectLeft||middleGreen ? -1 : 1)>0;
   }
   if(state==FP_FIXED_SETTLE)return left==expectLeft&&scanned&&::completedLaps==3;
   if(final_parking_aborted())return false;
@@ -88,7 +142,19 @@ int main(){int total=0,prepared=0,rolling=0,bad=0,directCw=0,directCcw=0;
  for(int dir:{-1,1}){
   parking_module::routeTurnSign=dir;
   if(fabsf(parkingScanStartX()-(dir<0?923.f:835.f))>.01f)return 1;
+  for(auto &s:seats)s.confirmed=false;
+  const float y=parkingScanLineY();
+  for(float margin:{3.f,5.f}){
+   if(!straightWallScanClear(-1350.f,923.f,y,margin))return 1;
+   for(float x=-1350.;x<=923.;x+=3.f)for(float dy:{-4.f,4.f})
+    if(!parkingEntryPoseSafe(PositionEstimate{x,y+dy,baseHeadingDeg()},0,margin))return 1;
+  }
+  seats[0].confirmed=true;seats[0].x=251.f;seats[0].y=y;
+  if(straightWallScanClear(-300.f,580.f,y,3.f))return 1;
+  seats[0].confirmed=false;
+  if(straightWallScanClear(-300.f,580.f,y-30.f,3.f))return 1;
  }
+ std::cout<<"PARALLEL WALL SCAN checked continuous corridor and obstructed cases\n";
  for(int dir:{-1,1})for(int layout:{0,1,2})for(int incoming=0;incoming<4;++incoming){
   ::routeTurnSign=dir;resetState();baseline();for(auto &s:seats)s.confirmed=s.injected=false;
   if(layout==1)for(int i:{int(dir>0),4+int(dir>0)}){seats[i].confirmed=seats[i].injected=true;seats[i].red=false;}
@@ -179,13 +245,55 @@ int main(){int total=0,prepared=0,rolling=0,bad=0,directCw=0,directCcw=0;
   if(!checkWallRoute(-1,0,cadence,true)){
    ++bad;std::cout<<"CW ROLLING LEFT FAIL "<<cadence<<"\n";
   }
+  if(!checkWallRoute(-1,1,cadence,true)){
+   ++bad;std::cout<<"CW ROLLING LEFT OUTER RED 230 MM FAIL "<<cadence<<"\n";
+  }
+  if(!checkWallRoute(1,-1,cadence,false,true)){
+   ++bad;std::cout<<"CCW LATE MERGE/IMMEDIATE SPEED RETRY FAIL "<<cadence<<"\n";
+  }
+  if(!checkWallRoute(-1,-1,cadence,false,true)){
+   ++bad;std::cout<<"CW SAME SIDE LATE MERGE FAIL "<<cadence<<"\n";
+  }
+  if(!checkWallRoute(1,1,cadence)){
+   ++bad;std::cout<<"CCW FIRST GREEN ALTERNATE ROW FAIL "<<cadence<<"\n";
+  }
+  for(int seat:{2,3})if(!checkWallRoute(1,seat,cadence)){
+   ++bad;std::cout<<"CCW MIDDLE GREEN FAIL "<<seat<<"/"<<cadence<<"\n"<<robot_logger.lines.str();
+  }
+  for(int bias:{-1,0,1})if(!checkWallRoute(-1,-1,cadence,false,false,true,bias)){
+   ++bad;std::cout<<"CW LAST OUTER RED DIRECT FAIL "<<cadence<<"/"<<bias<<"\n";
+  }
  }
+ if(!bad)std::cout<<"CW last outer RED: six rolling passes from the right with checked passing side\n";
+ if(!bad)std::cout<<"All five parking approaches passed, including both CCW GREEN rows and the rolling retry\n";
+ ::routeTurnSign=-1;resetState();baseline();final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ seats[1].confirmed=seats[1].red=true;
+ parking_module::routeTurnSign=-1;scanFieldSign=1;
+ const float lineY=parkingScanLineY(), redX=seats[1].x;
+ if(!parkingEntryPoseSafe({redX,lineY+1.0f,180.0f},0,3.0f) ||
+     parkingEntryPoseSafe({redX,lineY+6.0f,180.0f},0,3.0f))return 7;
+ if(!straightWallScanClear(-1350.0f,580.0f,lineY,3.0f,-1,true))return 8;
+ final_parking_bind_approach(ParkingApproach::CwAfterRed);
+ prepareRollingScanCorridor(-1);
+ if(!rollingScanProof.complete || rollingScanProof.fromX!=-1350.0f ||
+    !checkedWallScan({-170.0f,lineY,180.0f},1))return 8;
+ seats[1].y-=2.0f;
+ final_parking_reset();
+ parking_module::routeTurnSign=-1;scanFieldSign=1;
+ final_parking_bind_approach(ParkingApproach::CwAfterRed);
+ prepareRollingScanCorridor(-1);
+ if(rollingScanProof.fromX!=rollingScanProof.toX ||
+    checkedWallScan({-170.0f,lineY,180.0f},1))return 8;
+ std::cout<<"CW 230 mm prepared scan certificate and blocked-sign control PASS\n";
+ std::cout<<"CW outer RED: 230 mm rolling and stopped scan, physical 3 mm reserve checked\n";
  ::routeTurnSign=-1;resetState();baseline();
  for(auto &seat:seats)seat.confirmed=seat.injected=false;
  for(int id:{0,8,13,16,22}){seats[id].confirmed=seats[id].injected=true;seats[id].red=id<=13;}
  learned();if(!buildOptimizedPath())return 5;
  ::completedLaps=2;lapCountingArmed=true;
  final_parking_reset();hostTime=1000;hostPose=truePose={172.8f,-883.4f,221.5f};
+ final_parking_bind_approach(obstacle_path_parking_approach());
  ::progressIndex=nearestPathIndex(optimizedPath,hostPose.x_mm,hostPose.y_mm,0,pathLength);
  stop(false);set_speed(155);
  checkCostUs=92;

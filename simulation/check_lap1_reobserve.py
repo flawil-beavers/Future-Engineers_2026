@@ -30,6 +30,9 @@ int speed=0,steering=0,collected=0,preflights=0,resumes=0;
 bool locked=false,resolved=false,resumeSafe=false,arcSafe=false,commandSafe=true;
 float maximumArcCheck=INFINITY;
 float lastArcTravel=0;
+int onlySafeArcSteering=999;
+bool closerViewAvailable=false;
+float viewBeforeRange=530,viewAfterRange=365;
 bool servo_disabled=true,discoveryHolding=true,discoveryBlocked=false;
 int discoveryHoldStation=3,discoveryBlockedStation=-1,progressIndex=0;
 uint32_t discoveryHoldStartMs=0,lastDiscoveryNudgeUpdateMs=0;
@@ -53,22 +56,51 @@ float cornerViewReverseDistance(const PositionEstimate&,uint8_t,float){return 0;
 bool cornerViewSweepSafe(const PositionEstimate&,float){return false;}
 int cornerViewStraightSteering(const PositionEstimate&,int){return 0;}
 bool cornerViewSteeredCommandSafe(const PositionEstimate&,int,int,int=15){++preflights;return commandSafe;}
-PositionEstimate cornerViewArcPose(PositionEstimate p,int,float){return p;}
-bool cornerViewArcSafe(const PositionEstimate&,int,float distance){
- ++preflights;lastArcTravel=distance;return arcSafe&&fabsf(distance)<=maximumArcCheck;
+PositionEstimate cornerViewArcPose(PositionEstimate p,int,float travel){
+ if(closerViewAvailable&&travel>0)p.x_mm+=travel;
+ return p;
+}
+bool cornerViewArcSafe(const PositionEstimate&,int candidate,float distance){
+ ++preflights;lastArcTravel=distance;
+ return arcSafe&&fabsf(distance)<=maximumArcCheck&&
+  (onlySafeArcSteering==999||onlySafeArcSteering==candidate);
 }
 bool beginCornerViewExtra(const PositionEstimate&){++preflights;return false;}
-''' + block(path,path.index('void reobserveCornerView('))+'\n' + block(path,path.index('bool resumeDiscoveryFromView('))+'\n' + block(path,path.index('void updateCornerViewExtra('))+'\n' + block(path,path.index('void updateCornerView(bool'))+r'''
+void seatCameraGeometry(uint8_t,const PositionEstimate &view,float &bearing,float &range){
+ bearing=2;range=!closerViewAvailable ? 365.f : view.x_mm<=0 ? viewBeforeRange : viewAfterRange;
+}
+bool seatComfortablyVisible(uint8_t seat,const PositionEstimate &view){
+ float bearing,range;seatCameraGeometry(seat,view,bearing,range);
+ return range>=OBSTACLE_DISCOVERY_VIEW_MIN_MM && range<=OBSTACLE_DISCOVERY_VIEW_MAX_MM;
+}
+''' + block(path,path.index('bool beginCornerViewExtra(')).replace('beginCornerViewExtra','chooseExtraView')+'\n' + block(path,path.index('void reobserveCornerView('))+'\n' + block(path,path.index('bool resumeDiscoveryFromView('))+'\n' + block(path,path.index('void updateCornerViewExtra('))+'\n' + block(path,path.index('void updateCornerView(bool'))+'\n' + path[path.index('void obstacle_path_sensor_hold()'):path.index('void obstacle_path_reset()')]+r'''
 void reset(){
  pose={};encoder=0;cornerViewOrigin={};cornerViewOriginEncoder=cornerViewProgressEncoder=0;
  cornerViewStation=3;cornerViewPhase=CORNER_VIEW_REVERSE;cornerViewPhaseMs=now;
  cornerViewDistanceMm=90;cornerViewMeasuredReverseMm=0;
+ cornerViewSensorPaused=cornerViewGentleReverse=false;
  cornerViewExtraDistanceMm=110;cornerViewExtraStartEncoder=0;cornerViewExtraOrigin=pose;
  cornerViewExtraTriedMask=0;cornerViewExtraDirection=-1;
  cornerViewStoppedFrames=0;locked=resolved=resumeSafe=arcSafe=false;
  commandSafe=true;maximumArcCheck=INFINITY;speed=0;collected=preflights=resumes=0;
 }
 int main(){int cases=0;
+ reset();arcSafe=true;onlySafeArcSteering=35;cornerViewExtraTriedMask=4;
+ cornerViewLastSearchMs=0;cornerViewSearchStartEncoder=0;encoder=-230;
+ assert(chooseExtraView(pose)&&cornerViewExtraSteering==35&&
+        (cornerViewExtraTriedMask&16)&&cornerViewExtraDistanceMm>=70);++cases;
+ onlySafeArcSteering=999;
+ reset();arcSafe=true;closerViewAvailable=true;cornerViewForwardTried=false;
+ cornerViewLastSearchMs=0;cornerViewSearchStartEncoder=0;encoder=-230;
+ assert(chooseExtraView(pose)&&cornerViewExtraDirection==1&&cornerViewForwardTried);++cases;
+ reset();arcSafe=true;cornerViewForwardTried=cornerViewApproachTried=false;
+ cornerViewLastSearchMs=0;encoder=-230;cornerViewExtraTriedMask=31;
+ viewBeforeRange=640;viewAfterRange=480;
+ assert(chooseExtraView(pose)&&cornerViewExtraDirection==1&&
+        cornerViewApproachTried&&!cornerViewForwardTried);++cases;
+ cornerViewLastSearchMs=0;viewAfterRange=365;
+ assert(chooseExtraView(pose)&&cornerViewForwardTried);++cases;
+ closerViewAvailable=false;
  for(float yaw:{-11.f,-6.f,6.f,11.f})for(float cross:{-24.f,-16.f,0.f,16.f,24.f}){
   reset();pose={-30,cross,yaw};encoder=-30;
   updateCornerView(true);assert(!locked&&speed==0&&cornerViewPhase==CORNER_VIEW_REBASE_BRAKE);
@@ -115,6 +147,11 @@ int main(){int cases=0;
  assert(locked&&speed==0);++cases;
  reset();cornerViewPhase=CORNER_VIEW_EXTRA_DRIVE;arcSafe=true;
  updateCornerView(true);assert(!locked&&speed < -OBSTACLE_CORNER_VIEW_REVERSE_SPEED_MM_S);++cases;
+ reset();cornerViewDistanceMm=180;encoder=-15;
+ updateCornerView(true);assert(!locked&&speed < -OBSTACLE_CORNER_VIEW_REVERSE_SPEED_MM_S);
+ obstacle_path_sensor_hold();now+=1700;obstacle_path_sensor_resume();
+ updateCornerView(true);
+ assert(!locked&&speed==-OBSTACLE_CORNER_VIEW_REVERSE_SPEED_MM_S&&cornerViewDistanceMm==180);++cases;
  maximumArcCheck=15;
  updateCornerView(true);assert(!locked&&speed == -OBSTACLE_CORNER_VIEW_REVERSE_SPEED_MM_S);++cases;
  reset();cornerViewPhase=CORNER_VIEW_EXTRA_SETTLE;cornerViewExtraDirection=1;arcSafe=true;

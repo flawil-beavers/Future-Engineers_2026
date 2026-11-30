@@ -422,8 +422,8 @@ constexpr auto OBSTACLE_PARKING_EXIT_STEERING = 50;
 // both directions. This remains an offset from SERVO_CENTER, so recalibrating
 // the servo zero preserves the mirrored +/- geometry.
 constexpr auto OBSTACLE_PARKING_EXIT_FINAL_STEERING = 45;
-constexpr auto OBSTACLE_PARKING_EXIT_SPEED = 88;
-constexpr auto OBSTACLE_PARKING_EXIT_LONG_ARC_SPEED = 115;
+constexpr auto OBSTACLE_PARKING_EXIT_SPEED = 106;
+constexpr auto OBSTACLE_PARKING_EXIT_LONG_ARC_SPEED = 138;
 constexpr auto OBSTACLE_PARKING_EXIT_SHORT_END_SPEED = 80;
 constexpr auto OBSTACLE_PARKING_EXIT_LONG_END_SPEED = 100;
 constexpr auto OBSTACLE_PARKING_EXIT_STEER_SETTLE_MS = 200;
@@ -706,7 +706,6 @@ constexpr auto OBSTACLE_PARKING_ENTRY_SCOUT_SPEED_MM_S = 60.0f;
 constexpr float OBSTACLE_PARKING_START_ARC_CRUISE_MM_S = 115.0f;
 constexpr float OBSTACLE_PARKING_CW_SCOUT_CRUISE_MM_S = 145.0f;
 constexpr float OBSTACLE_CORNER_VIEW_ARC_CRUISE_MM_S = 145.0f;
-constexpr float OBSTACLE_PARKING_START_CONNECTOR_CRUISE_MM_S = 140.0f;
 constexpr unsigned long OBSTACLE_PARKING_ENTRY_SCOUT_MIN_OBSERVE_MS = 400UL;
 constexpr unsigned long OBSTACLE_PARKING_ENTRY_SCOUT_OBSERVE_MS = 1600UL;
 constexpr unsigned long OBSTACLE_PARKING_ENTRY_SCOUT_BRAKE_MS = 150UL;
