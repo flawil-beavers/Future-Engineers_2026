@@ -83,6 +83,8 @@ struct Bno {bool event=true,reset=false;int pendingNotifications=0;
 float current_degree=0,current_heading=0;bool gyro_stream_healthy=false;
 uint32_t gyro_last_valid_report_ms=0;
 bool restart_gyro_stream(){++restarts;gyro_stream_healthy=false;return true;}
+bool finalScan=false;
+bool obstacle_path_cw_final_scan_active(){return finalScan;}
 '''+function('src/sensors.cpp','void update_gyro()')+'\n'+function('src/sensors.cpp','bool gyro_is_healthy()')+r'''
 void tick(uint32_t delta=50){nowMs+=delta;update_gyro();}
 void recover(){
@@ -123,6 +125,21 @@ int main(){
  tick(10);prior=restarts;
  for(int i=0;i<20;++i){bno.pendingNotifications=2;tick(100);assert(gyro_is_healthy());}
  assert(restarts==prior);
+ // Isolated loss keeps the usual recovery. A cluster in the last CW scan
+ // must not re-enable the motor on a short stretch of reports.
+ finalScan=true;tick(6100);prior=restarts;
+ bno.event=false;for(int i=0;i<5;++i)tick();
+ assert(restarts==prior+1&&!gyro_is_healthy());
+ bno.event=true;recover();
+ bno.event=false;for(int i=0;i<5;++i)tick();
+ assert(restarts==prior+2&&!gyro_is_healthy());
+ bno.event=true;tick(10);
+ for(int i=0;i<35;++i){tick(10);assert(!gyro_is_healthy());}
+ tick(70);assert(!gyro_is_healthy()); // continuity starts over
+ for(int i=0;i<69;++i){tick(10);assert(!gyro_is_healthy());}
+ tick(10);assert(gyro_is_healthy());
+ finalScan=false;bno.event=false;for(int i=0;i<5;++i)tick();
+ bno.event=true;recover();
  std::cout<<"PASS actual gyro: stuck LOW/HIGH, unrelated events, NaN, loop pause, fresh recovery\n";
 }
 '''

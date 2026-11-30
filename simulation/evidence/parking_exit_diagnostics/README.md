@@ -1458,3 +1458,85 @@ Complete originals verified by SHA-256. All six carry the November 26 19:37:04 p
 | [20261130_log_76_cw.txt](20261130_log_76_cw.txt) | 119118 | 84630f1719479d64ef98209cbec12ba78ed5c9b3020a28e16e506eb1566779e6 | CW rolling approach. ToF approximately 181–186 mm versus 258 mm predicted. Lost progress before marker registration. |
 | [20261130_log_77_ccw.txt](20261130_log_77_ccw.txt) | 151182 | a5db5efe5dc06368582e2ba8629a69beb8da7053b618f46835a7e9527028af44 | One gyro restart in lap 1. Parking stopped on first fixed turn for lack of progress. |
 | [20261130_log_78_ccw.txt](20261130_log_78_ccw.txt) | 155320 | 498f323fdc926cafd9e70f27b718be88bb4ca6f639f447d72ba18632dec4927b | Drive watchdog stopped final alignment after 3.2 mm of movement in 1003 ms. |
+
+## 2026-11-30 ingestion of logs 79 and 80
+
+Complete USB originals copied and verified by SHA-256. Both CW runs identify `20261130_active_station_evidence` and parking-exit stamp `Nov_26_2026_19_37_04`. The tester confirmed contact with the inner wall alongside the red sign in the start section. The logs do not measure physical wheel-to-wall clearance at contact.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_79_cw.txt](20261130_log_79_cw.txt) | 93595 | 5719a71f61ba20755c0a8daa3b351f51867c9cd578a79763b11458c2cb55957d | Stall at 71.013 s during the final return in lap 1. Travel 1.6 mm in 1000 ms at a 308 mm/s command. Five gyro report timeouts before the stop. |
+| [20261130_log_80_cw.txt](20261130_log_80_cw.txt) | 90127 | fcde1049d0f23a2369b037125f026fb423f7070744838dd78032b763c6ee4c02 | Stall at 83.466 s before the lap boundary. Travel 4.8 mm in 1000 ms at a 308 mm/s command. Nine earlier gyro report timeouts. |
+
+## 2026-11-30 ingestion of logs 81–84
+
+Complete USB originals verified by SHA-256. All four are CCW with `20261130_active_station_evidence` and parking-exit stamp `Nov_26_2026_19_37_04`. The tester reports one driving failure and an empty place at the stop in 84. The tester confirmed all three physical parking end positions were good despite the recorded final pose rejection.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_81_ccw.txt](20261130_log_81_ccw.txt) | 143616 | d97416be83daa75486c0746cf898b7bd6795bf689952f28f4381de476d61d0bc | Three laps in 103.703 s. Four park strokes, final pose rejected at 128.247 s. |
+| [20261130_log_82_ccw.txt](20261130_log_82_ccw.txt) | 148628 | 483a08f5a4c959f655e3a5eb7cf96a2d4d7d4317d3bf6620179b2ce6433ee93f | Three laps in 107.133 s. Four park strokes, final pose rejected at 134.312 s. |
+| [20261130_log_83_ccw.txt](20261130_log_83_ccw.txt) | 150151 | 32115a9854e1a7aafad916a95247c77fbc20eec0100e4b19364254c36ab804a8 | Three laps in 102.173 s. Four park strokes, final pose rejected at 131.372 s. |
+| [20261130_log_84_ccw.txt](20261130_log_84_ccw.txt) | 91803 | 0958e2adc6610f4ef372b1a995bd88432bd0a0403adfe72b814eada07289cbd1 | Lap 1 search at S0 station 0. Yaw jumped by 12.42 degrees at zero encoder change, latching the braking limit at 97.681 s. Run ended at 103.619 s. |
+
+## 2026-11-30 log 85
+
+Complete USB original verified by SHA-256. CW on `20261130_search_timeout`, parking-exit stamp `Nov_26_2026_19_37_04`. Tester reported inner-wall contact at the return to the start straight.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_85_cw.txt](20261130_log_85_cw.txt) | 94636 | 03650233f23580a9b0414800d9c4698f0a9c28b9b783056f14e59b1590a4e264 | Prior tangent curve active. Stalled before `[RUN_LAP]` at 83.720 s. Right ToF at stop 67 mm, signal 18.46 Mcps and sigma 1.15 mm. Eight earlier gyro report timeouts. |
+
+## 2026-11-30 log 86
+
+Complete USB original verified by SHA-256. CCW on `20261130_search_timeout`. The tester reported a prolonged search for the empty position immediately before the start straight.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_86_ccw.txt](20261130_log_86_ccw.txt) | 143712 | 721981ab650e373fab516313301617c5bfd2c5ec4e65ccbae6fbdbd259ab6b | S0 station 0 search began at 55.816 s. A 170 mm reverse and a 70 mm reverse arc were followed by about 25.9 s at the last viewpoint. The 15 s fallback eventually released the robot. Three laps and final parking completed in 157.362 s. |
+
+## 2026-11-30 logs 87 and 88
+
+Complete USB originals copied and verified by SHA-256. Both runs were CW on `20261130_cw_start_straight`, before the final-slot scan changes. The tester reported the short advances after RED in both runs, inner-wall contact in 87, and a near pass plus later sign contacts in 88.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_87_cw.txt](20261130_log_87_cw.txt) | 94988 | 5ecaca46fffed5e4b929a2cdcbf5432213a6cabd201726c82b64eb92ae35cb01 | Eight gyro report timeouts after S3 RED confirmation. Both final seats cleared. Stall before the lap marker at 90.878 s. |
+| [20261130_log_88_cw.txt](20261130_log_88_cw.txt) | 112526 | f8e27f698ed240fafa24f1e71f591eefd0d43bb9ff9ed45ab6f31ecb6d352207 | Seven gyro report timeouts after S3 RED confirmation. Critical inner-wall gap estimate 15.7 mm. Completed lap 1 at 89.623 s. Stalled in the return at the end of lap 2 at 114.636 s. No third lap in this original. |
+
+## 2026-11-30 logs 89 and 90
+
+Complete USB originals copied and verified by SHA-256. Both runs were CW on `20261130_cw_wider_entry` with parking source revision `20261126_cw_wall_reacquire`. The tester observed a late view of RED at the third corner and the parking approach drifting to the right beside the rails.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_89_cw.txt](20261130_log_89_cw.txt) | 148821 | 7921c37f4f727b148a586a460bf4bcefb454f528533c4db11052b266e40bf4ea | Confirmed RED seat 18 after a 180 mm reverse and 70 mm reverse arc. Finished lap 3 at 142.432 s. Registered the rails and started the fixed parking sequence, which ended with `fixed_no_measured_progress` at 148.075 s. |
+| [20261130_log_90_cw.txt](20261130_log_90_cw.txt) | 151217 | d358b4a668dee824dc6381bfd1aa398d6bd6aa94bf17d7b9bc9cb116bbe8d371 | Repeated the seat 18 recovery. Finished lap 3 at 152.729 s. Registered both rails, then rejected stopped wall reference with observed range up to 341 mm against about 256 mm expected. Ended at 155.234 s. |
+
+## 2026-11-30 logs 91 and 92
+
+Complete USB originals copied and verified by SHA-256. Both are CW on `20261130_cw_corner_park_line` with parking revision `20261126_cw_wall_reacquire`. The tester reported a deep corner entry, loss of parallel alignment between the rails, excess forward travel, and a first reverse turn from the wrong physical position.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_91_cw.txt](20261130_log_91_cw.txt) | 156232 | 3614cd509f6a28b9f5322dca7dc557c5e98cc710cab6f6daa6c690595d4461df | Close-wall correction −54.9 mm. Scanned past the measured rear-edge position by about 123 mm before registration. Stopped by mode pause during the first fixed reverse arc at 139.987 s. |
+| [20261130_log_92_cw.txt](20261130_log_92_cw.txt) | 167354 | 47aec443630ea71cfea820a06b1e64fae2fed643da76c79fea4e4d821c5f64f4ba0 | Close-wall correction −38.1 mm. Scanned about 83 mm past the measured rear-edge position. All four movements ended, then the estimated final footprint missed containment at 165.443 s. |
+
+## 2026-11-30 logs 93 to 96
+
+Complete USB originals, copied and verified by SHA-256. The three runs with a known direction used CW and parking revision `20261130_cw_rail_capture`. The tester reported a clean park followed by a rail touch in the last run.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_93_cw.txt](20261130_log_93_cw.txt) | 146427 | 3366d93fed8b5dc54434b5a10d16bdb1d53caa8cdc4a495c7aabc498ec3c5ef6 | CW corner approach, both rails registered, stopped at the detected edge. Aborted on missing measured progress during the fourth parking stroke. |
+| [20261130_log_94_unknown.txt](20261130_log_94_unknown.txt) | 1611 | 1e26e5369689b43b43c6d896eaaf3a8dc310c5cf7e05b76a05ba46d120de6a1b | Mode pause while waiting for a fresh side-wall reference. Direction was not established. |
+| [20261130_log_95_cw.txt](20261130_log_95_cw.txt) | 144092 | f370226604ec16826997e8415c98fc931e4faef165a881056f89ea8187bdd354 | Left-side reverse scan after the first RED. Both rails registered and all four strokes completed. Parked at 132.006 s. |
+| [20261130_log_96_cw.txt](20261130_log_96_cw.txt) | 120104 | b5eb03a56e184555ec639916f77f6b107342ac3f848212016806fc87e4dd5cba | Same left-side reverse scan. From estimated X about −48 mm, the wall correction counter stayed at 73. Near the first rail the ToF read 233–237 mm against 254–255 mm expected. The first rail had not registered when the drive stalled at a commanded −84 mm/s. Mode pause at 116.923 s. |
+
+## 2026-11-30 log 97
+
+Complete USB original copied and verified by SHA-256. CW after the first RED, parking revision `20261130_cw_left_scan_wall`. The tester reported a close first-rail passage without contact and a correctly reached entry position.
+
+| Original | Bytes | SHA-256 | Outcome |
+| --- | ---: | --- | --- |
+| [20261130_log_97_cw.txt](20261130_log_97_cw.txt) | 139651 | cff4462ce3c56c69de6870c4191d6215321478fe1590e6bc268580b37ef75a3f | Both rails registered at a 239.1 mm gap. Capture was accepted at a 0.6-degree heading error. The software aborted at 125.761 s on `cw_entry_extension_clearance`, immediately before the third stroke's requested extra 5 mm. |

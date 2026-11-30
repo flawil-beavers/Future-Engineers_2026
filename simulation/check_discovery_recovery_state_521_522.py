@@ -56,6 +56,7 @@ float parkingFinishSpeed(float s,const PositionEstimate&){return s;}
 int routeTurnSign=1;float runtimeSpeedCapMmS=0;
 int discoveryHoldStation=-1,discoveryBlockedStation=-1,cornerViewStation=-1,cornerViewPhase=0,cornerViewObservationTraceCount=0;
 uint32_t nowMs=1000,discoveryHoldStartMs=0,cornerViewPhaseMs=0;
+uint32_t cornerViewSearchStartMs=0,cornerViewLastFallbackMs=0;
 uint8_t cornerViewExtraTriedMask=0;uint16_t cornerViewSearchCycle=0;
 bool cornerViewForwardTried=false,cornerViewApproachTried=false,cornerViewGentleReverse=false;
 uint32_t cornerViewLastNoSafeTraceMs=0,cornerViewLastSearchMs=0;

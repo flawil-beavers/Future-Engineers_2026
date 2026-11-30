@@ -43,7 +43,7 @@ bool discoveryAimCommandSafe(const PositionEstimate&,int);
     for signature in ('bool completingExtremeAdjacentPair(', 'bool traversingInjectedAvoidance(',
                       'bool cornerViewSeatMayBeOccupied(', 'bool cornerViewRetreatSafe(',
                       'bool cornerViewSweepSafe(', 'bool discoveryAimCommandSafe(',
-                      'bool ccwDiscoveryRouteSectionSafe(',
+                      'bool discoveryRouteSectionSafe(', 'bool shapeCwDiscoveryReturnCorner(',
                       'void shapeCcwDiscoveryAfterTallSign(', 'void shapeCcwDiscoveryReturnCorner(',
                       'bool earlyMiddleViewEligible(', 'bool earlyMiddleViewPathSafe(',
                       'void rebuildLivePath()', 'void rebuildDiscoveryPath()',
@@ -62,19 +62,28 @@ void clean(int dir){routeTurnSign=dir;resetState();baseline();
  for(auto &d:discoveryStations){d.observedClear=true;d.seatObservedClear[0]=d.seatObservedClear[1]=true;}
  lastDiscoveryTargetNudgeDeg=0;lastDiscoveryNudgeUpdateMs=clockMs;
  raw={};lastDiscoveryObservation={};}
-struct ReturnCheck{float wall=1e9f,red=1e9f,green=1e9f,countersteer=0;bool finished=false;};
-ReturnCheck checkReturn(){
+struct ReturnCheck{
+ float wall=1e9f,red=1e9f,green=1e9f,countersteer=0,approachAngle=0,yAt680=NAN;
+ bool finished=false;
+};
+ReturnCheck checkReturn(PositionEstimate p={-1031.9f,-175.0f,266.17f}){
  ReturnCheck result;
- PositionEstimate p{-1031.9f,-175.0f,266.17f}; // measured stored-GREEN injection, log 38
+ const bool cw=routeTurnSign<0;
  progressIndex=nearestPathIndex(livePath,p.x_mm,p.y_mm,0,pathLength);
  for(int step=0;step<1000;++step){
   progressIndex=nearestPathIndex(livePath,p.x_mm,p.y_mm,progressIndex,OBSTACLE_PATH_PROGRESS_WINDOW);
   ObstacleClearanceSample red{},green{};
-  if(!calculateClearanceAtPose(seats[23],p.x_mm,p.y_mm,p.heading_deg,red) ||
+  if(!calculateClearanceAtPose(seats[cw?2:23],p.x_mm,p.y_mm,p.heading_deg,red) ||
      !calculateClearanceAtPose(seats[1],p.x_mm,p.y_mm,p.heading_deg,green))return result;
   result.wall=fminf(result.wall,red.wallMm);
   result.red=fminf(result.red,red.pillarMm);result.green=fminf(result.green,green.pillarMm);
-  if(p.x_mm>=-115){result.finished=true;return result;}
+  if(cw && p.x_mm<=680 && !isfinite(result.yAt680))result.yAt680=p.y_mm;
+  if(cw && p.x_mm>=100 && p.x_mm<=300)
+   result.approachAngle=fmaxf(result.approachAngle,fabsf(wrap180(p.heading_deg-180)));
+  if(cw ? p.x_mm<=-115 : p.x_mm>=-115){
+   result.finished=!cw || p.y_mm>seats[2].y;
+   return result;
+  }
   float look=firstLapLookahead(livePath[progressIndex].speedMmS);
   if(nearCorner(baselinePath[progressIndex].distanceMm))look*=OBSTACLE_LOOKAHEAD_CORNER_SCALE;
   const auto target=findLookahead(livePath,p,look);
@@ -91,6 +100,52 @@ ReturnCheck checkReturn(){
  }
  return result;
 }
+bool checkCwThirdCornerView(float entryY){
+ clean(-1);
+ for(int i:{2,10,12}){
+  seats[i].confirmed=seats[i].injected=true;seats[i].red=i!=10;
+ }
+ for(int i:{9,10,11})discoveryStations[i]={};
+ rebuildDiscoveryPath();
+ PositionEstimate p{-1.3f,entryY,15.5f};
+ progressIndex=nearestPathIndex(livePath,p.x_mm,p.y_mm,0,pathLength);
+ float firstView=0,visibleTravel=0,minClearance=1000;
+ for(int step=0;step<600;++step){
+  progressIndex=nearestPathIndex(livePath,p.x_mm,p.y_mm,progressIndex,OBSTACLE_PATH_PROGRESS_WINDOW);
+  const float progress=baselinePath[progressIndex].distanceMm;
+  if(cyclicDistanceForward(progress,seats[18].pathDistanceMm)<=335){
+   std::cout<<"LOG90 CW corner view: first range="<<firstView<<" visible travel="<<visibleTravel
+            <<" minimum clearance="<<minClearance<<" mm\n";
+   return firstView>=300 && visibleTravel>=65 && minClearance>=55;
+  }
+  float bearing,range;
+  seatCameraGeometry(18,p,bearing,range);
+  if(range>=230 && range<=450 && fabsf(bearing)<=24){
+   if(firstView==0)firstView=range;
+   visibleTravel+=2;
+  }
+  for(int seat:{18,19}){
+   ObstacleClearanceSample sample{};
+   if(!calculateClearanceAtPose(seats[seat],p.x_mm,p.y_mm,p.heading_deg,sample))return false;
+   minClearance=fminf(minClearance,fminf(sample.wallMm,sample.pillarMm));
+  }
+  float look=firstLapLookahead(livePath[progressIndex].speedMmS);
+  if(nearCorner(progress))look*=OBSTACLE_LOOKAHEAD_CORNER_SCALE;
+  auto target=findLookahead(livePath,p,look);clockMs+=20;
+  applyLap1DiscoveryAim(target,p);
+  const float dx=target.x-p.x_mm,dy=target.y-p.y_mm,h=p.heading_deg*PI/180;
+  const float k=2*(-dx*sinf(h)+dy*cosf(h))/fmaxf(1,dx*dx+dy*dy);
+  const int servo=static_cast<int>(clampFloat(pursuitServoForCurvature(k),
+    -OBSTACLE_MAX_PURSUIT_STEERING_DEG,OBSTACLE_MAX_PURSUIT_STEERING_DEG));
+  const float applied=pursuitCurvatureForServo(servo),next=h+applied*2;
+  if(fabsf(applied)>1e-6f){
+   p.x_mm+=(sinf(next)-sinf(h))/applied;p.y_mm+=(cosf(h)-cosf(next))/applied;
+  }else{p.x_mm+=2*cosf(h);p.y_mm+=2*sinf(h);}
+  p.heading_deg=next*180/PI;
+ }
+ return false;
+}
+
 bool checkTallReturn(){
  clean(1);
  for(int i:{5,9,14,19}){
@@ -119,6 +174,58 @@ bool checkTallReturn(){
   <<"/"<<corrected.countersteer<<"\n";
  return old.finished && corrected.finished && corrected.wall>=120 &&
   corrected.red>=55 && corrected.green>=74 && corrected.countersteer<=old.countersteer-5;
+}
+bool checkCwRedReturn(bool log85){
+ clean(-1);
+ for(int i:{2,6,10,11,12,17,18}){
+  if(log85 ? i==6 || i==11 || i==17 : i==10)continue;
+  seats[i].confirmed=seats[i].injected=true;
+  seats[i].red=i!=10 && i!=11 && i!=17;
+ }
+ for(auto &station:discoveryStations)station={};
+ discoveryStations[0]={true,{true,true}};
+ if(log85){
+  discoveryStations[3]={true,{true,true}};
+  discoveryStations[4]={true,{true,true}};
+  discoveryStations[8]={true,{true,true}};
+ }
+ rebuildLivePath();
+ if(shapeCwDiscoveryReturnCorner(livePath))return false;
+ lapCountingArmed=true;
+ if(shapeCwDiscoveryReturnCorner(livePath))return false;
+ if(log85){
+  const PositionEstimate scan{890.5f,24.3f,296.8f};
+  progressIndex=nearestPathIndex(livePath,scan.x_mm,scan.y_mm,0,pathLength);
+  for(int frame=0;frame<12;++frame){
+   clockMs+=50;
+   auto target=findLookahead(livePath,scan,230);
+   applyLap1DiscoveryAim(target,scan);
+  }
+  if(discoveryScanStation!=11 || discoveryScanSide!=-2 ||
+     lastDiscoveryTargetNudgeDeg >= -5.0f || lastDiscoveryTargetNudgeDeg < -22.01f)
+   return false;
+  std::cout<<"LOG85 aims for both final slots, target adjustment deg="
+           <<lastDiscoveryTargetNudgeDeg<<"\n";
+ }
+ discoveryStations[11]={true,{true,true}};
+ const PositionEstimate entries[]={{920.2f,-293.3f,275.9f},{942.0f,-139.5f,273.5f},
+     {925.5f,-303.9f,277.0f},{892.7f,-383.1f,276.2f},{908.5f,-300.1f,280.4f}};
+ const char *labels[]={"LOG79","LOG80","LOG85","LOG87","LOG88"};
+ for(int i=log85?2:0;i<(log85?5:2);++i){
+  const auto &entry=entries[i];
+  rebuildLivePath();const auto previous=checkReturn(entry);
+  rebuildDiscoveryPath();const auto corrected=checkReturn(entry);
+  std::cout<<labels[i]<<" modeled CW wall/red mm, inward angle old="
+   <<previous.wall<<"/"<<previous.red<<"/"<<previous.approachAngle<<" corrected="
+   <<corrected.wall<<"/"<<corrected.red<<"/"<<corrected.approachAngle
+   <<", y at x680="<<corrected.yAt680<<"\n";
+  if(!corrected.finished || corrected.wall<100 || corrected.red<45 ||
+     corrected.approachAngle>10 || corrected.approachAngle>previous.approachAngle-15 ||
+     !isfinite(corrected.yAt680) || corrected.yAt680>-810.0f)
+   return false;
+ }
+ lapBoundaryPending=true;
+ return completePendingLap() && completedLaps==1 && optimizedBuilt;
 }
 int main(){int tests=0;
  for(int dir:{-1,1})for(float distance:{850.f,800.f,700.f,650.f,600.f})
@@ -167,7 +274,9 @@ int main(){int tests=0;
   }
  }
  std::cout<<"PENDING CANDIDATE AIM PASS: both rows/directions, protected bypass retained\n";
+ for(float y:{910.0f,932.4f,955.0f})if(!checkCwThirdCornerView(y))return 7;
  if(!checkTallReturn())return 5;
+ if(!checkCwRedReturn(false) || !checkCwRedReturn(true))return 6;
  int id,dir,station,mask[24],clear[24];float x,y,h,expected0,expected1;
  while(std::cin>>id>>dir>>station>>x>>y>>h>>expected0>>expected1){
   clean(dir);for(int &v:mask)std::cin>>v;for(int &v:clear)std::cin>>v;

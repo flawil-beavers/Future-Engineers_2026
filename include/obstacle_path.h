@@ -176,6 +176,7 @@ bool obstacle_path_get_discovery_telemetry(
     ObstacleDiscoveryTelemetry &telemetry);
 uint8_t obstacle_path_lap();
 uint16_t obstacle_path_progress_index();
+bool obstacle_path_cw_final_scan_active();
 uint16_t obstacle_path_waypoint_count();
 float obstacle_path_loop_length_mm();
 /** Baseline path distance travelled, unwrapped across completed laps. */

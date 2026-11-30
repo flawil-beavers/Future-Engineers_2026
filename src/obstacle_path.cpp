@@ -121,6 +121,7 @@ PathPoint parkingEntryConnector[
 CandidateSeat seats[OBSTACLE_SEAT_COUNT];
 int8_t surpriseSeatIndex = -1;
 DiscoveryStation discoveryStations[OBSTACLE_SEAT_COUNT / 2];
+uint16_t discoveryAssumedEmptyMask = 0;
 bool greenSeatCandidateThisFrame[OBSTACLE_SEAT_COUNT] = {};
 uint32_t greenSeatCandidateLastSeenMs[OBSTACLE_SEAT_COUNT] = {};
 bool oppositeSeatConflictReported[OBSTACLE_SEAT_COUNT] = {};
@@ -191,6 +192,9 @@ CornerViewPhase cornerViewPhase = CORNER_VIEW_IDLE;
 bool cornerViewAttempted[OBSTACLE_SEAT_COUNT / 2] = {};
 uint8_t cornerViewStation = 0;
 uint32_t cornerViewPhaseMs = 0;
+uint32_t cornerViewSearchStartMs = 0;
+uint32_t cornerViewLastFallbackMs = 0;
+constexpr uint32_t CORNER_VIEW_ASSUME_EMPTY_MS = 15000;
 bool cornerViewSensorPaused = false;
 bool cornerViewGentleReverse = false;
 uint32_t cornerViewSensorPauseMs = 0;
@@ -221,6 +225,8 @@ ObstacleTofCorrectionResult lastTofCorrectionResult;
 uint32_t tofCorrectionSequence = 0;
 CornerGeometry corners[4];
 uint32_t lastTofCorrectionSequence[TOF_COUNT] = {};
+float cwStartWallGapMm = INFINITY;
+uint32_t cwStartWallSampleMs = 0;
 uint8_t parkingEntryLength = 0;
 bool parkingSectionInnerSeatsOnly = false;
 bool parkingCwShortStart = false;
@@ -611,6 +617,7 @@ bool stationDirectlyResolved(uint8_t stationIndex)
 bool stationResolved(uint8_t stationIndex)
 {
     return stationDirectlyResolved(stationIndex) ||
+        (discoveryAssumedEmptyMask & (1U << stationIndex)) ||
         (sectionInferredEmpty(stationIndex / COURSE_STATIONS_PER_SECTION) &
          (1U << (stationIndex % COURSE_STATIONS_PER_SECTION)));
 }
@@ -2513,6 +2520,7 @@ int ccwDiscoveryTallRedExitSeat()
 
 void shapeCcwDiscoveryAfterTallSign(PathPoint *route);
 void shapeCcwDiscoveryReturnCorner(PathPoint *route);
+bool shapeCwDiscoveryReturnCorner(PathPoint *route);
 
 void rebuildLivePath()
 {
@@ -2580,6 +2588,8 @@ void rebuildLivePath()
 void rebuildDiscoveryPath()
 {
     rebuildLivePath();
+    if (shapeCwDiscoveryReturnCorner(livePath))
+        recomputeSpeedProfile(livePath);
     if (ccwDiscoveryTallRedExitSeat() < 0)
         return;
     shapeCcwDiscoveryAfterTallSign(livePath);
@@ -4998,7 +5008,10 @@ void applyDiscoveryTargetNudge(
         DiscoveryStation &coverage = discoveryStations[bestStation];
         const bool unresolved0 = !coverage.seatObservedClear[0];
         const bool unresolved1 = !coverage.seatObservedClear[1];
-        const bool centreThirdPair = bestStation == 11 && ccwDiscoveryTallRedExitSeat() >= 0 &&
+        const bool cwAfterLastRed = routeTurnSign < 0 && bestStation == 11 &&
+            seats[18].confirmed && seats[18].injected && seats[18].red;
+        const bool centreThirdPair = bestStation == 11 &&
+            (cwAfterLastRed || ccwDiscoveryTallRedExitSeat() >= 0) &&
             bestForward >= 330.0f;
         const bool firstCcwMiddle = routeTurnSign > 0 && bestStation == 4;
         float aimBearingDeg = 0.0f;
@@ -5159,21 +5172,27 @@ void applyDiscoveryTargetNudge(
                 const bool afterTallSign=routeTurnSign>0 && bestStation%3==2 &&
                     ((seats[bestStation*2-4].modifiedSign && seats[bestStation*2-4].heightMm==150) ||
                      (seats[bestStation*2-3].modifiedSign && seats[bestStation*2-3].heightMm==150));
-                const bool cwEarlyCornerEntry=routeTurnSign<0 && (bestStation==3 || bestStation==6);
+                const bool cwThirdCorner=routeTurnSign<0 && bestStation==9;
+                const bool cwEarlyCornerEntry=routeTurnSign<0 && (bestStation==3 || bestStation==6 || cwThirdCorner);
                 const bool ccwSecondStraightEntry=routeTurnSign>0 && bestStation==6;
                 const bool shortRedView=OBSTACLE_SURPRISE_ENABLED && surpriseSeatIndex<0 &&
                     ((routeTurnSign<0 && bestStation==4) || (routeTurnSign>0 && bestStation==8));
-                const bool earlyPair=cwEarlyCornerEntry || ccwSecondStraightEntry || shortRedView;
-                const float nearBlendStart=(routeTurnSign<0 && bestStation==9) ||
-                    afterTallSign || earlyPair
+                const bool earlyPair=cwEarlyCornerEntry || ccwSecondStraightEntry ||
+                    shortRedView || cwAfterLastRed;
+                const float nearBlendStart=afterTallSign || earlyPair
                     ? 275.0f : 330.0f;
                 const float spreadStart=earlyPair ? 12.0f : 20.0f;
                 const float weight=clampFloat((spread-spreadStart)/15.0f,0.0f,1.0f)*
                     clampFloat((bestForward-nearBlendStart)/120.0f,0.0f,1.0f);
-                const float centre=fmaxf(0.0f,fabsf(aimBearingDeg)-(earlyPair ? 1.0f : 4.0f));
-                const float gain=earlyPair ? 2.1f : 1.25f;
-                const float candidate=copysignf(fminf(earlyPair ? 38.0f : 30.0f,gain*centre*taper),
-                    aimBearingDeg);
+                // Look a little farther into the CW corner while there is
+                // still room to see the inner slot. Fade out before the hold.
+                const float rightLead=cwThirdCorner ? 12.0f*smoothLaneBlend(bestForward,335.0f,475.0f) : 0.0f;
+                const float pairAim=aimBearingDeg-rightLead;
+                const float centre=fmaxf(0.0f,fabsf(pairAim)-(earlyPair ? 1.0f : 4.0f));
+                const float gain=earlyPair && !cwAfterLastRed ? 2.1f : 1.25f;
+                const float aimLimit=cwThirdCorner ? 41.0f : cwAfterLastRed ? 22.0f : earlyPair ? 38.0f : 30.0f;
+                const float candidate=copysignf(fminf(aimLimit,gain*centre*taper),
+                    pairAim);
                 if (weight>0.0f && fabsf(candidate)>fabsf(desiredNudgeDeg))
                 {
                     const float aimed=desiredNudgeDeg+weight*(candidate-desiredNudgeDeg);
@@ -5341,12 +5360,17 @@ bool confirmedPillarOccludesSeat(uint8_t seatIndex, const PositionEstimate &pose
 
 // A distant GREEN component can overlap a nearby slot in the image. Keep
 // the footprint and range tests even when shape alone cannot separate them.
-bool rejectedGreenBehindSeat(const Blob *raw, float bearing, float range)
+bool rejectedGreenBehindSeat(const Blob *raw, float bearing, float range,
+                            bool allowDistantRedStripe = false)
 {
-    if (raw==nullptr || !raw->found || raw->color!=ColorType::GREEN ||
+    if (raw==nullptr || !raw->found ||
         raw->height()<=0 ||
         raw->maxY<=OBSTACLE_CAMERA_GROUND_HORIZON_Y) return false;
     const bool broad=raw->width()>=2*raw->height();
+    if (raw->color!=ColorType::GREEN &&
+        !(allowDistantRedStripe && raw->color==ColorType::RED &&
+          raw->width()>=2.5f*raw->height() && raw->maxY<=128 &&
+          fabsf(bearing)<=24.0f && range<=OBSTACLE_DISCOVERY_CLEAR_MAX_MM)) return false;
     const bool alignedNearSeat=fabsf(bearing)<=15.0f && range<=450.0f &&
         raw->minX>2 && raw->maxX<317 && raw->minY>2;
     if (!broad && !alignedNearSeat) return false;
@@ -5546,13 +5570,15 @@ void updateDiscoveryCoverage(
                 pose,
                 seatBearingDeg,
                 seatRangeMm);
-            const bool distantRawGreen =
-                rejectedGreenBehindSeat(rawBlob, seatBearingDeg, seatRangeMm);
-            const bool distantGreenBackground = distantRawGreen &&
+            const bool startReturnView = (station == 0 || station == 11) &&
+                cornerViewStation == station && cornerViewPhase == CORNER_VIEW_OBSERVE;
+            const bool distantRawBackground =
+                rejectedGreenBehindSeat(rawBlob, seatBearingDeg, seatRangeMm, startReturnView);
+            const bool distantBackground = distantRawBackground &&
                 !observation.productionValid &&
                 (observation.status == OBSTACLE_OBSERVATION_NO_BLOB ||
                  (observation.status == OBSTACLE_OBSERVATION_REJECTED_BLOB &&
-                  observation.color == ColorType::GREEN));
+                  observation.color == rawBlob->color));
             const uint32_t now = millis();
             const CandidateSeat &seat = seats[seatIndex];
             const bool recentSeatVote = seat.lastVoteMs != 0 &&
@@ -5587,12 +5613,12 @@ void updateDiscoveryCoverage(
                        fabsf(wrap180(pose.heading_deg-seats[seatIndex].headingDeg))<=38.0f)))) &&
                 !greenSeatCandidateThisFrame[seatIndex] &&
                 !recentGreenSeatCandidate &&
-                (distantRawGreen ||
+                (distantRawBackground ||
                  (!unmappedForegroundBlocksClear(rawBlob, observation,
                     seatBearingDeg, seatRangeMm) &&
                   !rejectedBlobBlocksSeatClear(rawBlob, seatBearingDeg))) &&
                 (observationAllowsClearAtGeometry(observation, seatBearingDeg, seatRangeMm) ||
-                 distantGreenBackground);
+                 distantBackground);
             if (clearEvidence)
                 coverage.lastClearEvidenceMask |=
                     static_cast<uint8_t>(1U << side);
@@ -5637,6 +5663,8 @@ void updateDiscoveryCoverage(
             seats[firstSeat].y,
             seats[firstSeat + 1].x,
             seats[firstSeat + 1].y);
+        if (routeTurnSign < 0 && station == 11 && seats[2].confirmed && seats[2].red)
+            rebuildDiscoveryPath();
     }
 }
 
@@ -5729,6 +5757,7 @@ void logDiscoveryTrace(uint8_t station, const char *reason, bool forced)
 bool cornerViewSeatMayBeOccupied(uint8_t seat)
 {
     if (seats[seat].confirmed) return true; // A later confirmation overrides CLEAR.
+    if (discoveryAssumedEmptyMask & (1U << (seat / 2))) return false;
     if (seats[seat ^ 1U].confirmed) return false;
     if (discoveryStations[seat/2].seatObservedClear[seat%2]) return false;
     return !(sectionInferredEmpty(seat/6) & (1U << ((seat%6)/2)));
@@ -5809,11 +5838,11 @@ bool cornerViewSweepSafe(const PositionEstimate &start, float signedTravel)
     return true;
 }
 
-bool ccwDiscoveryRouteSectionSafe(const PathPoint *route, uint16_t first, uint16_t last)
+bool discoveryRouteSectionSafe(const PathPoint *route, uint16_t first, uint16_t last)
 {
     const float extraNose = fmaxf(0.0f,
         OBSTACLE_FINAL_PARKING_STEERED_FRONT_MM - ROBOT_FRONT_FROM_REAR_AXLE_MM);
-    for (uint16_t i = first; i <= last; ++i)
+    for (uint16_t i = first; ; i = (i + 1) % pathLength)
     {
         const uint16_t before = (i + pathLength - 1) % pathLength;
         const uint16_t after = (i + 1) % pathLength;
@@ -5837,7 +5866,87 @@ bool ccwDiscoveryRouteSectionSafe(const PathPoint *route, uint16_t first, uint16
                 !parking_start_footprint::safe(pose.x_mm, pose.y_mm, pose.heading_deg, 1, false))
                 return false;
         }
+        if (i == last) break;
     }
+    return true;
+}
+
+bool shapeCwDiscoveryReturnCorner(PathPoint *route)
+{
+    // Carry the normal wider corner first, then join the line for known RED.
+    // Hold a straight through the sign and the lap boundary.
+    if (routeTurnSign >= 0 || runtimeTestMode || completedLaps != 0 ||
+        !lapCountingArmed || sectionLayoutMode != OBSTACLE_SECTION_LAYOUT_OFFICIAL ||
+        !seats[2].confirmed || !seats[2].injected || !seats[2].red ||
+        !discoveryStations[0].observedClear || !stationResolved(10) ||
+        !discoveryStations[11].observedClear)
+        return false;
+
+    const float entryMm = corners[3].pathStartMm + 200.0f;
+    uint16_t first = pathLength - 1;
+    while (first > 1 && baselinePath[first - 1].distanceMm >= entryMm) --first;
+    uint16_t cornerEnd = first;
+    while (cornerEnd + 1 < pathLength && baselinePath[cornerEnd].distanceMm < corners[3].pathEndMm)
+        ++cornerEnd;
+    // The join is two samples later on the same straight. Keep its position
+    // and every following point identical for the racing-line handoff.
+    const uint16_t turnEnd = cornerEnd + 2;
+    uint16_t straightEnd = 1, last = 1;
+    while (straightEnd + 1 < pathLength && baselinePath[straightEnd].distanceMm < 150.0f)
+        ++straightEnd;
+    while (last + 1 < pathLength && baselinePath[last].distanceMm < 700.0f) ++last;
+    if (first <= last + 1 || turnEnd <= first || turnEnd + 1 >= pathLength ||
+        last <= straightEnd || last + 1 >= pathLength)
+        return false;
+
+    const PathPoint &start = route[first];
+    const float startHeading = connectorRouteHeading(route, first) * PI / 180.0f;
+    constexpr float straightStartX = 455.0f;
+    const float exitX = route[straightEnd].x;
+    const uint16_t span = pathLength - cornerEnd + straightEnd;
+    const float straightX = straightStartX + (2.0f / span) * (exitX - straightStartX);
+    const float straightY = seats[2].y + 185.0f;
+    const float startControlX = start.x + 350.0f * cosf(startHeading);
+    const float startControlY = start.y + 350.0f * sinf(startHeading);
+    const float endControlX = straightX + 180.0f;
+    memcpy(smoothingBuffer, route, sizeof(PathPoint) * pathLength);
+    for (uint16_t i = first + 1; i <= turnEnd; ++i)
+    {
+        const float t = static_cast<float>(i - first) / (turnEnd - first);
+        const float u = 1.0f - t;
+        route[i].x = u*u*u*start.x + 3.0f*u*u*t*startControlX +
+            3.0f*u*t*t*endControlX + t*t*t*straightX;
+        route[i].y = u*u*u*start.y + 3.0f*u*u*t*startControlY +
+            (3.0f*u*t*t + t*t*t)*straightY;
+    }
+    // The last/first baseline points can share a cyclic distance. Space the
+    // straight by sample count, so those two points stay distinct.
+    for (uint16_t offset = 2; offset <= span; ++offset)
+    {
+        const uint16_t i = (cornerEnd + offset) % pathLength;
+        const float t = static_cast<float>(offset) / span;
+        route[i].x = straightStartX + t * (exitX - straightStartX);
+        route[i].y = straightY;
+    }
+    const PathPoint &end = route[last];
+    const float endHeading = connectorRouteHeading(route, last) * PI / 180.0f;
+    const float mergeControlX = end.x - 205.0f * cosf(endHeading);
+    const float mergeControlY = end.y - 205.0f * sinf(endHeading);
+    for (uint16_t i = straightEnd + 1; i < last; ++i)
+    {
+        const float t = static_cast<float>(i - straightEnd) / (last - straightEnd);
+        const float u = 1.0f - t;
+        route[i].x = u*u*u*exitX + 3.0f*u*u*t*(exitX - 180.0f) +
+            3.0f*u*t*t*mergeControlX + t*t*t*end.x;
+        route[i].y = (u*u*u + 3.0f*u*u*t)*straightY +
+            3.0f*u*t*t*mergeControlY + t*t*t*end.y;
+    }
+    if (!discoveryRouteSectionSafe(route, first, last))
+    {
+        memcpy(route, smoothingBuffer, sizeof(PathPoint) * pathLength);
+        return false;
+    }
+    Serial.println("[PATH] CW lap 1: wide corner to known middle RED");
     return true;
 }
 
@@ -5866,7 +5975,7 @@ void shapeCcwDiscoveryAfterTallSign(PathPoint *route)
         const float offset = route[i].x - baselinePath[i].x;
         route[i].x = baselinePath[i].x + passingOffset * (1.0f - leave) + offset * rejoin;
     }
-    if (ccwDiscoveryRouteSectionSafe(route, first, last))
+    if (discoveryRouteSectionSafe(route, first, last))
         Serial.println("[PATH] CCW tall sign: centred third-position approach");
     else
         memcpy(route + first, smoothingBuffer + first, sizeof(PathPoint) * (last - first + 1));
@@ -5926,7 +6035,7 @@ void shapeCcwDiscoveryReturnCorner(PathPoint *route)
         const float d = baselinePath[i].distanceMm - baselinePath[green].distanceMm;
         route[i].y = endY + smoothLaneBlend(d, 50.0f, 400.0f) * (route[i].y - endY);
     }
-    if (ccwDiscoveryRouteSectionSafe(route, first, last))
+    if (discoveryRouteSectionSafe(route, first, last))
         Serial.println("[PATH] CCW tall sign: tangent RED-GREEN return");
     else
         memcpy(route + first, smoothingBuffer + first, sizeof(PathPoint) * (last - first + 1));
@@ -6228,6 +6337,68 @@ bool resumeDiscoveryFromView(const PositionEstimate &pose)
     return true;
 }
 
+bool cornerViewNoSignInFrame(const PositionEstimate &pose)
+{
+    const auto &observation = lastDiscoveryObservation;
+    if ((observation.seatId >= 0 && observation.seatId / 2 == cornerViewStation) ||
+        closeUnmappedObstacle(observation))
+        return false;
+
+    const Blob *raw = getLargestObstacle();
+    for (uint8_t side = 0; side < COURSE_SEATS_PER_STATION; ++side)
+    {
+        if (discoveryStations[cornerViewStation].seatObservedClear[side]) continue;
+        const uint8_t seat = cornerViewStation * COURSE_SEATS_PER_STATION + side;
+        float bearing = 0.0f, range = 0.0f;
+        seatCameraGeometry(seat, pose, bearing, range);
+        if (!isfinite(bearing) || !isfinite(range) || range < 150.0f ||
+            range > OBSTACLE_DISCOVERY_VIEW_MAX_MM ||
+            fabsf(bearing) >= 0.5f * OBSTACLE_CAMERA_HORIZONTAL_FOV_DEG - 3.0f ||
+            confirmedPillarOccludesSeat(seat, pose, bearing, range) ||
+            greenSeatCandidateThisFrame[seat] ||
+            (greenSeatCandidateLastSeenMs[seat] != 0 &&
+                millis() - greenSeatCandidateLastSeenMs[seat] <= OBSTACLE_GREEN_SEAT_OCCUPANCY_HOLD_MS) ||
+            ((seats[seat].redVotes || seats[seat].greenVotes) &&
+                millis() - seats[seat].lastVoteMs <= OBSTACLE_SEAT_VOTE_WINDOW_MS) ||
+            unmappedForegroundBlocksClear(raw, observation, bearing, range) ||
+            (rejectedBlobBlocksSeatClear(raw, bearing) &&
+                !rejectedGreenBehindSeat(raw, bearing, range,
+                    cornerViewStation == 0 || cornerViewStation == 11)))
+            return false;
+    }
+    return true;
+}
+
+bool resumeAfterEmptySearch(const PositionEstimate &pose, bool newCameraFrame)
+{
+    const uint32_t now = millis();
+    if (!newCameraFrame || cornerViewStoppedFrames < 2 ||
+        now - cornerViewSearchStartMs < CORNER_VIEW_ASSUME_EMPTY_MS ||
+        now - cornerViewLastFallbackMs < 500U ||
+        stationDirectlyResolved(cornerViewStation) || !cornerViewNoSignInFrame(pose))
+        return false;
+    cornerViewLastFallbackMs = now;
+
+    // A sign found farther ahead during the scan must already have its bypass
+    // applied when we check the continuation. Keep direct CLEAR evidence separate.
+    if (lapCountingArmed)
+    {
+        const float distance = baselinePath[progressIndex].distanceMm;
+        activateCwStoredSeat(distance);
+        activateCcwStoredSeats(distance);
+    }
+    const uint16_t bit = static_cast<uint16_t>(1U << cornerViewStation);
+    discoveryAssumedEmptyMask |= bit;
+    if (!resumeDiscoveryFromView(pose))
+    {
+        discoveryAssumedEmptyMask &= static_cast<uint16_t>(~bit);
+        return false;
+    }
+    Serial.print("[CORNER VIEW] Assumed empty after 15 s; checked route rejoin station=");
+    Serial.println(cornerViewStation);
+    return true;
+}
+
 void lockCornerView(const char *reason)
 {
     holdCornerViewCentered();
@@ -6402,9 +6573,43 @@ bool beginCornerViewExtra(const PositionEstimate &pose)
     };
     const float currentCost=viewCost(pose);
     const bool resolved = stationDirectlyResolved(cornerViewStation);
+    int direction = -1;
+    if (!resolved && !cornerViewForwardTried && backedAway >= 100.0f &&
+        (cornerViewStation == 0 || cornerViewStation == 11))
+    {
+        // A nominally visible seat can still need a different sightline.
+        // Prefer one checked closer view before backing farther away.
+        for (int steering : {0,-20,20,-35,35})
+        {
+            for (float distance : {70.0f,90.0f,110.0f,130.0f,50.0f})
+            {
+                if (distance+50.0f>backedAway) continue;
+                const PositionEstimate view=cornerViewArcPose(pose,steering,distance);
+                float cost = 0.05f * fabsf(distance-90.0f);
+                bool allVisible = true;
+                for (uint8_t side = 0; side < COURSE_SEATS_PER_STATION; ++side)
+                {
+                    if (!(unresolvedMask & (1U << side))) continue;
+                    float bearing, range;
+                    seatCameraGeometry(cornerViewStation*COURSE_SEATS_PER_STATION+side,
+                        view,bearing,range);
+                    if (range<250.0f || range>435.0f || fabsf(bearing)>18.0f)
+                    { allVisible=false; break; }
+                    cost += fabsf(bearing) + 0.10f * fabsf(range-330.0f);
+                }
+                if (!allVisible || cost>=selectedCost ||
+                    !cornerViewArcSafe(pose,steering,distance+20.0f)) continue;
+                selectedDistance=distance;
+                selectedSteering=steering;
+                selectedCost=cost;
+                direction=1;
+            }
+        }
+        if (direction>0) cornerViewForwardTried=true;
+    }
     const int reverseSteering[] = {-20,20,0,-35,35};
     const uint8_t reverseBits[] = {2,4,1,8,16};
-    for (uint8_t candidate=0; candidate<5; ++candidate)
+    for (uint8_t candidate=0; direction<0 && candidate<5; ++candidate)
     {
         // Preserve the established arcs. Try the extra headings only once
         // those two arcs have no feasible viewpoint from the settled pose.
@@ -6429,8 +6634,7 @@ bool beginCornerViewExtra(const PositionEstimate &pose)
             selectedReverseBit=bit;
         }
     }
-    int direction = -1;
-    if (!resolved && backedAway>=100.0f &&
+    if (direction<0 && !resolved && backedAway>=100.0f &&
         (selectedDistance==0.0f || (!cornerViewForwardTried && backedAway>=200.0f)))
     {
         // A distant look can confirm colour but cannot prove that a place is
@@ -6537,6 +6741,7 @@ void updateCornerViewExtra()
         // retains its tried bit; a completed movement opens new viewpoints.
         cornerViewExtraTriedMask=0;
         if (cornerViewSearchCycle<UINT16_MAX) ++cornerViewSearchCycle;
+        cornerViewObservationTraceCount=0;
         reobserveCornerView("new viewpoint reached",pose,encoder);
         return;
     }
@@ -6568,8 +6773,16 @@ void updateCornerView(bool newCameraFrame)
         if(!isfinite(encoder)||!isfinite(pose.x_mm)||!isfinite(pose.y_mm)||
            !isfinite(pose.heading_deg)||
            hypotf(pose.x_mm-cornerViewOrigin.x_mm,pose.y_mm-cornerViewOrigin.y_mm)>20 ||
-           fabsf(wrap180(pose.heading_deg-cornerViewOrigin.heading_deg))>12)
+           fabsf(encoder - cornerViewOriginEncoder)>20)
         {lockCornerView("reobserve braking limit");return;}
+        // Log 84: yaw changed by over 12 degrees at zero encoder travel.
+        // Wait for stable heading on the brake instead of latching a fault.
+        if (fabsf(wrap180(pose.heading_deg-cornerViewOrigin.heading_deg)) > 3.0f)
+        {
+            cornerViewOrigin.heading_deg=pose.heading_deg;
+            cornerViewPhaseMs=millis();
+            return;
+        }
         if(millis()-cornerViewPhaseMs<300)return;
         cornerViewOrigin=pose;cornerViewOriginEncoder=encoder;
         cornerViewDistanceMm=cornerViewMeasuredReverseMm=0;
@@ -6607,8 +6820,10 @@ void updateCornerView(bool newCameraFrame)
         if (fabsf(wrap180(pose.heading_deg - cornerViewOrigin.heading_deg)) > 3.0f ||
             cross > 15.0f)
         {
-            if(fabsf(wrap180(pose.heading_deg-cornerViewOrigin.heading_deg))<=12.0f &&
-               cross<=25.0f)
+            const bool observingAtRest = cornerViewPhase == CORNER_VIEW_OBSERVE &&
+                age >= 200U && fabsf(measured_speed) <= 8.0f;
+            if (cross<=25.0f && (observingAtRest ||
+                fabsf(wrap180(pose.heading_deg-cornerViewOrigin.heading_deg))<=12.0f))
                 reobserveCornerView("straight heading/cross-track mismatch",pose,encoder);
             else
                 lockCornerView("heading/cross-track limit");
@@ -6706,6 +6921,7 @@ void updateCornerView(bool newCameraFrame)
         }
         if (age < 200) return;
         collectCornerViewFrame(pose, newCameraFrame);
+        if (resumeAfterEmptySearch(pose, newCameraFrame)) return;
         // A near pillar can drop out during the initial settling frames. If
         // the first stopped image reveals it is still too close, extend the
         // same straight scan once instead of adding a parallax manoeuvre.
@@ -7886,7 +8102,8 @@ void updateParkingEntryDiscovery(bool newCameraFrame)
 // Later laps use actual rectangular wall intersections. A rounded baseline
 // plus a fixed corridor offset is not a physical wall in a corner.
 bool laterLapWallReference(float sx, float sy, float rx, float ry,
-                           float &distance, float &nx, float &ny)
+                           float &distance, float &nx, float &ny,
+                           float vertexReserveMm = 80.0f)
 {
     distance = 1.0e9f;
     nx = ny = 0.0f;
@@ -7906,7 +8123,7 @@ bool laterLapWallReference(float sx, float sy, float rx, float ry,
         const float incidence = fabsf(rx * normalX + ry * normalY);
         distance = t;
         nx = normalX; ny = normalY;
-        if (incidence < 0.8f || fminf(u, 1.0f-u) * length < 80.0f)
+        if (incidence < 0.8f || fminf(u, 1.0f-u) * length < vertexReserveMm)
             nx = ny = 0.0f;
     }
     if (distance > OBSTACLE_TOF_CORRECTION_MAX_RANGE_MM ||
@@ -7937,6 +8154,27 @@ bool laterLapWallReference(float sx, float sy, float rx, float ry,
         }
     }
     return true;
+}
+
+bool cwStartWallZone(const PositionEstimate &pose, float pathDistance)
+{
+    const bool firstReturn = completedLaps == 0 && lapCountingArmed &&
+        pathDistance >= corners[3].pathStartMm;
+    const bool firstHandoff = completedLaps == 1 && pathDistance < 350.0f;
+    return routeTurnSign < 0 && !runtimeTestMode && (firstReturn || firstHandoff) &&
+        seats[2].confirmed && seats[2].red && discoveryStations[0].observedClear &&
+        pose.x_mm >= -250.0f && pose.x_mm <= 500.0f && pose.y_mm < -FIELD_INNER_HALF_MM &&
+        fabsf(wrap180(pose.heading_deg - 180.0f)) <= 20.0f;
+}
+
+// Project the side ray past the sensor inset to the conservative body envelope.
+float cwStartMeasuredWallGap(float heading, float rangeMm)
+{
+    const float h = heading * PI / 180.0f;
+    return OBSTACLE_TOF_RIGHT_LOCAL_X_MM * sinf(h) +
+        (OBSTACLE_TOF_RIGHT_LOCAL_Y_MM - rangeMm) * cosf(h) -
+        fmaxf(0.0f, OBSTACLE_ROBOT_ENVELOPE_AXIS_FRONT_MM * sinf(h)) -
+        OBSTACLE_MAX_WHEEL_HALF_WIDTH_MM;
 }
 
 // Parking pieces stay on the field for all laps. This short prediction is
@@ -8005,6 +8243,8 @@ ObstacleTofCorrectionResult applyTofCorrectionAt(
         lastTofCorrectionSequence[sensor] = snapshot.sequence;
 
         const float reading = snapshot.filtered_distance_mm;
+        const bool cwStartRight = !left && cwStartWallZone(pose, pathDistance);
+        if (!left) cwStartWallGapMm = INFINITY;
         if (left)
             result.leftReadingMm = reading;
         else
@@ -8022,7 +8262,9 @@ ObstacleTofCorrectionResult applyTofCorrectionAt(
             result.leftCornerGated = recedingAtCorner;
         else
             result.rightCornerGated = recedingAtCorner;
-        if (recedingAtCorner)
+        // The nominal phase can still be in the corner after the vehicle has
+        // straightened. Use the verified south face for this CW transition.
+        if (recedingAtCorner && !cwStartRight)
             continue;
         if (reading <= 0.0f ||
             reading >= OBSTACLE_TOF_CORRECTION_MAX_RANGE_MM)
@@ -8054,16 +8296,28 @@ ObstacleTofCorrectionResult applyTofCorrectionAt(
                 !isfinite(snapshot.selected_raw_distance_mm) ||
                 fabsf(snapshot.selected_raw_distance_mm - reading) > 40.0f ||
                 !laterLapWallReference(sensorX, sensorY, rayX, rayY,
-                                       wallDistance, normalX, normalY)) continue;
+                                       wallDistance, normalX, normalY,
+                                       cwStartRight ? 60.0f : 80.0f)) continue;
+            const bool cwStartInnerWall = cwStartRight && normalY > 0.95f &&
+                snapshot.selected_signal_mcps >= 2.0f &&
+                snapshot.selected_sigma_mm > 0.0f && snapshot.selected_sigma_mm <= 8.0f &&
+                snapshot.selected_raw_distance_mm > 0.0f;
+            if (recedingAtCorner && !cwStartInnerWall) continue;
+            if (cwStartInnerWall)
+            {
+                cwStartWallGapMm = cwStartMeasuredWallGap(pose.heading_deg,
+                    fminf(reading, snapshot.selected_raw_distance_mm));
+                cwStartWallSampleMs = snapshot.sampled_ms;
+            }
             const float residual = (wallDistance - reading) *
                 (rayX * normalX + rayY * normalY);
             if (left) result.leftResidualMm = residual;
             else result.rightResidualMm = residual;
             if (!isfinite(residual) ||
                 fabsf(residual) > OBSTACLE_TOF_CORRECTION_MAX_RESIDUAL_MM) continue;
-            const float step = clampFloat(residual * OBSTACLE_TOF_CORRECTION_GAIN,
-                -OBSTACLE_TOF_CORRECTION_MAX_STEP_MM,
-                 OBSTACLE_TOF_CORRECTION_MAX_STEP_MM);
+            const float gain = cwStartInnerWall ? 0.35f : OBSTACLE_TOF_CORRECTION_GAIN;
+            const float limit = cwStartInnerWall ? 18.0f : OBSTACLE_TOF_CORRECTION_MAX_STEP_MM;
+            const float step = clampFloat(residual * gain, -limit, limit);
             correctionX += normalX * step; correctionY += normalY * step;
             if (left) result.leftUsed = true; else result.rightUsed = true;
             ++corrections;
@@ -8222,7 +8476,9 @@ void obstacle_path_sensor_hold()
 void obstacle_path_sensor_resume()
 {
     if (!cornerViewSensorPaused) return;
-    cornerViewPhaseMs += uint32_t(millis() - cornerViewSensorPauseMs);
+    const uint32_t pausedMs = millis() - cornerViewSensorPauseMs;
+    cornerViewPhaseMs += pausedMs;
+    cornerViewSearchStartMs += pausedMs;
     cornerViewSensorPaused = false;
 }
 
@@ -8340,10 +8596,13 @@ void obstacle_path_reset()
     parkingEntryStraightFilteredHeadingErrorDeg = 0.0f;
     parkingEntryStraightControlLogged = false;
     memset(lastTofCorrectionSequence, 0, sizeof(lastTofCorrectionSequence));
+    cwStartWallGapMm = INFINITY;
+    cwStartWallSampleMs = 0;
     lastTofCorrectionResult = ObstacleTofCorrectionResult{};
     tofCorrectionSequence = 0;
     memset(seats, 0, sizeof(seats));
     memset(discoveryStations, 0, sizeof(discoveryStations));
+    discoveryAssumedEmptyMask = 0;
     cornerViewPhase = CORNER_VIEW_IDLE;
     memset(cornerViewAttempted, 0, sizeof(cornerViewAttempted));
     cornerViewSensorPaused = false;
@@ -8525,7 +8784,7 @@ void obstacle_path_start(
     recomputeSpeedProfile(livePath);
     running = pathLength > 2;
 
-    Serial.print("[PATH] control_revision=20261130_active_station_evidence discovery_mm_s=");
+    Serial.print("[PATH] control_revision=20261130_cw_corner_park_line discovery_mm_s=");
     Serial.print(OBSTACLE_DISCOVERY_SPEED_MM_S,0);
     Serial.print(" confirmed_pass_mm_s=");
     Serial.println(OBSTACLE_LAP1_CONFIRMED_PASS_SPEED_MM_S,0);
@@ -9191,6 +9450,15 @@ void obstacle_path_update(bool new_camera_frame)
     // Logs 50/51 ended in a stall with a close side return even though the
     // estimated position still showed room. Never steer into that return.
     float startReturnSpeed=INFINITY;
+    if (returningPastParking && cwStartWallZone(pose, baselinePath[progressIndex].distanceMm) &&
+        millis() - cwStartWallSampleMs <= 120U && cwStartWallGapMm < 65.0f)
+    {
+        // Keep pursuit's outward correction. Suppress only an inward command
+        // while the measured wall reserve is low.
+        steering = fminf(steering, 0.0f);
+        if (cwStartWallGapMm < 35.0f) startReturnSpeed = 140.0f;
+        if (cwStartWallGapMm < 14.0f) startReturnSpeed = 0.0f;
+    }
     if (returningPastParking && completedLaps==0 && parkingCcwShortStart &&
         pose.x_mm>=-670.0f && pose.x_mm<=50.0f && pose.y_mm<-650.0f)
     {
@@ -9390,7 +9658,13 @@ void obstacle_path_update(bool new_camera_frame)
         Serial.print(","); Serial.print(lastTofCorrectionResult.rightUsed);
         Serial.print(" cs="); Serial.print(tofCorrectionSequence);
         Serial.print(" correction="); Serial.print(lastTofCorrectionResult.correctionXmm,1);
-        Serial.print(","); Serial.println(lastTofCorrectionResult.correctionYmm,1);
+        Serial.print(","); Serial.print(lastTofCorrectionResult.correctionYmm,1);
+        if (cwStartWallZone(pose, baselinePath[progressIndex].distanceMm) &&
+            millis() - cwStartWallSampleMs <= 120U && isfinite(cwStartWallGapMm))
+        {
+            Serial.print(" inner_wall_gap_mm="); Serial.print(cwStartWallGapMm,1);
+        }
+        Serial.println();
     }
     // A middle/end station can also leave both seats outside the near camera
     // window (log522). Use the same swept, bounded view recovery there.
@@ -9416,6 +9690,8 @@ void obstacle_path_update(bool new_camera_frame)
         cornerViewPhase = CORNER_VIEW_SETTLE;
         cornerViewGentleReverse = false;
         cornerViewPhaseMs = millis();
+        cornerViewSearchStartMs = discoveryHoldStartMs;
+        cornerViewLastFallbackMs = cornerViewSearchStartMs;
         Serial.println("[CORNER VIEW] Stopped; settle steering before preflight");
         Serial.print("[CORNER VIEW] build=");
         Serial.print(__DATE__); Serial.print("_"); Serial.println(__TIME__);
@@ -9578,6 +9854,13 @@ uint8_t obstacle_path_lap()
 uint16_t obstacle_path_progress_index()
 {
     return progressIndex;
+}
+
+bool obstacle_path_cw_final_scan_active()
+{
+    return running && !finished && !runtimeTestMode && routeTurnSign < 0 &&
+        completedLaps == 0 && lapCountingArmed && seats[18].confirmed &&
+        seats[18].injected && seats[18].red && !stationResolved(11);
 }
 
 uint16_t obstacle_path_waypoint_count()

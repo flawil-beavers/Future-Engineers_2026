@@ -100,8 +100,27 @@ void update_gyro()
   static bool reset_recovery_pending = false;
   static uint32_t recovery_streak_start_ms = 0;
   static bool recovery_streak_started = false;
+  static bool restarted_before = false;
+  static uint32_t last_restart_ms = 0;
+  static uint32_t recovery_stable_ms = 200;
   constexpr uint32_t recovery_sample_gap_ms = 50;
-  constexpr uint32_t recovery_stable_ms = 200;
+  const auto recover_stream = [&]() {
+    const uint32_t failure_ms = millis();
+    const bool repeated_in_final_scan = obstacle_path_cw_final_scan_active() &&
+        restarted_before && uint32_t(failure_ms - last_restart_ms) <= 6000U;
+    recovery_stable_ms = repeated_in_final_scan ? 700U : 200U;
+    restarted_before = true;
+    last_restart_ms = failure_ms;
+    const bool restarted = restart_gyro_stream();
+    Serial.println(restarted ? "[GYRO] SPI/SH2 stream restarted."
+                             : "[GYRO] SPI/SH2 restart failed.");
+    if (repeated_in_final_scan)
+      Serial.println("[GYRO] Repeated loss at final scan; waiting for 700 ms of reports.");
+    gyro_initialized = false;
+    reset_recovery_pending = true;
+    recovery_streak_started = false;
+    observation_start_ms = millis();
+  };
   const uint32_t now = millis();
   const uint32_t poll_gap_ms = polled ? uint32_t(now - last_poll_ms) : 0;
   if (!polled) observation_start_ms = now;
@@ -126,13 +145,7 @@ void update_gyro()
     const bool has_event = bno.getSensorEvent(&sensor_value);
     if (bno.wasReset()) {
       Serial.println("BNO085 was reset! Restarting SPI/SH2...");
-      gyro_initialized = false;
-      const bool restarted = restart_gyro_stream();
-      Serial.println(restarted ? "[GYRO] SPI/SH2 stream restarted."
-                               : "[GYRO] SPI/SH2 restart failed.");
-      reset_recovery_pending = true;
-      recovery_streak_started = false;
-      observation_start_ms = millis();
+      recover_stream();
       return;
     }
     if (has_event && sensor_value.sensorId == SH2_GAME_ROTATION_VECTOR) {
@@ -181,13 +194,7 @@ void update_gyro()
   // This also covers INT stuck LOW, empty events and unrelated event types.
   if (uint32_t(checked_ms - observation_start_ms) > timeout_ms) {
     Serial.println("[GYRO] Sensor report timeout; restarting SPI/SH2...");
-    const bool restarted = restart_gyro_stream();
-    Serial.println(restarted ? "[GYRO] SPI/SH2 stream restarted."
-                             : "[GYRO] SPI/SH2 restart failed.");
-    gyro_initialized = false;
-    reset_recovery_pending = true;
-    recovery_streak_started = false;
-    observation_start_ms = millis();
+    recover_stream();
   }
 }
 

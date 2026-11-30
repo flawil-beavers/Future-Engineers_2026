@@ -3397,7 +3397,9 @@ void obstacle_challenge_update(
              (obstacle_path_parking_corner_window(pose,wallArc) &&
               final_parking_try_corner_approach(parkingTurnSign,wallArc))))
         {
-            final_parking_notify_lap_finish(obstacle_path_record_parking_finish(pose));
+            PositionEstimate finishPose=pose;
+            final_parking_adjust_lap_finish_pose(finishPose);
+            final_parking_notify_lap_finish(obstacle_path_record_parking_finish(finishPose));
             final_parking_update(parkingTurnSign);
             oc_complete=final_parking_complete();
             return;

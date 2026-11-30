@@ -116,7 +116,9 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
   left|=state==FP_LEFT_TO_WALL;
   if(state==FP_SCAN_DRIVE){
    if(scanFieldSign!=(expectLeft?1:middleGreen?-1:dir))return false;
-   if(dir<0&&startSeat==1&&command<0&&fabsf(truePose.y_mm-parkingScanLineY())>5.0f)return false;
+   const float rearReach=OBSTACLE_FINAL_PARKING_REAR_OVERHANG_MM+OBSTACLE_PILLAR_MOVEMENT_RADIUS_MM;
+   if(dir<0&&startSeat==1&&command<0&&truePose.x_mm+rearReach>=seats[1].x&&
+      fabsf(truePose.y_mm-parkingScanLineY())>5.0f)return false;
    scanned|=command*(expectLeft||middleGreen ? -1 : 1)>0;
   }
   if(state==FP_FIXED_SETTLE)return left==expectLeft&&scanned&&::completedLaps==3;

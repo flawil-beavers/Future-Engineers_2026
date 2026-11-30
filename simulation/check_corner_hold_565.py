@@ -27,11 +27,12 @@ DiscoveryStation discoveryStations[12];
 bool greenSeatCandidateThisFrame[OBSTACLE_SEAT_COUNT]={};
 uint32_t greenSeatCandidateLastSeenMs[OBSTACLE_SEAT_COUNT]={};
 int parkingEntryTargetStation=-1,clearDispatch=0;
-constexpr int CORNER_VIEW_IDLE=0;int cornerViewPhase=1,cornerViewStation=6;
+constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_OBSERVE=3;int cornerViewPhase=1,cornerViewStation=6;
 constexpr int COURSE_STATIONS_PER_SECTION=3;
 bool stationResolved(uint8_t s){return s!=6 || discoveryStations[s].observedClear;}
 void logParkingStartClearImage(uint8_t,const PositionEstimate &){}
 void course_map_record_clear_station(int,int,float,float,float,float){++clearDispatch;}
+void rebuildDiscoveryPath(){}
 '''
  for sig in ('float wrap180(', 'void seatCameraGeometry(', 'float cameraBearingForImageX(',
              'bool observationAllowsClearAtGeometry(', 'bool confirmedPillarOccludesSeat(', 'bool rejectedGreenBehindSeat(',

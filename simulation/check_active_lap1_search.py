@@ -18,24 +18,25 @@ ROOT = Path(__file__).resolve().parents[1]
 def check_log52(source, selector):
     fixture = fixture_source()
     fixture += r'''
-uint8_t cornerViewStation=3,cornerViewExtraTriedMask=0;
-bool cornerViewForwardTried=false;
+uint8_t cornerViewExtraTriedMask=0;
+bool cornerViewForwardTried=false,cornerViewApproachTried=false;
 uint16_t cornerViewSearchCycle=0;
 uint32_t cornerViewLastSearchMs=0,cornerViewPhaseMs=0;
 float cornerViewSearchStartEncoder=1538.5f,cornerViewExtraDistanceMm=0;
-int cornerViewExtraDirection=-1,cornerViewExtraSteering=0,cornerViewPhase=0;
-constexpr int CORNER_VIEW_EXTRA_SETTLE=1;
+int cornerViewExtraDirection=-1,cornerViewExtraSteering=0;
+constexpr int CORNER_VIEW_EXTRA_SETTLE=6;
 void holdCornerViewSteering(int){}
 '''
     for signature in ('bool seatComfortablyVisible(', 'PositionEstimate cornerViewArcPose(',
                       'bool cornerViewArcSafe('):
         fixture += block(source, source.rindex(signature)) + '\n'
-    run('52-cw-forward-view', fixture + selector + r'''
+    run('52-86-final-view', fixture + selector + r'''
 int main(){
  routeTurnSign=-1;resetState();baseline();
  for(auto &seat:seats)seat.confirmed=seat.injected=false;
  for(auto &station:discoveryStations)station={};
  for(int station=0;station<3;++station)discoveryStations[station].observedClear=true;
+ cornerViewStation=3;
  seats[1].confirmed=seats[1].red=true;
  discoveryStations[3].seatObservedClear[0]=true;
  const PositionEstimate stopped{-712.2f,-972.6f,123.75f};
@@ -66,6 +67,25 @@ int main(){
  clockMs+=500;cornerViewForwardTried=false;
  if(beginCornerViewExtra(PositionEstimate{-712.2f,-1480.f,123.75f}))return 6;
  std::cout<<"LOG52 checked closer viewpoint, repeat and wall rejected\n";
+
+ routeTurnSign=1;resetState();baseline();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(auto &station:discoveryStations)station={};
+ for(int id:{3,11,17,19})seats[id].confirmed=true;
+ seats[3].red=true;
+ cornerViewStation=0;cornerViewPhase=3;cornerViewExtraTriedMask=0;
+ discoveryStations[0].seatObservedClear[0]=true;
+ cornerViewForwardTried=cornerViewApproachTried=false;
+ cornerViewSearchStartEncoder=6395.4f;simulatedEncoderMm=6227.6f;
+ const PositionEstimate log86{-890.9f,-735.6f,330.96f};
+ clockMs+=500;
+ if(!beginCornerViewExtra(log86)||cornerViewExtraDirection!=1||!cornerViewForwardTried)return 7;
+ auto closer=cornerViewArcPose(log86,cornerViewExtraSteering,cornerViewExtraDistanceMm);
+ seatCameraGeometry(1,closer,bearing,range);
+ if(range<250||range>435||fabsf(bearing)>18||
+    !cornerViewArcSafe(log86,cornerViewExtraSteering,cornerViewExtraDistanceMm+20))return 8;
+ std::cout<<"LOG86 first settled view: forward "<<cornerViewExtraDistanceMm<<" mm, steering "
+          <<cornerViewExtraSteering<<", range/bearing="<<range<<"/"<<bearing<<"\n";
 }
 ''')
 
@@ -107,7 +127,7 @@ uint32_t cornerViewPhaseMs=0,nowMs=100;
 uint32_t cornerViewLastSearchMs=0;
 float cornerViewExtraDistanceMm=0,cornerViewSearchStartEncoder=0,encoder=0;
 int cornerViewExtraSteering=0,heldSteering=0,cornerViewExtraDirection=-1;
-bool cornerViewForwardTried=false;
+bool cornerViewForwardTried=false,cornerViewApproachTried=false;
 bool safeNegative=true,safePositive=true,resolved=false;
 int visibilityMode=0;
 struct NullLog{template<class T>void print(T){} template<class T>void print(T,int){}
@@ -136,6 +156,10 @@ int main(){
  cornerViewPhase=CORNER_VIEW_IDLE;nowMs+=250;
  if(!beginCornerViewExtra(pose)||heldSteering!=20)return 2;
  cornerViewPhase=CORNER_VIEW_IDLE;nowMs+=250;
+ if(!beginCornerViewExtra(pose)||heldSteering!=-35)return 3;
+ cornerViewPhase=CORNER_VIEW_IDLE;nowMs+=250;
+ if(!beginCornerViewExtra(pose)||heldSteering!=35)return 3;
+ cornerViewPhase=CORNER_VIEW_IDLE;nowMs+=250;
  if(beginCornerViewExtra(pose))return 3;
  // Preserve clear evidence for one side and choose the only view that can see
  // the remaining seat.
@@ -147,7 +171,7 @@ int main(){
  cornerViewExtraTriedMask=0;visibilityMode=0;
  safeNegative=safePositive=false;heldSteering=99;nowMs+=250;
  if(beginCornerViewExtra(pose)||heldSteering!=99)return 5;
- encoder=-340;safeNegative=safePositive=true;nowMs+=250;
+ encoder=-400;safeNegative=safePositive=true;nowMs+=250;
  if(beginCornerViewExtra(pose))return 6;
  std::cout<<"ACTIVE LAP1 SEARCH distinct swept viewpoints, bounded total retreat, preserved clear evidence PASS\n";
 }

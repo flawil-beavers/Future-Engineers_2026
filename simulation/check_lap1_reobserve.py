@@ -26,6 +26,10 @@ struct DiscoveryStation{uint8_t clearFrames[2]={};bool seatObservedClear[2]={};}
 DiscoveryStation discoveryStations[12];
 ''' + path[path.index('enum CornerViewPhase :'):path.index('PathPoint\nfindLookahead',path.index('enum CornerViewPhase :'))] + r'''
 uint32_t now=1000;float encoder=0;PositionEstimate pose;
+float measured_speed=0;
+bool lapCountingArmed=false,viewHasNoSign=false;
+uint16_t discoveryAssumedEmptyMask=0;
+struct PathPoint{float distanceMm=0;}baselinePath[9];
 int speed=0,steering=0,collected=0,preflights=0,resumes=0;
 bool locked=false,resolved=false,resumeSafe=false,arcSafe=false,commandSafe=true;
 float maximumArcCheck=INFINITY;
@@ -48,6 +52,9 @@ void set_steering(int s){steering=s;}void set_speed(int s){speed=s;}
 void lockCornerView(const char*){locked=true;speed=0;cornerViewPhase=CORNER_VIEW_LOCKED;}
 void logCornerViewPose(const char*,const PositionEstimate&,float){}
 bool stationDirectlyResolved(uint8_t){return resolved;}
+bool cornerViewNoSignInFrame(const PositionEstimate&){return viewHasNoSign;}
+void activateCwStoredSeat(float){}
+void activateCcwStoredSeats(float){}
 bool discoveryResumeFromViewSafe(const PositionEstimate&,uint16_t&i){++resumes;i=8;return resumeSafe;}
 void collectCornerViewFrame(const PositionEstimate&,bool fresh){if(fresh){++collected;++cornerViewStoppedFrames;}}
 int getLargestObstacle(){return 0;}float cornerViewMinimumRange(int){return 220;}
@@ -73,10 +80,12 @@ bool seatComfortablyVisible(uint8_t seat,const PositionEstimate &view){
  float bearing,range;seatCameraGeometry(seat,view,bearing,range);
  return range>=OBSTACLE_DISCOVERY_VIEW_MIN_MM && range<=OBSTACLE_DISCOVERY_VIEW_MAX_MM;
 }
-''' + block(path,path.index('bool beginCornerViewExtra(')).replace('beginCornerViewExtra','chooseExtraView')+'\n' + block(path,path.index('void reobserveCornerView('))+'\n' + block(path,path.index('bool resumeDiscoveryFromView('))+'\n' + block(path,path.index('void updateCornerViewExtra('))+'\n' + block(path,path.index('void updateCornerView(bool'))+'\n' + path[path.index('void obstacle_path_sensor_hold()'):path.index('void obstacle_path_reset()')]+r'''
+''' + block(path,path.index('bool beginCornerViewExtra(')).replace('beginCornerViewExtra','chooseExtraView')+'\n' + block(path,path.index('void reobserveCornerView('))+'\n' + block(path,path.index('bool resumeDiscoveryFromView('))+'\n' + block(path,path.index('bool resumeAfterEmptySearch('))+'\n' + block(path,path.index('void updateCornerViewExtra('))+'\n' + block(path,path.index('void updateCornerView(bool'))+'\n' + path[path.index('void obstacle_path_sensor_hold()'):path.index('void obstacle_path_reset()')]+r'''
 void reset(){
  pose={};encoder=0;cornerViewOrigin={};cornerViewOriginEncoder=cornerViewProgressEncoder=0;
  cornerViewStation=3;cornerViewPhase=CORNER_VIEW_REVERSE;cornerViewPhaseMs=now;
+ cornerViewSearchStartMs=cornerViewLastFallbackMs=now;
+ viewHasNoSign=false;discoveryAssumedEmptyMask=0;
  cornerViewDistanceMm=90;cornerViewMeasuredReverseMm=0;
  cornerViewSensorPaused=cornerViewGentleReverse=false;
  cornerViewExtraDistanceMm=110;cornerViewExtraStartEncoder=0;cornerViewExtraOrigin=pose;
@@ -168,6 +177,29 @@ int main(){int cases=0;
  updateCornerView(true);assert(speed==0&&cornerViewPhase==CORNER_VIEW_REBASE_BRAKE);++cases;
  reset();cornerViewPhase=CORNER_VIEW_EXTRA_DRIVE;cornerViewExtraDirection=1;encoder=-6;
  updateCornerView(true);assert(speed==0&&locked);++cases;
+ // Log 84 yaw jumps at zero displacement. Settle on a stable estimate;
+ // a real change in encoder position while braking remains a fault.
+ reset();cornerViewPhase=CORNER_VIEW_REBASE_BRAKE;
+ pose.heading_deg=12.42f;now+=75;updateCornerView(true);
+ assert(!locked&&cornerViewPhase==CORNER_VIEW_REBASE_BRAKE&&speed==0);
+ now+=300;updateCornerView(true);
+ assert(!locked&&cornerViewPhase==CORNER_VIEW_OBSERVE);++cases;
+ reset();cornerViewPhase=CORNER_VIEW_REBASE_BRAKE;encoder=21;
+ updateCornerView(true);assert(speed==0&&locked);++cases;
+ reset();cornerViewPhase=CORNER_VIEW_OBSERVE;cornerViewDistanceMm=0;
+ viewHasNoSign=resumeSafe=true;
+ now+=14998;updateCornerView(true);++now;updateCornerView(true);
+ assert(!discoveryAssumedEmptyMask&&resumes==0);
+ ++now;updateCornerView(false);assert(resumes==0);
+ updateCornerView(true);assert(discoveryAssumedEmptyMask==(1U<<3)&&
+    !locked&&cornerViewPhase==CORNER_VIEW_IDLE);++cases;
+ reset();cornerViewPhase=CORNER_VIEW_OBSERVE;cornerViewDistanceMm=0;
+ now+=15000;updateCornerView(true);updateCornerView(true);
+ assert(resumes==0&&!discoveryAssumedEmptyMask);
+ viewHasNoSign=true;updateCornerView(true);
+ assert(resumes==1&&!discoveryAssumedEmptyMask&&cornerViewPhase==CORNER_VIEW_OBSERVE);
+ resumeSafe=true;now+=500;updateCornerView(true);
+ assert(discoveryAssumedEmptyMask==(1U<<3)&&cornerViewPhase==CORNER_VIEW_IDLE);++cases;
  std::cout<<"LAP1 REOBSERVE "<<cases<<" PASS: soft mismatch brakes/searches; unresolved frames continue; unsafe join/hard faults stay stopped\n";
 }
 '''

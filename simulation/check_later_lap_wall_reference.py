@@ -1,10 +1,32 @@
-"""Host checks of production later-lap rectangular-wall geometry (no hardware)."""
+"""Host checks of rectangular-wall geometry and CW 85 wall reacquisition."""
 import shutil, subprocess
 from check_cw_start_planner import ROOT, fixture_source
 from check_connector_servo_resume import block
 s=(ROOT/'src/obstacle_path.cpp').read_text()
 fixture=fixture_source().split('int main()')[0]
-fixture+=block(s,s.index('bool laterLapWallReference('))
+header=(ROOT/'include/obstacle_path.h').read_text()
+fixture+=block(header,header.index('struct ObstacleTofCorrectionResult'))+';\n'
+fixture+=r'''
+enum TofSensor{TOF_LEFT,TOF_RIGHT,TOF_COUNT};
+struct TofDiagnosticSnapshot{
+ uint32_t sequence=1,sampled_ms=1000;
+ float filtered_distance_mm=67,selected_raw_distance_mm=67;
+ float selected_signal_mcps=18.46f,selected_sigma_mm=1.15f;
+};
+TofDiagnosticSnapshot right;
+bool get_tof_diagnostic_snapshot(TofSensor s,TofDiagnosticSnapshot &o){
+ if(s==TOF_LEFT)return false;o=right;return true;
+}
+bool running=true,runtimeTestMode=false,lapCountingArmed=true;
+uint8_t completedLaps=0;
+uint32_t now=1000,cwStartWallSampleMs=0,lastTofCorrectionSequence[TOF_COUNT]={};
+float cwStartWallGapMm=INFINITY,correctedY=0;
+uint32_t millis(){return now;}
+void position_apply_xy_correction(float,float dy){correctedY+=dy;}
+'''
+fixture+='\n'.join(block(s,s.index(name)) for name in ('bool withinCornerGate(',
+    'bool laterLapWallReference(', 'bool cwStartWallZone(', 'float cwStartMeasuredWallGap(',
+    'ObstacleTofCorrectionResult applyTofCorrectionAt('))
 fixture+=r'''
 int main(){
  for(auto &seat:seats)seat.confirmed=false;
@@ -49,6 +71,25 @@ int main(){
  if(laterLapWallReference(230,-1150,0,-1,d,nx,ny))return 10;
  if(!laterLapWallReference(800,-1150,0,-1,d,nx,ny))return 11;
  std::cout<<"RECTANGULAR WALL PASS "<<checked<<" residual signs; cone/vertex/grazing gates PASS\n";
+ seats[0].confirmed=false;seats[2].confirmed=seats[2].red=true;
+ discoveryStations[0].observedClear=true;
+ const PositionEstimate recorded{403.1f,-693.5f,171.4f};
+ const float phase=baselinePath[135].distanceMm;
+ auto correction=applyTofCorrectionAt(recorded,phase);
+ if(!correction.rightCornerGated||!correction.rightUsed||fabsf(correctedY-18)>0.01||
+    cwStartWallGapMm<25||cwStartWallGapMm>32)return 12;
+ std::cout<<"LOG85 right echo="<<correction.rightReadingMm<<" residual="<<correction.rightResidualMm
+          <<" gap="<<cwStartWallGapMm<<" correction="<<correctedY<<"\n";
+ ++right.sequence;right.selected_sigma_mm=12;
+ if(applyTofCorrectionAt(recorded,phase).rightUsed||isfinite(cwStartWallGapMm))return 13;
+ ++right.sequence;right.selected_sigma_mm=1.15f;now+=200;
+ if(applyTofCorrectionAt(recorded,phase).rightUsed||isfinite(cwStartWallGapMm))return 14;
+ ++right.sequence;right.sampled_ms=now;lapCountingArmed=false;
+ if(applyTofCorrectionAt(recorded,phase).rightUsed||isfinite(cwStartWallGapMm))return 15;
+ completedLaps=1;
+ if(!cwStartWallZone(recorded,0)||cwStartWallZone(recorded,350))return 16;
+ completedLaps=2;
+ if(cwStartWallZone(recorded,0))return 17;
 }
 '''
 p=ROOT/'local_workspace/later-wall';p.mkdir(parents=True,exist_ok=True)

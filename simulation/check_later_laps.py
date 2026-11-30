@@ -51,6 +51,7 @@ constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_LOCKED=8;
 int cornerViewPhase=CORNER_VIEW_IDLE,cornerViewStation=0;
 bool parkingEntryActive=false,parkingEntryObserving=false,parkingEntryScouting=false;
 bool parkingEntryJoining=false,parkingEntryTestHold=false,runtimeTestMode=false;
+uint16_t discoveryAssumedEmptyMask=0;
 bool optimizedBuilt=false,lapBoundaryPending=false,lapCountingArmed=false,laterLapPlanRejected=false,lapBoundaryHoldLogged=false,lapFinishPending=false;
 bool lapHandoffActive=false,lap1CommandValid=false;
 float lap1LookaheadMm=0,lap1SpeedMmS=0,lapHandoffEncoderMm=0,lapHandoffTravelMm=0;
@@ -120,6 +121,7 @@ void resetState(){
  lap1LookaheadMm=lap1SpeedMmS=lapHandoffEncoderMm=lapHandoffTravelMm=simulatedEncoderMm=0;
  completedLaps=0;finished=false;optimizedBuilt=false;lapBoundaryPending=false;lapCountingArmed=false;
  laterLapPlanRejected=false;lapBoundaryHoldLogged=false;lapFinishPending=false;runtimeTestMode=false;
+ discoveryAssumedEmptyMask=0;
  runtimeLapTarget=3;progressIndex=0;sectionLayoutMode=0;
  for(auto &d:discoveryStations)d.observedClear=true;
 }

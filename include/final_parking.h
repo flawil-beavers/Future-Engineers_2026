@@ -49,4 +49,6 @@ void final_parking_prepare_approach(int8_t turn_sign,const PositionEstimate &arr
 bool final_parking_rolling_ready(const PositionEstimate &pose);
 bool final_parking_start_rolling(int8_t turn_sign);
 bool final_parking_try_corner_approach(int8_t turn_sign,bool wallArc);
+// Use the validated rail reference for the whole-vehicle corner-exit check.
+void final_parking_adjust_lap_finish_pose(PositionEstimate &pose);
 void final_parking_notify_lap_finish(bool complete);

@@ -84,6 +84,7 @@ BeamFootprint beamFootprint(TofSensor sensor,float rangeMm,const PositionEstimat
 '''
     fixture+=r'''
 float hostWallRangeOverride=NAN;
+float hostForegroundRangeOverride=NAN;
 float hostRearRange=NAN;
 bool get_tof_diagnostic_snapshot(TofSensor sensor,TofDiagnosticSnapshot &s){
  s.sequence=hostTime/framePeriod;s.sampled_ms=s.sequence*framePeriod;
@@ -94,7 +95,11 @@ bool get_tof_diagnostic_snapshot(TofSensor sensor,TofDiagnosticSnapshot &s){
  }
  if(isfinite(hostWallRangeOverride)){
   s.selected_raw_distance_mm=hostWallRangeOverride;s.stored_object_count=1;
-  s.objects[0].distance_mm=static_cast<int16_t>(hostWallRangeOverride);return true;
+  s.objects[0].distance_mm=static_cast<int16_t>(hostWallRangeOverride);
+  if(isfinite(hostForegroundRangeOverride)){
+   s.stored_object_count=2;s.objects[1].distance_mm=static_cast<int16_t>(hostForegroundRangeOverride);
+  }
+  return true;
  }
  const float markerRange=parking_module::expectedOuterWallRange(sensor,truePose)-200;
  auto footprint=parking_module::beamFootprint(sensor,markerRange,truePose);
@@ -121,15 +126,114 @@ bool checkCwRailCaptureLog67(){
  park::latestWallPose={199.0f,-1212.4f,180.0f};
  park::latestWallRange=263.0f;park::stoppedWallFrames=3;
  if(!park::applyScanLocalization()||fabsf(park::captureTargetX-201.25f)>0.1f)return false;
- PositionEstimate offset{186.7f,-1205.4f,176.1f};
- PositionEstimate corrected{park::captureTargetX,park::parkingScanLineY(),180.0f};
- const bool nominal=!park::cwFirstEntryArcClear(offset)&&park::cwFirstEntryArcClear(corrected);
  park::measuredFixedInsideX=560.3f;park::measuredMovingInsideX=316.55f;
  park::cwClearMovingInsideX=306.55f;
  const bool refined=park::applyScanLocalization()&&fabsf(park::captureTargetX-191.25f)<0.1f;
- const bool ok=nominal&&refined;
+ const bool ok=refined;
  std::cout<<"LOG67 CW rail capture "<<(ok?"PASS":"FAIL")<<"\n";
  return ok;
+}
+
+bool checkCwLeftWallLogs95And96(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();park::final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int id:{0,7,10,12,17,18,22}){
+  seats[id].confirmed=true;seats[id].red=id==0||id==17||id==18;
+ }
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=1;
+ park::selectedApproach=ParkingApproach::CwAfterRed;
+ park::state=park::FP_SCAN_DRIVE;park::scanPhase=1;
+ park::scanWallRegistered=park::scanLineEstablished=true;
+ hostTime=1000;framePeriod=30;
+ hostPose={310.3f,-1210.3f,180.3f};
+ const float y=hostPose.y_mm;
+ if(park::earlyWallReferenceClearOfMarkers(hostPose))return false;
+ hostWallRangeOverride=251;
+ for(int i=0;i<4;++i){hostTime+=30;if(park::updateOuterWallReference(false))return false;}
+ hostWallRangeOverride=235;hostTime+=30;
+ if(park::updateOuterWallReference(false)||park::updateOuterWallReference(false))return false;
+ hostTime+=30;
+ if(!park::updateOuterWallReference(false)||fabsf(hostPose.y_mm-y+2.0f)>.1f)return false;
+ const float trimmedY=hostPose.y_mm;
+ hostForegroundRangeOverride=85;hostTime+=30;
+ if(park::updateOuterWallReference(false)||hostPose.y_mm!=trimmedY)return false;
+ hostForegroundRangeOverride=NAN;hostWallRangeOverride=185;hostTime+=30;
+ if(park::updateOuterWallReference(false)||hostPose.y_mm!=trimmedY)return false;
+ hostWallRangeOverride=NAN;
+
+ float gapAtFirstRail[2]={};
+ for(int adaptive:{0,1}){
+  encoder=0;park::final_parking_reset();hostTime=1000;
+  park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=1;
+  park::selectedApproach=adaptive?ParkingApproach::CwAfterRed:ParkingApproach::Unbound;
+  park::state=park::FP_SCAN_DRIVE;park::scanPhase=1;park::stateStartMs=hostTime;
+  park::scanArmed=park::scanWallRegistered=park::scanLineEstablished=true;
+  hostPose={-48.4f,-1214.9f,184.4f};truePose=hostPose;
+  truePose.x_mm-=93.6f;truePose.y_mm-=4.0f;
+  set_speed(-84);
+  float drift=0;
+  for(int tick=0;tick<600&&park::scanPhase<2&&!park::final_parking_aborted();++tick){
+   park::final_parking_update(-1);steer(set_degree);
+   if(dc_state==DC_ENABLED){
+    const float travel=command*.02f;encoder+=travel;
+    park::advanceParkingPose(hostPose,steeringCommand,travel);
+    park::advanceParkingPose(truePose,steeringCommand,travel);
+    const float nextDrift=20.0f*clampFloat((hostPose.x_mm+20.0f)/300.0f,0.0f,1.0f);
+    truePose.y_mm-=nextDrift-drift;drift=nextDrift;
+    if(adaptive&&!park::parkingEntryPoseSafe(truePose,steeringCommand))return false;
+   }
+   hostTime+=20;
+  }
+  if(park::scanPhase<2)return false;
+  gapAtFirstRail[adaptive]=30.0f+truePose.y_mm-park::parkingScanLineY();
+ }
+ std::cout<<"LOG95/96 first rail nominal side clearance old/new="<<gapAtFirstRail[0]
+          <<"/"<<gapAtFirstRail[1]<<" mm\n";
+ encoder=0;stop(false);
+ return gapAtFirstRail[1]>=17.0f&&gapAtFirstRail[1]>=gapAtFirstRail[0]+6.0f;
+}
+
+bool checkCwLeftApproachLog97(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int id:{0,7,10,12,17,18,22}){
+  seats[id].confirmed=true;seats[id].red=id==0||id==17||id==18;
+ }
+ float gap[2]={};
+ for(int staged:{0,1}){
+  encoder=0;park::final_parking_reset();hostTime=1000;framePeriod=30;
+  hostPose={176.1f,-881.2f,222.5f};truePose=hostPose;
+  truePose.x_mm-=104.9f;truePose.y_mm+=21.6f;
+  park::final_parking_bind_approach(ParkingApproach::CwAfterRed);
+  set_speed(150);
+  if(!park::final_parking_try_corner_approach(-1,false)||park::cwLeftRailOffsetMm!=14.0f)return false;
+  if(!staged)park::cwLeftRailOffsetMm=0;
+  float drift=0;
+  for(int tick=0;tick<1800&&park::state!=park::FP_FIXED_SETTLE&&!park::final_parking_aborted();++tick){
+   park::final_parking_notify_lap_finish(true);
+   park::final_parking_update(-1);steer(set_degree);
+   if(dc_state==DC_ENABLED){
+    const float travel=command*.02f;encoder+=travel;
+    park::advanceParkingPose(hostPose,steeringCommand,travel);
+    park::advanceParkingPose(truePose,steeringCommand,travel);
+    if(park::state==park::FP_SCAN_DRIVE){
+     const float amount=22.0f*clampFloat((hostPose.x_mm+60.0f)/410.0f,0.0f,1.0f);
+     truePose.y_mm-=amount-drift;drift=amount;
+     if(gap[staged]==0&&truePose.x_mm>=197.5f)
+      gap[staged]=30.0f+truePose.y_mm-park::parkingScanLineY();
+    }
+    if(staged&&!park::parkingEntryPoseSafe(truePose,steeringCommand))return false;
+   }
+   hostTime+=20;
+  }
+  if(park::state!=park::FP_FIXED_SETTLE||!park::fixedEntryCaptureReady(hostPose)||
+     fabsf(park::captureLineY-park::parkingScanLineY())>.01f)return false;
+ }
+ encoder=0;stop(false);
+ std::cout<<"LOG97 first rail side clearance old/new="<<gap[0]<<"/"<<gap[1]<<" mm\n";
+ return gap[1]>=22.0f&&gap[1]>=gap[0]+7.0f;
 }
 
 bool checkCloseCwWallLog70(){
@@ -314,6 +418,136 @@ bool checkRollingWallTrimLog62(){
  return ok;
 }
 
+bool checkCwWallTrimLog90(){
+ namespace park=parking_module;
+ park::final_parking_reset();
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=-1;
+ park::state=park::FP_SCAN_DRIVE;
+ park::scanWallRegistered=park::scanLineEstablished=true;
+ park::measuredFixedInsideX=601.1f;park::measuredMovingInsideX=360.7f;
+ hostTime=1000;framePeriod=30;
+ hostPose={520.0f,-1209.7f,179.9f};park::scanPhase=3;
+ hostWallRangeOverride=307;
+ const float initialY=hostPose.y_mm;
+ if(!park::registeredRailFanClear(hostPose,false) || park::updateOuterWallReference(false))return false;
+ hostTime+=60;
+ if(!park::updateOuterWallReference(false) || fabsf(hostPose.y_mm-initialY-4.0f)>.1f)return false;
+ hostPose.x_mm=613.0f;hostTime+=60;
+ if(park::registeredRailFanClear(hostPose,false) || park::updateOuterWallReference(false))return false;
+ hostPose={199.4f,initialY,179.9f};park::scanPhase=5;
+ hostWallRangeOverride=341;hostTime+=60;
+ if(!park::registeredRailFanClear(hostPose,true) || park::updateOuterWallReference(false))return false;
+ const float before=341-park::expectedOuterWallRange(TOF_LEFT,hostPose);
+ for(int frame=0;frame<17;++frame){
+  hostTime+=60;
+  const float y=hostPose.y_mm;
+  if(!park::updateOuterWallReference(false) || hostPose.y_mm-y>4.1f)return false;
+ }
+ const float after=341-park::expectedOuterWallRange(TOF_LEFT,hostPose);
+ PositionEstimate projected=hostPose;
+ const int steer=park::fieldLineSteering(hostPose,-1,park::parkingScanLineY());
+ park::advanceParkingPose(projected,steer,40.0f*park::motorDirectionForFieldMotion(-1));
+ const bool steersTowardsWall=projected.y_mm<hostPose.y_mm;
+ park::routeTurnSign=1;hostTime+=60;
+ const bool ccwUnchanged=!park::updateOuterWallReference(false);
+ hostWallRangeOverride=NAN;
+ std::cout<<"LOG90 CW wall residual before/after="<<before<<"/"<<after<<" mm\n";
+ return before>80 && after<25 && steersTowardsWall && ccwUnchanged;
+}
+
+bool checkCwCornerEntryLogs91And92(){
+ namespace park=parking_module;
+ routeTurnSign=-1;resetState();baseline();park::final_parking_reset();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int i:{2,10,12,18}){
+  seats[i].confirmed=seats[i].injected=true;seats[i].red=i!=10;
+ }
+ park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=-1;
+ for(PositionEstimate start: {PositionEstimate{1011.2f,-466.8f,267.0f},
+                              PositionEstimate{1056.8f,-465.9f,256.3f}}){
+  float turnY[2]={};
+  for(int updated:{0,1}){
+   park::selectedApproach=updated?ParkingApproach::CwCorner:ParkingApproach::Unbound;
+   if(!park::chooseCornerWallApproach(start,true,false))return false;
+   PositionEstimate p=start;
+   for(int mm=0;mm<1150;mm+=5){
+    if(p.heading_deg>=180 && p.heading_deg<=230){turnY[updated]=p.y_mm;break;}
+    park::advanceParkingPose(p,park::cornerWallSteering(p,true,park::cornerUsesWideLine),5);
+    if(p.heading_deg<0)p.heading_deg+=360;
+   }
+  }
+  std::cout<<"LOG91/92 CW Y at 230 deg, old/new="<<turnY[0]<<"/"<<turnY[1]<<" mm\n";
+  if(turnY[0]==0 || turnY[1]-turnY[0]<30)return false;
+ }
+ park::state=park::FP_CORNER_TO_WALL;
+ hostPose={910.0f,-1165.0f,205.0f};truePose=hostPose;truePose.y_mm-=40.0f;
+ hostWallRangeOverride=park::expectedOuterWallRange(TOF_LEFT,truePose);
+ hostTime=1000;framePeriod=30;
+ if(park::updateOuterWallReference(true))return false;
+ hostTime+=60;
+ if(!park::updateOuterWallReference(true) || fabsf(hostPose.y_mm-truePose.y_mm)>3.0f)return false;
+ hostWallRangeOverride=NAN;
+ for(int log:{91,92}){
+  park::final_parking_reset();
+  park::selectedApproach=ParkingApproach::CwCorner;
+  park::routeTurnSign=-1;park::outerSensor=TOF_LEFT;park::scanFieldSign=-1;
+  park::state=park::FP_SCAN_DRIVE;park::scanPhase=5;park::cornerFinishPending=true;
+  park::scanArmed=park::scanWallRegistered=park::scanLineEstablished=true;
+  park::measuredFixedInsideX=log==91?599.2f:558.2f;
+  park::measuredMovingInsideX=log==91?355.4f:317.9f;
+  park::cwClearMovingInsideX=log==91?349.8f:313.5f;
+  const float stopX=park::cwCornerCaptureScanX();
+  const float scanY=park::parkingScanLineY();
+  hostPose={stopX+12,scanY,180};
+  const float oldStop=log==91?192.3f:195.4f;
+  PositionEstimate finish={stopX-1.0f,scanY,180};
+  if(finalCornerVehicleClear(finish))return false;
+  park::final_parking_adjust_lap_finish_pose(finish);
+  if(!finalCornerVehicleClear(finish) || fabsf(hostPose.x_mm-stopX-12)>.05f)return false;
+  hostTime=1000;park::stateStartMs=hostTime;framePeriod=30;encoder=0;
+  hostWallRangeOverride=park::expectedOuterWallRange(TOF_LEFT,hostPose);
+  park::final_parking_update(-1);
+  if(park::state!=park::FP_SCAN_DRIVE || command<=0)return false;
+  park::final_parking_notify_lap_finish(true);
+  hostPose.x_mm=stopX-1.0f;hostTime+=60;
+  park::final_parking_update(-1);
+  hostWallRangeOverride=NAN;
+  if(park::state!=park::FP_SCAN_BRAKE || command!=0 || stopX-oldStop<80)return false;
+  park::captureRegistered=true;park::captureTargetX=finish.x_mm;park::captureLineY=scanY;
+  if(!park::fixedEntryCaptureReady(finish))return false;
+  finish.heading_deg+=5.0f;
+  if(park::fixedEntryCaptureReady(finish))return false;
+  std::cout<<"LOG91/92 measured rear-edge stop: old/new="<<oldStop<<"/"<<stopX<<" mm\n";
+ }
+ for(int log:{91,92})for(bool biased:{false,true}){
+  park::final_parking_reset();
+  park::final_parking_bind_approach(ParkingApproach::CwCorner);
+  hostTime=1000;encoder=0;framePeriod=30;set_speed(205);
+  hostPose=log==91?PositionEstimate{1011.2f,-466.8f,267.0f}:
+                   PositionEstimate{1056.8f,-465.9f,256.3f};
+  truePose=hostPose;
+  if(biased){truePose.x_mm-=log==91?119.2f:78.2f;truePose.y_mm-=40.0f;}
+  if(!park::final_parking_try_corner_approach(-1,true))return false;
+  for(int tick=0;tick<3000&&!park::final_parking_aborted()&&park::state!=park::FP_FIXED_SETTLE;++tick){
+   auto finish=hostPose;
+   park::final_parking_adjust_lap_finish_pose(finish);
+   park::final_parking_notify_lap_finish(finalCornerVehicleClear(finish));
+   park::final_parking_update(-1);steer(set_degree);
+   if(dc_state==DC_ENABLED){
+    const float travel=command*.02f;encoder+=travel;
+    park::advanceParkingPose(hostPose,steeringCommand,travel);
+    park::advanceParkingPose(truePose,steeringCommand,travel);
+    if(!park::parkingEntryPoseSafe(truePose,steeringCommand))return false;
+   }
+   hostTime+=20;
+  }
+  if(park::state!=park::FP_FIXED_SETTLE)return false;
+ }
+ std::cout<<"LOG91/92 four rolling handoffs reached the fixed entry safely\n";
+ encoder=0;stop(false);
+ return true;
+}
+
 bool checkRollingWallLog40(){
  namespace park=parking_module;
  routeTurnSign=1;resetState();baseline();park::final_parking_reset();
@@ -372,17 +606,17 @@ bool checkCaptureTolerance(int dir,float headingError){
  return false;
 }
 
-bool checkRearGuard(int dir){
+bool checkFixedEntryIgnoresRearEcho(int dir){
  namespace park=parking_module;
  startCapture(dir,247.5f,0);
  hostRearRange=20.0f;
  for(int tick=0;tick<100&&!park::final_parking_aborted();++tick){
   park::final_parking_update(dir);steer(set_degree);
-  if(dc_state==DC_ENABLED)return false;
+  if(dc_state==DC_ENABLED){hostRearRange=NAN;return command<0&&park::segmentIndex==0;}
   hostTime+=20;
  }
  hostRearRange=NAN;
- return park::final_parking_aborted()&&robot_logger.writes==1;
+ return false;
 }
 
 void advanceMeasuredEntry(PositionEstimate &pose,int steering,float distance,float radiusScale){
@@ -393,6 +627,46 @@ void advanceMeasuredEntry(PositionEstimate &pose,int steering,float distance,flo
  pose.x_mm+=(sinf(next)-sinf(heading))/curvature;
  pose.y_mm+=(cosf(heading)-cosf(next))/curvature;
  pose.heading_deg=parking_module::wrap180(next*180.0f/PI);
+}
+
+bool checkFixedEntryLog97(){
+ namespace park=parking_module;
+ startCapture(-1,239.1f,0);
+ park::segmentIndex=2;
+ park::state=park::FP_FIXED_DRIVE;
+ park::fixedStepStartHeading=50.9f;
+ park::fixedTurnExtensionStartMm=NAN;
+ hostPose={432.2f,-1380.2f,157.3f};
+ if(park::scanCommandSafe(hostPose,-1,50,8))return false;
+ park::stateStartDistance=0;
+ park::stateStartMs=hostTime-1500;
+ park::fixedProgressMs=hostTime;
+ encoder=-67.6f;const float previousEncoder=encoder;
+ hostRearRange=15.0f;
+ for(int tick=0;tick<100&&park::state==park::FP_FIXED_DRIVE;++tick){
+  park::final_parking_update(-1);steer(set_degree);
+  if(dc_state==DC_ENABLED){
+   const float travel=command*.02f;encoder+=travel;
+   advanceMeasuredEntry(hostPose,steeringCommand,travel,1.22f);
+  }
+  hostTime+=20;
+ }
+ hostRearRange=NAN;
+ const float extra=previousEncoder-encoder;
+ if(park::state!=park::FP_FIXED_BRAKE||extra<5.0f||extra>5.8f)return false;
+ for(int tick=0;tick<60&&park::state==park::FP_FIXED_BRAKE;++tick){
+  park::final_parking_update(-1);hostTime+=20;
+ }
+ if(park::state!=park::FP_FIXED_SETTLE||park::segmentIndex!=3)return false;
+ std::cout<<"LOG97 fixed step 3 and extension completed; next step=4\n";
+ park::state=park::FP_VERIFY;
+ hostPose.y_mm=NAN;
+ for(int tick=0;tick<60&&park::state==park::FP_VERIFY;++tick){
+  park::final_parking_update(-1);hostTime+=20;
+ }
+ if(!park::final_parking_complete()||park::final_parking_aborted()||park::finalFootprintContained())return false;
+ encoder=0;stop(false);
+ return true;
 }
 
 bool checkFourStrokes(int dir,bool practice){
@@ -417,11 +691,20 @@ bool checkFourStrokes(int dir,bool practice){
  for(int tick=0;tick<3000&&!park::final_parking_complete()&&!park::final_parking_aborted();++tick){
   const auto previous=park::state;
   const int step=park::segmentIndex;
+  const bool extraReverse=step==2&&dir<0;
+  const bool extensionStarted=isfinite(park::fixedTurnExtensionStartMm);
   // Real DC_HOLDING retains the final drive profile while the encoder stops.
   if(previous==park::FP_VERIFY)current_speed=35.0f;
   park::final_parking_update(dir);steer(set_degree);
+  if(extraReverse&&previous==park::FP_FIXED_DRIVE&&!extensionStarted&&
+     isfinite(park::fixedTurnExtensionStartMm)&&
+     fabsf(park::entryLocalPose(hostPose).heading_deg-targets[step])>0.7f)return false;
   if(previous==park::FP_FIXED_DRIVE&&park::state==park::FP_FIXED_BRAKE){
-   if(step!=finished++||fabsf(park::entryLocalPose(hostPose).heading_deg-targets[step])>0.7f)return false;
+   if(step!=finished++)return false;
+   if(extraReverse){
+    const float extra=park::distanceSince(park::stateStartDistance)-park::fixedTurnExtensionStartMm;
+    if(!isfinite(extra)||extra<5.0f||extra>5.8f)return false;
+   }else if(fabsf(park::entryLocalPose(hostPose).heading_deg-targets[step])>0.7f)return false;
    if(step==1&&fabsf(park::distanceSince(park::stateStartDistance)-125.0f)>1.0f)return false;
   }
   if(dc_state==DC_ENABLED){
@@ -459,16 +742,17 @@ bool checkFixedTurnSlip(int dir,int fault){
  encoder=fault==1 ? -155.0f : -81.0f;
  if(fault==2)park::fixedProgressMs=5300;  // no fresh yaw
  if(fault==3)encoder=-186.0f;             // hard encoder limit
- if(fault==4)hostRearRange=20.0f;          // rear protection during reserve
+ if(fault==4)hostRearRange=20.0f;          // Echo must not change the fixed stroke.
  if(fault==5)hostTime=9520;               // hard time limit, fresh yaw
  if(fault==5)park::fixedProgressMs=9500;
  if(fault==6)park::segmentIndex=1;        // straight step retains normal limit
- if(fault==7){                            // unsafe swept pose during reserve
+ if(fault==7){                            // Pose estimate must not stop the fixed stroke.
   hostPose.y_mm=-1430.0f;
  }
  park::final_parking_update(dir);
  hostRearRange=NAN;
- if(fault>=2)return park::final_parking_aborted()&&dc_state==DC_DISABLED;
+ if(fault==2||fault==3||fault==5||fault==6)
+  return park::final_parking_aborted()&&dc_state==DC_DISABLED;
  if(!park::fixedSlipReserveLogged||dc_state!=DC_ENABLED)return false;
  for(int tick=0;tick<17&&park::state==park::FP_FIXED_DRIVE;++tick){
   hostTime+=200;encoder-=1.2f;
@@ -500,13 +784,15 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
  std::cout<<"REGISTRATION 5 FAILED 0\n";
  if(!checkMixedStoppedWallLog23())return 1;
  if(!checkCcwRailApproachLog28()||!checkRollingWallLog40()||!checkEarlyCwWallRegistration()||
-    !checkRollingWallTrimLog62())return 1;
- if(!checkCwRailCaptureLog67()||!checkCloseCwWallLog70()||!checkLoggedCapture(-1)||!checkLoggedCapture(1))return 1;
+    !checkRollingWallTrimLog62()||!checkCwWallTrimLog90()||!checkCwCornerEntryLogs91And92())return 1;
+ if(!checkCwRailCaptureLog67()||!checkCloseCwWallLog70()||!checkCwLeftWallLogs95And96()||
+    !checkCwLeftApproachLog97()||!checkFixedEntryLog97()||
+    !checkLoggedCapture(-1)||!checkLoggedCapture(1))return 1;
 
  for(int dir:{-1,1}){
   for(float yaw:{-11.0f,-10.0f,0.0f,10.0f,11.0f})
    if(!checkCaptureTolerance(dir,yaw))return 1;
-  if(!checkRearGuard(dir)||!checkFourStrokes(dir,false)||!checkFourStrokes(dir,true))return 1;
+  if(!checkFixedEntryIgnoresRearEcho(dir)||!checkFourStrokes(dir,false)||!checkFourStrokes(dir,true))return 1;
  }
  const int configs[11][3]={{0,0,0},{1,0,0},{2,0,0},{0,1,0},{0,2,0},{0,0,1},{0,0,2},{1,0,1},{1,0,2},{2,0,1},{2,0,2}};
  for(unsigned long period:{30UL,100UL})for(int dir:{-1,1})for(int layout=0;layout<11;++layout)for(float poseBias:{-40.f,0.f,40.f})for(float xBias:{-180.f,0.f,180.f}){
@@ -555,7 +841,7 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
     cpp=destination/'check.cpp';exe=destination/'check.exe';cpp.write_text(fixture)
     subprocess.run([shutil.which('g++'),'-std=c++17','-O2','-I',str(ROOT/'include'),'-I',str(ROOT/'local_workspace/later-laps'),str(cpp),'-o',str(exe)],check=True)
     r=subprocess.run([str(exe)],capture_output=True,text=True);(destination/'output.txt').write_text(r.stdout)
-    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
+    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOG90','LOG91/92','LOG95/96','LOG97','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
     raise SystemExit(r.returncode)
 
 if __name__=='__main__':main()

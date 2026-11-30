@@ -20,6 +20,7 @@ constexpr int OBSTACLE_SEAT_COUNT=24,COURSE_SEATS_PER_STATION=2,
 struct PositionEstimate {float x_mm=0,y_mm=0,heading_deg=0;};
 struct Seat {float y=0;bool confirmed=false;};Seat seats[24];
 struct Discovery {bool observedClear=false;};Discovery discoveryStations[12];
+uint16_t discoveryAssumedEmptyMask=0;
 struct Log {template<class T>void print(T){}template<class T>void println(T){}} Serial;
 bool parkingCwShortStart=true,parkingCcwShortStart=false,parkingEntryPrimaryRetryUsed=false,
  parkingEntryTestHold=false,parkingEntryScouting=false,servo_disabled=true;

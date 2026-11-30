@@ -32,14 +32,14 @@ DiscoveryStation discoveryStations[OBSTACLE_SEAT_COUNT/2];
 struct CandidateSeat {
  float x=0,y=0,headingDeg=0;
  uint32_t lastVoteMs=0;
- bool confirmed=false;
+ bool confirmed=false,red=false;
 } seats[OBSTACLE_SEAT_COUNT];
 bool greenSeatCandidateThisFrame[OBSTACLE_SEAT_COUNT]={};
 uint32_t greenSeatCandidateLastSeenMs[OBSTACLE_SEAT_COUNT]={};
 uint8_t completedLaps=0;bool parkingEntryActive=true,parkingEntryObserving=true;
 int8_t routeTurnSign=1;
 bool parkingEntryScouting=false,parkingEntryJoining=false,parkingEntryConnectorActive=false,parkingEntryTestHold=false;
-constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_LOCKED=8;
+constexpr int CORNER_VIEW_IDLE=0,CORNER_VIEW_OBSERVE=3,CORNER_VIEW_LOCKED=8;
 int cornerViewPhase=0,cornerViewStation=-1;
 int sectionLayoutMode=OBSTACLE_SECTION_LAYOUT_OFFICIAL;
 bool replayInference=false;
@@ -62,6 +62,7 @@ bool rejectedBlobBlocksSeatClear(const Blob *raw,float){return raw!=nullptr;}
 bool observationAllowsClearAtGeometry(const ObstacleObservationResult &,float,float){return true;}
 void logParkingStartClearImage(uint8_t,const PositionEstimate &){}
 void course_map_record_clear_station(uint8_t,uint8_t,float,float,float,float){}
+void rebuildDiscoveryPath(){}
 '''
     code += block(source, source.index("uint8_t sectionInferredEmpty("))
     code += block(source, source.index("bool stationDirectlyResolved("))
@@ -164,6 +165,23 @@ int main(){
  for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,nullptr);}
  if(!stationDirectlyResolved(3))return 22;
  std::cout<<"LOG74/75 ACTIVE STATION PASS: inference cannot suppress direct evidence\n";
+
+ // Log86 showed broad, shallow coloured bands while the active empty
+ // place was around 300 mm away. A near foot must still veto clearing.
+ for(auto &seat:seats)seat={};
+ routeTurnSign=1;cornerViewStation=0;cornerViewPhase=CORNER_VIEW_OBSERVE;
+ discoveryStations[0]={};discoveryStations[0].seatObservedClear[0]=true;
+ visibleSeat=1;visibleRange=300;visibleBearing=9.0f;pose.heading_deg=331.0f;
+ background.color=ColorType::RED;background.minX=101;background.maxX=167;
+ background.minY=92;background.maxY=114;
+ observation.status=OBSTACLE_OBSERVATION_REJECTED_BLOB;observation.color=ColorType::RED;
+ if(rejectedGreenBehindSeat(&background,visibleBearing,visibleRange))return 23;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,&background);}
+ if(!stationDirectlyResolved(0))return 24;
+ discoveryStations[0]={};background.minY=136;background.maxY=158;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,&background);}
+ if(discoveryStations[0].clearFrames[1])return 25;
+ std::cout<<"LOG86 EMPTY PASS: distant stripe admits direct evidence, near colour still vetoes\n";
 }
 '''
     out = ROOT / "local_workspace" / "green-occupancy-hold-589"
