@@ -12,7 +12,7 @@
  * 
  * To add a new mode in the future:
  *   1. Add to the RobotMode enum
- *   2. Add a case in the main loop switch
+ *   2. Add its start, update and stop cases in mode_manager.cpp
  *   3. Add the serial command in serial_handler.cpp
  */
 
@@ -78,7 +78,9 @@ void mode_switch(RobotMode new_mode);
 void mode_parking_practice_set_turn_sign(int8_t turn_sign, bool fixed_sequence = false);
 
 /**
- * @brief Run one update of the active mode.
+ * @brief Run one update of the active mode and handle its outcome.
+ *
+ * A finished parking mode can enter MODE_HOLD to maintain its stopped pose.
  */
 void mode_update();
 

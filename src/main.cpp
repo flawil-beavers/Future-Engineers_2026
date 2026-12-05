@@ -25,6 +25,10 @@
 CameraSystem camera;
 Vision vision;
 
+/**
+ * Initialize hardware and calibration, then select the configured startup mode.
+ * The mode manager defers the start if the physical enable switch is off.
+ */
 void setup()
 {
     Serial.println("\n===== ROBOT INITIALIZATION START =====\n");
@@ -51,6 +55,11 @@ void setup()
     robot_logger.protect_from_terminal_disconnect();
 }
 
+/**
+ * Refresh input and pose, then let the active mode run one control tick.
+ * During gyro recovery, power to the drive is cut and motion controllers are
+ * skipped while gyro polling and logging continue.
+ */
 void loop()
 {
     loop_updater();

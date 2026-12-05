@@ -1390,6 +1390,11 @@ static const char *parkingExitDiagnosticReference()
     return "none";
 }
 
+/**
+ * Advance the rear-gap adjustment, departure strokes and edge localization.
+ *
+ * @return True while the exit owns motion or is holding for an isolated test.
+ */
 static bool updateParkingExit()
 {
     if ((RUN_TELEMETRY_DETAILED || run_telemetry_pose_capture_active()) &&
@@ -3397,6 +3402,8 @@ void obstacle_challenge_update(
              (obstacle_path_parking_corner_window(pose,wallArc) &&
               final_parking_try_corner_approach(parkingTurnSign,wallArc))))
         {
+            // A corner takeover can begin before the rear wheels clear the
+            // lap boundary. Parking drives while the lap controller checks it.
             PositionEstimate finishPose=pose;
             final_parking_adjust_lap_finish_pose(finishPose);
             final_parking_notify_lap_finish(obstacle_path_record_parking_finish(finishPose));

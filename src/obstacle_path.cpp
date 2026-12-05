@@ -44,6 +44,11 @@ float pursuitCurvatureForServo(int steering)
     return -1.0f / Ackermann::getTurnRadius(steering);
 }
 
+/**
+ * One route sample with a field position, heading and target speed.
+ * For the lap arrays, distanceMm identifies the same baseline phase even
+ * when a bypass moves the point sideways.
+ */
 struct PathPoint
 {
     float x = 0.0f;
@@ -110,6 +115,9 @@ enum ParkingEntryScoutPhase : uint8_t
     PARKING_ENTRY_SCOUT_COMPLETE_BRAKE
 };
 
+// The baseline is the common distance reference. Lap 1 follows livePath,
+// which gains bypasses as signs are confirmed. Laps 2 and 3 share
+// optimizedPath. parkingApproachPath preserves the guide used near the bay.
 PathPoint baselinePath[OBSTACLE_MAX_PATH_WAYPOINTS];
 PathPoint livePath[OBSTACLE_MAX_PATH_WAYPOINTS];
 PathPoint optimizedPath[OBSTACLE_MAX_PATH_WAYPOINTS];
@@ -605,6 +613,10 @@ uint8_t sectionInferredEmpty(uint8_t section)
     return inferred;
 }
 
+/**
+ * Check camera evidence for an occupied or fully observed empty station.
+ * The timed assumption and official layout inference are handled separately.
+ */
 bool stationDirectlyResolved(uint8_t stationIndex)
 {
     if (stationIndex >= OBSTACLE_SEAT_COUNT / 2)
@@ -614,6 +626,10 @@ bool stationDirectlyResolved(uint8_t stationIndex)
            seats[firstSeat].confirmed || seats[firstSeat + 1].confirmed;
 }
 
+/**
+ * Check whether discovery can treat the station as resolved.
+ * This includes direct evidence, the timed empty fallback and layout inference.
+ */
 bool stationResolved(uint8_t stationIndex)
 {
     return stationDirectlyResolved(stationIndex) ||
@@ -2522,6 +2538,10 @@ void shapeCcwDiscoveryAfterTallSign(PathPoint *route);
 void shapeCcwDiscoveryReturnCorner(PathPoint *route);
 bool shapeCwDiscoveryReturnCorner(PathPoint *route);
 
+/**
+ * Rebuild lap 1 from the baseline plus all currently active sign bypasses.
+ * A confirmed sign can be stored before its bypass is safe to activate.
+ */
 void rebuildLivePath()
 {
     memcpy(livePath, baselinePath, sizeof(PathPoint) * pathLength);
@@ -2585,6 +2605,10 @@ void rebuildLivePath()
     telemetryRouteDirty=true;
 }
 
+/**
+ * Rebuild the live bypasses, then shape the discovery views near the lap seam.
+ * The CW and CCW adjustments use different entry and return geometry.
+ */
 void rebuildDiscoveryPath()
 {
     rebuildLivePath();
@@ -4645,6 +4669,13 @@ void refineCcwGreenRedStraight(PathPoint *route, PathPoint *backup)
     }
 }
 
+/**
+ * Build the racing line and speed limits from the completed lap-1 map.
+ * Candidate refinements are checked against the sign and wall envelopes and
+ * against simulated tracking before the route is selected.
+ *
+ * @return True when a checked route is available for laps 2 and 3.
+ */
 bool buildOptimizedPath()
 {
     memcpy(optimizedPath, baselinePath, sizeof(PathPoint) * pathLength);
@@ -4791,6 +4822,13 @@ bool buildOptimizedPath()
     return true;
 }
 
+/**
+ * Finalize a recorded lap crossing once its entry conditions are met.
+ * At the first production seam, wait for a valid map and a checked racing
+ * line before incrementing the lap count and handing over.
+ *
+ * @return True when the pending crossing was recorded.
+ */
 bool completePendingLap()
 {
     if (!lapBoundaryPending || laterLapPlanRejected)
@@ -4838,6 +4876,10 @@ bool completePendingLap()
     return true;
 }
 
+/**
+ * Check that the entire vehicle is inside the south straight after the final turn.
+ * The rear axle or camera can cross the boundary before the last wheel.
+ */
 bool finalCornerVehicleClear(const PositionEstimate &pose)
 {
     if (!isfinite(pose.x_mm) || !isfinite(pose.y_mm) || !isfinite(pose.heading_deg))
@@ -5528,6 +5570,10 @@ void logParkingStartClearImage(uint8_t seatIndex, const PositionEstimate &pose)
     Serial.println("[START_ROI_END]");
 }
 
+/**
+ * Use one camera frame to accumulate empty-seat evidence across visible stations.
+ * The predicted view and occlusion checks decide whether a missing blob counts.
+ */
 void updateDiscoveryCoverage(
     const ObstacleObservationResult &observation,
     const PositionEstimate &pose,
@@ -6369,6 +6415,11 @@ bool cornerViewNoSignInFrame(const PositionEstimate &pose)
     return true;
 }
 
+/**
+ * Try a checked route rejoin after an unresolved station's search times out.
+ * The tentative empty flag is rolled back if the rejoin fails. It remains
+ * separate from the map's direct empty evidence.
+ */
 bool resumeAfterEmptySearch(const PositionEstimate &pose, bool newCameraFrame)
 {
     const uint32_t now = millis();
@@ -6760,6 +6811,11 @@ void updateCornerViewExtra()
     set_speed(direction*speed);
 }
 
+/**
+ * Advance the recovery state machine for an unresolved lap-1 station.
+ * It brakes, collects stationary views and can try checked repositioning
+ * before rejoining the route.
+ */
 void updateCornerView(bool newCameraFrame)
 {
     //620: the mismatched arc was still braking when its pose became the
@@ -7763,6 +7819,11 @@ bool updateCcwFrontViewRefinement(const PositionEstimate &pose, bool resolved)
     return true;
 }
 
+/**
+ * Control the initial sign scan and route join after the robot leaves the bay.
+ * Here parking entry refers to joining the lap route from the parking area.
+ * Final entry into the bay is handled by final_parking.cpp.
+ */
 void updateParkingEntryDiscovery(bool newCameraFrame)
 {
     if (parkingEntryTestHold)
@@ -8206,6 +8267,11 @@ bool parkingReturnMotionSafe(const PositionEstimate &pose, int servo)
     return true;
 }
 
+/**
+ * Compare fresh side ranges with the wall geometry at the estimated pose.
+ * Only accepted range residuals contribute to the estimator's X/Y correction.
+ * The returned record also shows which measurements were gated out.
+ */
 ObstacleTofCorrectionResult applyTofCorrectionAt(
     const PositionEstimate &pose,
     float pathDistance)
@@ -9013,6 +9079,8 @@ void obstacle_path_update(bool new_camera_frame)
     if (!running || finished)
         return;
 
+    // These phases own steering and speed for the tick. The normal lap
+    // follower must wait until the scan, scout or recovery releases control.
     if (parkingEntryActive || parkingEntryObserving || parkingEntryTestHold)
     {
         updateParkingEntryDiscovery(new_camera_frame);
@@ -9041,6 +9109,8 @@ void obstacle_path_update(bool new_camera_frame)
         return;
     }
 
+    // Discovery votes come from distinct frames. The drive loop can run
+    // several times before the camera publishes its next result.
     if (!runtimeTestMode && new_camera_frame)
     {
         if (completedLaps == 0)
@@ -9258,6 +9328,8 @@ void obstacle_path_update(bool new_camera_frame)
     if (parkingEntryConnectorActive)
         widenParkingConnectorLookahead(pose,path,parkingEntryConnectorProgress,
             parkingEntryConnectorMergeIndex,parkingEntryConnectorRouteLookahead);
+    // Pure Pursuit steers toward a point in front of the axle. The join
+    // and lap handoff can use different targets to keep steering continuous.
     float lookahead = parkingEntryConnectorActive
         ? parkingEntryConnectorLookaheadMm
         : (completedLaps > 0 ? OBSTACLE_LATER_LAP_LOOKAHEAD_MM
@@ -10823,6 +10895,11 @@ bool parkingExitObservationStable(const Blob &blob, const PositionEstimate &pose
     return true;
 }
 
+/**
+ * Use buffered exit observations to seed the starting-straight map.
+ * Each blob is projected using its capture pose. Repeated evidence and
+ * conflict checks run before a seat can be accepted.
+ */
 void obstacle_path_apply_exit_observations(const ParkingExitCameraBuffer &buffer)
 {
     if (!running || runtimeTestMode || completedLaps != 0 ||

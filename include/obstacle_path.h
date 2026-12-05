@@ -13,6 +13,9 @@ enum ObstacleObservationStatus : uint8_t {
     OBSTACLE_OBSERVATION_ALREADY_CONFIRMED
 };
 
+/**
+ * Expose the nominal field position and current evidence for one possible sign seat.
+ */
 struct ObstacleSeatInfo {
     uint8_t id = 0;
     uint8_t section = 0;
@@ -26,9 +29,9 @@ struct ObstacleSeatInfo {
     uint8_t redVotes = 0;
     uint8_t greenVotes = 0;
     bool confirmed = false;
-    bool red = false;
-    bool injected = false;
-    bool visibleRed = false;
+    bool red = false;        ///< Effective passing colour used by the planner.
+    bool injected = false;   ///< The live route already includes this bypass.
+    bool visibleRed = false; ///< Colour seen by the camera.
     bool modifiedSign = false;
     uint8_t heightMm = 100;
 };
@@ -149,13 +152,26 @@ enum ObstacleSectionLayoutMode : uint8_t {
 void obstacle_path_set_section_layout_mode(ObstacleSectionLayoutMode mode);
 ObstacleSectionLayoutMode obstacle_path_section_layout_mode();
 
-/** Known-field waypoint planner and Pure Pursuit controller for the
- * WRO Future Engineers Obstacle Challenge.
- *
- * Production paths use a fixed field frame whose origin is the field centre,
- * +X runs along the south straight toward the CCW corner, and +Y points north.
- * Test mode deliberately remains anchored to the pose at test start. */
+/**
+ * Clear the route, observations and motion state before a new run.
+ * The selected section-layout policy survives this reset.
+ */
 void obstacle_path_reset();
+/**
+ * Build the initial waypoint loop and initialize lap and discovery state.
+ *
+ * Production paths use the field centre as the origin. +X points along the
+ * south straight toward the CCW corner, and +Y points north. Test paths
+ * are anchored to the robot's pose at test start.
+ *
+ * @param turn_sign Negative for clockwise, positive for counterclockwise.
+ * @param test_mode Anchor locally and use the test controller settings.
+ * @param first_corner_distance_mm Distance to the first corner in the run frame.
+ * @param lap_target Number of laps, or 0 for the mode default (1 test, 3 production).
+ * @param speed_cap_mm_s Positive speed ceiling in mm/s, or 0 for the normal limits.
+ * @param parking_entry_discovery Enable the scan and route join after leaving the bay.
+ * @param ccw_first_edge_reference Use the CCW first-edge reference from the exit.
+ */
 void obstacle_path_start(
     int8_t turn_sign,
     bool test_mode = false,
@@ -164,6 +180,12 @@ void obstacle_path_start(
     float speed_cap_mm_s = 0.0f,
     bool parking_entry_discovery = false,
     bool ccw_first_edge_reference = false);
+/**
+ * Advance the active path phase and issue its steering and speed commands.
+ * The start scan, recovery manoeuvres and lap follower run on the same tick.
+ *
+ * @param new_camera_frame True only when this tick produced a fresh vision result.
+ */
 void obstacle_path_update(bool new_camera_frame);
 bool obstacle_path_started();
 bool obstacle_path_complete();
@@ -174,8 +196,15 @@ float obstacle_path_discovery_target_nudge_deg();
 int8_t obstacle_path_discovery_scan_seat();
 bool obstacle_path_get_discovery_telemetry(
     ObstacleDiscoveryTelemetry &telemetry);
+/**
+ * Return the number of completed laps. Zero is the discovery lap.
+ */
 uint8_t obstacle_path_lap();
 uint16_t obstacle_path_progress_index();
+/**
+ * Report the CW lap-1 scan after the last RED bypass is active and the
+ * remaining station still needs evidence. Gyro recovery uses this phase.
+ */
 bool obstacle_path_cw_final_scan_active();
 uint16_t obstacle_path_waypoint_count();
 float obstacle_path_loop_length_mm();
@@ -185,8 +214,14 @@ float obstacle_path_cross_track_error_mm();
 float obstacle_path_heading_error_deg();
 bool obstacle_path_geometry_valid();
 
-/** Run one camera observation through the exact production seat-snapping and
- * live-path injection code. Pure Pursuit control is not run by this call. */
+/**
+ * Project a camera observation onto a legal seat and update its evidence.
+ * A newly confirmed sign can change the live route. The motion controller
+ * runs separately in obstacle_path_update().
+ *
+ * @param blob The selected vision candidate, or nullptr for an empty frame.
+ * @return The projection, seat match and voting outcome for this observation.
+ */
 ObstacleObservationResult obstacle_path_observe(const Blob *blob);
 
 uint8_t obstacle_path_seat_count();
@@ -243,8 +278,34 @@ void obstacle_path_sensor_resume();
 
 struct PositionEstimate;
 enum class ParkingApproach : uint8_t;
+/**
+ * Select the parking approach from the travel direction and effective colours
+ * of the mapped signs on the start straight.
+ */
 ParkingApproach obstacle_path_parking_approach();
+/**
+ * Find the first optimized waypoint where the full vehicle clears the final corner.
+ *
+ * @param[out] pose Planned rear-axle pose in field coordinates.
+ * @param[out] distanceMm Optional baseline route distance of that waypoint.
+ * @return True when a qualifying waypoint was found.
+ */
 bool obstacle_path_parking_handoff_pose(PositionEstimate &pose,float *distanceMm=nullptr);
+/**
+ * Check whether the live lap-3 pose can try a rolling parking handoff.
+ *
+ * @param pose Current rear-axle pose in field coordinates.
+ * @param[out] wallArc Whether the eligible approach uses the corner-to-wall arc.
+ * @return True when the parking controller may try its own motion checks.
+ */
 bool obstacle_path_parking_corner_window(const PositionEstimate &pose,bool &wallArc);
+/**
+ * Let the parking controller report lap 3 while it owns the drive.
+ * The lap controller still checks that the full vehicle has cleared the corner.
+ */
 bool obstacle_path_record_parking_finish(const PositionEstimate &pose);
+/**
+ * Permit the path controller to hand over without its normal finish brake
+ * when the parking controller has a prepared rolling approach.
+ */
 void obstacle_path_allow_rolling_finish(bool allowed);

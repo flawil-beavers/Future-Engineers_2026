@@ -18,6 +18,9 @@
 
 namespace
 {
+// Normal flow: approach the scan line, measure the rails, stop at the
+// registered capture pose, execute the four moves, then log containment.
+// Alignment and retry states bring the car back to the required approach.
 enum FinalParkingState : uint8_t
 {
     FP_IDLE,
@@ -388,6 +391,11 @@ float parkingOuterRange(const TofDiagnosticSnapshot &snapshot)
 // Only fresh, wall-consistent returns may correct scan-line odometry. Marker
 // edges mix wall/piece returns, so they deliberately do not move the pose.
 bool scanAlignmentPreflight(PositionEstimate pose, int8_t *firstDirection = nullptr);
+/**
+ * Correct lateral pose from the side ToF when the echo can be attributed
+ * to the outer wall. The approach and scan phase determine which range,
+ * heading and rail-exclusion checks apply.
+ */
 bool updateOuterWallReference(bool initial)
 {
     TofDiagnosticSnapshot snapshot;
@@ -1027,6 +1035,11 @@ bool cwLastRedPassSideClear(const PositionEstimate &pose,const ObstacleSeatInfo 
         fmaxf(pose.x_mm,noseX)<red.xMm-reserve;
 }
 
+/**
+ * Check the short swept footprint before issuing an approach command.
+ * The simulation starts at the supplied rear-axle pose and follows the
+ * requested steering and motor direction.
+ */
 bool parkingApproachCommandSafe(PositionEstimate pose, int steering, int direction,
                                 int samples = 15,const ObstacleSeatInfo *lastRed = nullptr)
 {
@@ -1510,6 +1523,10 @@ bool captureAlignmentPreflight(PositionEstimate pose)
     return false;
 }
 
+/**
+ * Check the stopped entry pose against the capture X, scan-line Y and heading.
+ * A registered CW corner capture uses the tighter heading tolerance.
+ */
 bool fixedEntryCaptureReady(const PositionEstimate &pose)
 {
     const float xTolerance=captureRegistered && routeTurnSign<0 ? 5.0f : 12.0f;
@@ -1645,6 +1662,10 @@ void registerScannedEdge(const PositionEstimate &pose, float range, bool leading
     Serial.print(edge,1);Serial.print("/");Serial.println(range,1);
 }
 
+/**
+ * Classify a side-ToF sample as rail or wall evidence and advance the scan.
+ * Rail transitions register edges in field coordinates, in scan order.
+ */
 void processScanFrame(const TofDiagnosticSnapshot &snapshot)
 {
     const PositionEstimate pose = get_position_struct();
@@ -1833,6 +1854,10 @@ bool refreshStoppedScanWallReference()
     return true;
 }
 
+/**
+ * Validate both rail edges against the bay geometry and correct the field pose.
+ * The accepted measurements also set the rear-axle capture target.
+ */
 bool applyScanLocalization()
 {
     const float moving=scannedMovingInsideX();
@@ -1919,6 +1944,11 @@ bool finalFootprintContained()
            OBSTACLE_FINAL_PARKING_FINAL_HEADING_TOLERANCE_DEG;
 }
 
+/**
+ * Express the axle pose in the mirrored bay frame used by the four moves.
+ * X is measured from the entry-side inner rail face toward the nose. Y is
+ * measured from the south wall. A parallel car has heading zero.
+ */
 PositionEstimate entryLocalPose(const PositionEstimate &field)
 {
     return PositionEstimate{
@@ -2249,6 +2279,11 @@ void beginFixedEntry(const PositionEstimate &pose)
     Serial.println(wrap180(pose.heading_deg-baseHeadingDeg()),1);
 }
 
+/**
+ * Advance one fixed parking stroke through steering settle, drive and brake.
+ * Gyro yaw ends the turns and encoder distance ends the straight reverse.
+ * CW adds a short encoder extension to the third stroke after its angle gate.
+ */
 void updateFixedEntry(const PositionEstimate &pose)
 {
     const auto &move=FIXED_ENTRY_MOVES[segmentIndex];
@@ -3052,6 +3087,8 @@ bool final_parking_update(int8_t turn_sign)
         // Use measured axle stillness before verifying the parked footprint.
         if (!parkingBrakeReady(0)) return true;
         pose = get_position_struct();
+        // Containment is recorded for review. The completed state means
+        // the four strokes finished and the robot is stationary in hold.
         const bool contained = finalFootprintContained();
         Serial.print("[FINAL PARK RESULT] contained=");
         Serial.print(contained ? "yes" : "no");

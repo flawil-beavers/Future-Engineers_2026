@@ -37,6 +37,11 @@ enum ObstacleAvoidanceState
 // CAMERA
 // ==========================================
 
+/**
+ * Poll the camera and process a frame when one is available.
+ *
+ * @return True when vision has produced a new result on this tick.
+ */
 bool updateCameraVision();
 
 void printVisionDebug();
@@ -112,8 +117,19 @@ const char* obstacle_avoidance_state_string(
 // COMPLETE OBSTACLE CHALLENGE
 // ==========================================
 
+/**
+ * Configure navigation for the Obstacle Challenge and reset its controllers.
+ * The first enabled update starts the run.
+ */
 void obstacle_challenge_setup();
 
+/**
+ * Advance the active stage of the Obstacle Challenge.
+ * The parking exit, lap controller and final parking take turns owning motion.
+ *
+ * @param enabled Whether the challenge is allowed to run.
+ * @param newCameraFrame Whether vision produced a new result on this tick.
+ */
 void obstacle_challenge_update(
     bool enabled,
     bool newCameraFrame
@@ -123,8 +139,17 @@ void obstacle_challenge_update(
  * @brief Returns true while an obstacle challenge run is active.
  */
 bool obstacle_challenge_active();
+/**
+ * Report whether the configured run has reached its terminal completion state.
+ */
 bool obstacle_challenge_complete();
+/**
+ * Report whether the parking exit still owns the start, including its test hold.
+ */
 bool obstacle_parking_exit_active();
+/**
+ * Return the phase label used for parking-exit telemetry.
+ */
 const char *obstacle_parking_exit_trace_phase();
 
 /**

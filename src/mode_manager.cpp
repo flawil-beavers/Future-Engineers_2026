@@ -366,6 +366,10 @@ void mode_switch(RobotMode new_mode)
     Serial.println(mode_name(new_mode));
 }
 
+/**
+ * Dispatch the selected controller and service the drive loop where needed.
+ * The returned result tells mode_update() whether it must handle completion.
+ */
 static ModeResult update_active_mode()
 {
     switch (current_mode) {
@@ -390,6 +394,8 @@ static ModeResult update_active_mode()
             : MODE_RESULT_RUNNING;
 
     case MODE_OBSTACLE_CHALLENGE: {
+        // A control tick can use the current pose without a new camera frame.
+        // Pass freshness separately so the mapper counts each frame once.
         const bool new_camera_frame = updateCameraVision();
         obstacle_challenge_update(system_enabled, new_camera_frame);
         if (RUN_TELEMETRY_DETAILED || run_telemetry_pose_capture_active()) {

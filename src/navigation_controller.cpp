@@ -229,7 +229,9 @@ void state_following()
   float wall_margin = nav_long_range_active ? 1500 : nav_wall_margin;
   bool beyond_blind_distance = nav_start_distance + blind_dist < get_distance();
   bool heading_plausible = fabs(gyro_error) < (nav_obstacle_mode ? 12.0f : 180.0f);
-  // Independent frames per side; one cached range is not several votes.
+  // Counter slots share the ToF IDs (0 left, 1 right). WallSide separately
+  // records the current tracking choice, including the initial search state.
+  // Count each fresh sensor sequence once on its own side.
   for (uint8_t side=0; side<TOF_SIDE_COUNT; ++side) {
     TofDiagnosticSnapshot sample;
     const TofSensor sensor=static_cast<TofSensor>(side);
@@ -243,6 +245,7 @@ void state_following()
         valid && relevant && beyond_blind_distance && heading_plausible &&
         sideDistance>wall_margin && sideDistance>0);
   }
+  // Use the higher side count. A corner needs independent evidence on one side.
   nav_corner_gap_samples=nav_gap_confirm[0].count>nav_gap_confirm[1].count
       ? nav_gap_confirm[0].count : nav_gap_confirm[1].count;
 
