@@ -55,11 +55,8 @@ struct TofDiagnosticSnapshot {
 // ==========================================
 
 /**
- * @brief Polls the BNO085 IMU for rotation data and updates the global heading.
- * 
- * Uses the Game Rotation Vector to provide drift-free yaw measurements.
- * Handles sensor resets automatically and calculates cumulative degrees to 
- * account for multi-turn rotations.
+ * @brief Refreshes the control-loop heading and handles gyro recovery requests.
+ * The polling baseline also services SPI here.
  */
 void update_gyro();
 

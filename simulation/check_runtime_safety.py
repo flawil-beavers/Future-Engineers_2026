@@ -70,22 +70,49 @@ int main(){
 }
 ''')
 
-gyro = common+r'''
+gyro_source = (ROOT/'src/sensors.cpp').read_text()
+gyro_shared = common+r'''
+namespace mbed { struct CriticalSectionLock { ~CriticalSectionLock(){} }; }
+namespace rtos { namespace ThisThread { template<class T> void sleep_for(T){} } }
+#include <chrono>
+constexpr uint32_t osFlagsError=0x80000000U;
 uint32_t nowMs=0;uint32_t millis(){return nowMs;}
+uint32_t micros(){return nowMs*1000;}
 constexpr uint32_t GYRO_REPORT_TIMEOUT_MS=200,GYRO_RESET_RECOVERY_TIMEOUT_MS=1000;
 constexpr int BNO085_INT=1,HIGH=1,LOW=0,SH2_GAME_ROTATION_VECTOR=7;
-int pin=LOW,restarts=0;int digitalRead(int){return pin;}
+int pin=LOW,restarts=0,holds=0;int digitalRead(int){return pin;}
+uint32_t gyro_int_edges=0, driver_resets=0;
+uint32_t bno085_spi_wait_reset_count(){return driver_resets;}
+uint32_t bno085_spi_stream_timeout_count(){return 0;}
+bool bounded=false;
+void bno085_set_bounded_spi_read(bool enabled){bounded=enabled;}
+struct GyroProbe {
+ unsigned invalid=0, faults=0, ready_max_us=0; bool notified=false;
+ void clear(){invalid=0;}
+ void notePoll(uint32_t){}
+ void noteReady(){}
+ void noteSpi(uint32_t,bool,bool){}
+ void formatFault(char (&line)[320],bool sh2_reset,uint32_t,uint32_t,uint32_t,uint32_t,bool){
+  strcpy(line,"fault");++faults;notified=sh2_reset;
+ }
+} gyro_diagnostics;
 struct Quaternion {float real=1,i=0,j=0,k=0;};
 struct Event {int sensorId=7;struct {Quaternion gameRotationVector;} un;} sensor_value;
-struct Bno {bool event=true,reset=false;int pendingNotifications=0;
- bool getSensorEvent(Event*){if(pendingNotifications){--pendingNotifications;return false;}return event;}
+struct Bno {bool event=true,reset=false;int pendingNotifications=0, reports=0;
+ bool getSensorEvent(Event*){assert(bounded);if(pendingNotifications){--pendingNotifications;return false;}if(event)++reports;return event;}
  bool wasReset(){bool r=reset;reset=false;return r;}} bno;
 float current_degree=0,current_heading=0;bool gyro_stream_healthy=false;
 uint32_t gyro_last_valid_report_ms=0;
-bool restart_gyro_stream(){++restarts;gyro_stream_healthy=false;return true;}
+void hold_gyro_drive(){++holds;}
+bool restart_gyro_stream(){assert(!bounded&&holds>restarts);++restarts;gyro_stream_healthy=false;return true;}
 bool finalScan=false;
 bool obstacle_path_cw_final_scan_active(){return finalScan;}
-'''+function('src/sensors.cpp','void update_gyro()')+'\n'+function('src/sensors.cpp','bool gyro_is_healthy()')+r'''
+'''
+gyro_functions = '\n'.join(function('src/sensors.cpp', signature) for signature in (
+    'static uint32_t gyro_recovery_delay(', 'static void print_gyro_failure(',
+    'static void print_gyro_recovery_result(', 'static void service_gyro()',
+    'void update_gyro()', 'bool gyro_is_healthy()'))
+gyro = '#define GYRO_DEDICATED_SERVICE 0\n'+gyro_shared+gyro_functions+r'''
 void tick(uint32_t delta=50){nowMs+=delta;update_gyro();}
 void recover(){
  tick(10);assert(!gyro_is_healthy());
@@ -95,6 +122,7 @@ void recover(){
 int main(){
  update_gyro();assert(gyro_is_healthy());
  bno.event=false;for(int i=0;i<5;++i)tick();assert(restarts==1&&!gyro_is_healthy());
+ assert(gyro_diagnostics.faults==1&&!gyro_diagnostics.notified);
  bno.event=true;
  for(int i=0;i<5;++i){tick(90);assert(!gyro_is_healthy());}
  recover();
@@ -113,6 +141,7 @@ int main(){
   sensor_value.un.gameRotationVector.k=sin(rad);};
  yaw(90);tick(10);float before=current_degree;
  bno.reset=true;tick(10);assert(!gyro_is_healthy());
+ assert(gyro_diagnostics.notified);
  yaw(-60);recover();assert(fabs(current_degree-before)<.001);
  yaw(-50);tick(10);assert(fabs(current_degree-before-10)<.001);
  bno.event=false;for(int i=0;i<22;++i)tick();
@@ -144,6 +173,43 @@ int main(){
 }
 '''
 check('gyro',gyro)
+
+gyro_worker_state = gyro_source.split('struct GyroSample', 1)[1].split('alignas(8)', 1)[0]
+gyro_worker = ('#define GYRO_DEDICATED_SERVICE 1\n'+gyro_shared+
+    '\nstruct GyroSample'+gyro_worker_state+r'''
+void update_gyro();
+bool gyro_is_healthy();
+struct RecoveryEvent {
+ uint32_t flags=0;
+ void set(uint32_t value){assert(value==GYRO_RESTART_EVENT&&holds==restarts+1);flags|=value;}
+ uint32_t wait_any(uint32_t mask){
+  assert(gyro_fault_pending&&!gyro_is_healthy()&&holds==restarts&&flags==0);
+  update_gyro();
+  const uint32_t result=flags|GYRO_READY_EVENT;flags&=~mask;return result;
+ }
+} gyro_events;
+'''+gyro_functions+'\n'+function('src/sensors.cpp','static void publish_gyro_sample()')+r'''
+void workerTick(uint32_t advance=1){nowMs+=advance;service_gyro();publish_gyro_sample();}
+int main(){
+ workerTick();update_gyro();assert(gyro_is_healthy());
+ for(unsigned i=1;i<=400;++i){pin=i%10?HIGH:LOW;workerTick();}
+ // Background service continues while the controller snapshot ages.
+ assert(bno.reports==41&&restarts==0&&!gyro_is_healthy());
+ update_gyro();assert(gyro_is_healthy());
+ pin=HIGH;
+ for(unsigned i=0;i<201;++i)workerTick();
+ assert(restarts==1&&gyro_result_pending&&!gyro_is_healthy());
+ update_gyro();assert(!gyro_result_pending);
+ pin=LOW;
+ for(unsigned i=0;i<20;++i)workerTick(10);
+ update_gyro();assert(!gyro_is_healthy());
+ workerTick(10);update_gyro();assert(gyro_is_healthy());
+ bno.reset=true;workerTick(10);
+ assert(restarts==2&&gyro_diagnostics.notified&&!gyro_is_healthy());
+ std::cout<<"PASS gyro worker: reports during long control pause, drive stop before reset, stable reports required\n";
+}
+''')
+check('gyro-worker', gyro_worker)
 
 serial = common+r'''
 #include <string>
@@ -275,8 +341,9 @@ int SPI1=0,sensor_value=0;
 struct Transport {bool beginOk=true,reportOk=true;
  bool begin_SPI(int,int,int*){return beginOk;}bool enableReport(int,int){return reportOk;}
  bool getSensorEvent(int*){return false;}bool wasReset(){return false;}} bno;
-'''+function('src/sensors.cpp','static bool restart_gyro_stream()')+r'''
+'''+function('src/sensors.cpp','static void hold_gyro_drive()')+'\n'+function('src/sensors.cpp','static bool restart_gyro_stream()')+r'''
 int main(){
+ hold_gyro_drive();
  assert(restart_gyro_stream());assert(cancelled==0&&stopped==1&&!gyro_stream_healthy);
  assert(current_mode==MODE_OBSTACLE_CHALLENGE);assert(restart_gyro_stream());assert(cancelled==0);
  current_mode=MODE_OBSTACLE_CHALLENGE;bno.beginOk=false;

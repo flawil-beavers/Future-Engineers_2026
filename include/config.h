@@ -117,6 +117,9 @@ constexpr auto BNO085_RST = A1;
 // samples indicates a sensor-side stall, but a main-loop pause must not be
 // mistaken for one: the host was not polling the BNO085 during that pause.
 constexpr uint32_t GYRO_REPORT_INTERVAL_US = 10000UL;
+#ifndef GYRO_DEDICATED_SERVICE
+#define GYRO_DEDICATED_SERVICE 1
+#endif
 constexpr uint32_t GYRO_REPORT_TIMEOUT_MS = 200UL;
 // Allow a hardware-reset request time to boot and announce its reset before
 // retrying. Repeated 200 ms resets could otherwise keep a slow boot in a loop.
