@@ -1,0 +1,232 @@
+
+===== ROBOT INITIALIZATION START =====
+
+===== SERIAL INITIALIZED =====
+Enable switch is LOW - System starting in IDLE mode
+Initializing ToF: Left_ToF
+nav_long_range_active: 0
+Left_ToF distance_mode: 2
+Left_ToF timing_budget_us: 30062
+Initializing ToF: Right_ToF
+nav_long_range_active: 0
+Right_ToF distance_mode: 2
+Right_ToF timing_budget_us: 29966
+Initializing Gyro (BNO085) via SPI...
+BNO085 Found on SPI!
+BNO085 Streaming reports enabled.
+===== SENSORS INITIALIZED =====
+Starting M4 rear ToF service...
+M4 rear ToF RPC connected.
+[STALL] commanded-motion watchdog preflight: PASS
+===== GYRO FOLLOWER INITIALIZED =====
+Calibration coefficients loaded from config
+
+===== INITIALIZATION COMPLETE =====
+
+System disabled. Pending mode: OPEN_CHALLENGE
+Position initialized: (0.00, 0.00), heading=0.00°
+SYSTEM ENABLED
+[STATE CHANGE] Manual enable -> FOLLOWING
+  LEFT:  Dist: 305 mm (Raw: 305) | Sig: 6.60 | Sigma: 1.44
+  RIGHT: Dist: 9999 mm (Raw: 628) | Sig: 0.96 | Sigma: 3.55
+  Current angle: 0.0°
+  Distance since last state: 0 mm
+Initial Task Grid Locked: -0.48
+Following GYRO heading primary, looking for walls...
+
+===== GYRO FOLLOWING STARTED =====
+Resumed mode: OPEN_CHALLENGE
+State: FOLLOWING
+Dist Right: 9999.00
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 290 mm (Raw: 290) | Sig: 7.85 | Sigma: 1.43
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -1.0°
+  Distance since last state: 679 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.7, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.5, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 596 mm (Raw: 596) | Sig: 0.71 | Sigma: 4.05
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -91.2°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[SLIP] deviation=-100.0%, angle=28, expected_arc=2.9, actual_arc=0.0, radius=243.6 mm
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 641) | Sig: 1.37 | Sigma: 2.66
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -91.6°
+  Distance since last state: 1381 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 611) | Sig: 0.90 | Sigma: 3.55
+  RIGHT: Dist: 339 mm (Raw: 339) | Sig: 1.59 | Sigma: 2.94
+  Current angle: -181.7°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 642) | Sig: 1.25 | Sigma: 2.48
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -182.0°
+  Distance since last state: 1079 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.8, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 558 mm (Raw: 558) | Sig: 0.93 | Sigma: 3.93
+  RIGHT: Dist: 389 mm (Raw: 389) | Sig: 1.41 | Sigma: 2.66
+  Current angle: -272.6°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 645) | Sig: 1.42 | Sigma: 2.58
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -270.9°
+  Distance since last state: 1012 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.5, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 620) | Sig: 0.75 | Sigma: 3.47
+  RIGHT: Dist: 332 mm (Raw: 332) | Sig: 1.48 | Sigma: 2.91
+  Current angle: -361.0°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 650) | Sig: 1.38 | Sigma: 2.44
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -360.5°
+  Distance since last state: 1076 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.5, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 544 mm (Raw: 544) | Sig: 0.82 | Sigma: 4.58
+  RIGHT: Dist: 402 mm (Raw: 402) | Sig: 1.56 | Sigma: 2.66
+  Current angle: -450.7°
+  Distance since last state: -2 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 641) | Sig: 1.40 | Sigma: 2.61
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -450.0°
+  Distance since last state: 1018 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.6, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-95.3%, angle=25, expected_arc=2.4, actual_arc=0.1, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 608) | Sig: 0.88 | Sigma: 3.57
+  RIGHT: Dist: 342 mm (Raw: 342) | Sig: 1.45 | Sigma: 2.82
+  Current angle: -540.6°
+  Distance since last state: -2 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 644) | Sig: 1.24 | Sigma: 2.75
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -540.4°
+  Distance since last state: 1019 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.6, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.6, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 614) | Sig: 0.72 | Sigma: 3.69
+  RIGHT: Dist: 333 mm (Raw: 333) | Sig: 1.81 | Sigma: 2.34
+  Current angle: -630.7°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 659) | Sig: 1.30 | Sigma: 2.48
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -627.1°
+  Distance since last state: 1000 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.5, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.8, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 620) | Sig: 0.49 | Sigma: 4.99
+  RIGHT: Dist: 336 mm (Raw: 336) | Sig: 1.05 | Sigma: 3.55
+  Current angle: -717.2°
+  Distance since last state: -0 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 657) | Sig: 1.34 | Sigma: 2.40
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -720.1°
+  Distance since last state: 1030 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.8, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.9, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 611) | Sig: 0.78 | Sigma: 3.72
+  RIGHT: Dist: 342 mm (Raw: 342) | Sig: 2.13 | Sigma: 2.50
+  Current angle: -810.1°
+  Distance since last state: -2 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 653) | Sig: 1.36 | Sigma: 2.74
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -807.9°
+  Distance since last state: 1005 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.4, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 620) | Sig: 0.74 | Sigma: 3.39
+  RIGHT: Dist: 330 mm (Raw: 330) | Sig: 1.70 | Sigma: 2.70
+  Current angle: -898.3°
+  Distance since last state: -3 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 654) | Sig: 1.16 | Sigma: 3.07
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -896.2°
+  Distance since last state: 999 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.6, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.5, actual_arc=0.0, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 619) | Sig: 0.55 | Sigma: 4.74
+  RIGHT: Dist: 332 mm (Raw: 332) | Sig: 1.69 | Sigma: 2.77
+  Current angle: -986.7°
+  Distance since last state: -2 mm
+State: FOLLOWING
+[STATE CHANGE] Corner detected -> TURNING
+  LEFT:  Dist: 9999 mm (Raw: 665) | Sig: 1.33 | Sigma: 2.47
+  RIGHT: Dist: 9999 mm (Raw: -1) | Sig: -1.00 | Sigma: -1.00
+  Current angle: -988.2°
+  Distance since last state: 1020 mm
+State: TURNING
+[SLIP] deviation=-100.0%, angle=25, expected_arc=2.7, actual_arc=0.0, radius=277.8 mm
+[SLIP] deviation=-95.9%, angle=25, expected_arc=2.8, actual_arc=0.1, radius=277.8 mm
+[STATE CHANGE] Turn finished -> FOLLOWING
+  LEFT:  Dist: 9999 mm (Raw: 618) | Sig: 0.70 | Sigma: 3.95
+  RIGHT: Dist: 338 mm (Raw: 338) | Sig: 1.72 | Sigma: 2.78
+  Current angle: -1078.7°
+  Distance since last state: -2 mm
+State: FOLLOWING
+[STATE CHANGE] Rounds finished -> STOPPED
+  LEFT:  Dist: 9999 mm (Raw: 657) | Sig: 1.11 | Sigma: 2.95
+  RIGHT: Dist: 286 mm (Raw: 286) | Sig: 5.11 | Sigma: 1.52
+  Current angle: -1078.0°
+  Distance since last state: 500 mm
+State: STOPPED
+Mission complete: controlled deceleration started.
+===== GYRO TASK COMPLETE =====
+Total turns: 12 | Complete rounds: 3
+[STATE CHANGE] Mission complete
+  LEFT:  Dist: 9999 mm (Raw: 648) | Sig: 1.09 | Sigma: 2.98
+  RIGHT: Dist: 299 mm (Raw: 299) | Sig: 4.05 | Sigma: 1.67
+  Current angle: -1073.3°
+  Distance since last state: 735 mm
+Mode OPEN_CHALLENGE completed.
+[STATE CHANGE] Manual disable -> IDLE
+  LEFT:  Dist: 9999 mm (Raw: 648) | Sig: 1.09 | Sigma: 2.98
+  RIGHT: Dist: 299 mm (Raw: 299) | Sig: 4.05 | Sigma: 1.67
+  Current angle: -1073.3°
+  Distance since last state: 735 mm
+Navigation controller disabled
+[GYRO] Main loop did not poll gyro for 1215ms; deferring sensor timeout check.
+SYSTEM DISABLED

@@ -730,7 +730,9 @@ void drive_loop()
     if (delayed) target_distance = current_distance;
     else delayed_profile_rebased = false;
     target_distance += DriveProfile::advance(current_speed,current_acceleration,
-        active_acceleration_limit,target_speed,delayed ? 0.050f : last_loop_time,acc);
+        active_acceleration_limit,target_speed,delayed ? 0.050f : last_loop_time,acc,
+        current_mode == MODE_OPEN_CHALLENGE
+            ? OPEN_ACCEL_RELEASE_JERK_MM_SSS : DRIVE_ACCEL_RELEASE_JERK_MMSSS);
   }
 
   pid_speed();

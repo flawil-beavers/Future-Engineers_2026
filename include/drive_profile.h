@@ -20,7 +20,8 @@ inline int approachSpeed(float remaining, float cruise, float terminal,
 }
 
 inline float advance(float &speed, float &acceleration, float &limit,
-                     int target, float dt, float maximumAcceleration) {
+                     int target, float dt, float maximumAcceleration,
+                     float releaseJerk = DRIVE_ACCEL_RELEASE_JERK_MMSSS) {
     if (!(dt>0.0f) || !isfinite(dt)) return 0.0f;
     if ((target>0 && speed<=0 && acceleration<0) ||
         (target<0 && speed>=0 && acceleration>0)) acceleration=0;
@@ -28,11 +29,11 @@ inline float advance(float &speed, float &acceleration, float &limit,
         : clamp(fabsf(float(target))*PROFILE_ACCEL_PER_TARGET_SPEED,
                 MIN_PROFILE_ACCELERATION_MMSS,maximumAcceleration);
     const float error=target-speed;
-    const float allowed=sqrtf(2.0f*DRIVE_ACCEL_RELEASE_JERK_MMSSS*fabsf(error));
+    const float allowed=sqrtf(2.0f*releaseJerk*fabsf(error));
     const float desired=fabsf(error)>0.5f
         ? copysignf(fminf(limit,allowed),error) : 0.0f;
     const bool releasing=acceleration*desired<0 || fabsf(desired)<fabsf(acceleration);
-    const float jerk=releasing ? DRIVE_ACCEL_RELEASE_JERK_MMSSS : DRIVE_JERK_LIMIT_MMSSS;
+    const float jerk=releasing ? releaseJerk : DRIVE_JERK_LIMIT_MMSSS;
     acceleration+=clamp(desired-acceleration,-jerk*dt,jerk*dt);
     float next=speed+acceleration*dt;
     if ((target>0 && next<0) || (target<0 && next>0) ||

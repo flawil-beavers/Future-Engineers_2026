@@ -20,6 +20,7 @@
 #include "position_estimator.h"
 #include "config.h"
 #include "motor_control.h"
+#include "drive_profile.h"
 #include "sensors.h"
 #include "runtime_safety.h"
 #include "logger.h"
@@ -73,6 +74,11 @@ bool nav_long_range_active = false;    // Tracks if ToF is in discovery (slow) m
 bool nav_obstacle_mode = false;
 bool nav_soft_stop_started = false;
 bool nav_soft_stop_complete = false;
+static bool nav_open_caution = false;
+static float nav_open_turn_speed = OPEN_CAUTION_SPEED_MM_S;
+static bool nav_open_acceleration_active = false;
+static int nav_saved_acceleration = DEFAULT_ACCELERATION;
+static float nav_open_straight_lengths[4] = {};
 uint8_t nav_corner_gap_samples = 0;
 RuntimeSafety::FreshSampleCounter nav_gap_confirm[TOF_SIDE_COUNT];
 float nav_wall_correction_resume_distance = 0;
@@ -92,6 +98,93 @@ extern float last_loop_time;
 // ==========================================
 // HELPER FUNCTIONS
 // ==========================================
+
+// Predict the existing jerk-limited motor profile, rather than treating a
+// lower speed command as instantaneous braking. This is Open-only; no motor
+// tuning or Obstacle profile is changed. Physical tracking still needs a run.
+static float open_braking_distance(float terminal_speed)
+{
+  float speed = fmaxf(0.0f, fmaxf(current_speed, measured_speed));
+  if (speed <= terminal_speed && current_acceleration <= 0.0f)
+    return OPEN_BRAKE_RESERVE_MM;
+  float acceleration = fmaxf(0.0f, current_acceleration);
+  float distance = speed * OPEN_BRAKE_REACTION_S +
+      0.5f * acceleration * OPEN_BRAKE_REACTION_S * OPEN_BRAKE_REACTION_S;
+  speed += acceleration * OPEN_BRAKE_REACTION_S;
+  float limit = 0.0f;
+  for (int step = 0; step < 1000; ++step) {
+    distance += DriveProfile::advance(speed, acceleration, limit,
+        static_cast<int>(terminal_speed), 0.010f, acc,
+        OPEN_ACCEL_RELEASE_JERK_MM_SSS);
+    if (speed <= terminal_speed && acceleration <= 0.0f)
+      return distance + OPEN_BRAKE_RESERVE_MM;
+  }
+  // A disabled/invalid acceleration limit must never authorize more sprint.
+  return INFINITY;
+}
+
+static void open_record_straight()
+{
+  // The initial start can be halfway down a straight; never learn that
+  // partial length. Section zero first becomes measurable after turn four.
+  if (nav_obstacle_mode || nav_turn_count <= 0)
+    return;
+  const float length = get_distance() - nav_start_distance;
+  if (!isfinite(length) || length < OPEN_LEARN_MIN_STRAIGHT_MM ||
+      length > OPEN_LEARN_MAX_STRAIGHT_MM)
+    return;
+  const int section = nav_turn_count % 4;
+  float &stored = nav_open_straight_lengths[section];
+  // A later/slower sensor confirmation must not lengthen the next sprint.
+  stored = stored > 0.0f ? fminf(stored, length) : length;
+  Serial.print("[OPEN] Learned section="); Serial.print(section);
+  Serial.print(" straight_mm="); Serial.println(stored, 0);
+}
+
+static float open_straight_limit()
+{
+  // Learning only changes speed on laps two/three; turn detection and steering
+  // still use the same fresh ToF confirmations and gyro targets.
+  if (nav_turn_count >= 4 && nav_turn_count < 12) {
+    const float learned = nav_open_straight_lengths[nav_turn_count % 4];
+    if (learned > 0.0f)
+      return learned - OPEN_LEARNED_STRAIGHT_RESERVE_MM;
+  }
+  return OPEN_STRAIGHT_CAUTION_DISTANCE_MM;
+}
+
+static float open_following_speed()
+{
+  const float caution_speed = fminf(nav_normal_speed, OPEN_SCAN_SPEED_MM_S);
+  const float straight_limit = open_straight_limit();
+  const float traveled = get_distance() - nav_start_distance;
+  const float remaining = straight_limit - traveled;
+  // The operator permits braking only after 1.5 m. This takes priority over
+  // predictive braking, including a previously learned short section.
+  if (!nav_open_caution && traveled >= OPEN_MIN_BRAKE_APPROACH_MM &&
+      remaining <= open_braking_distance(caution_speed)) {
+    nav_open_caution = true;
+    Serial.print("[OPEN] Straight guard: limit_mm=");
+    Serial.print(straight_limit, 0);
+    Serial.print(" brake_at_mm=");
+    Serial.println(get_distance() - nav_start_distance, 0);
+  }
+  // Discovery uses 300 ms ToF frames. Do not sprint before the first side is
+  // known, or on the short final runout after turn twelve.
+  if (nav_completed_rounds >= 3)
+    return fminf(nav_normal_speed, OPEN_CAUTION_SPEED_MM_S);
+  if (nav_open_caution || nav_following_wall == SIDE_UNKNOWN)
+    return caution_speed;
+  return fminf(nav_normal_speed, OPEN_STRAIGHT_SPEED_MM_S);
+}
+
+static void restore_open_acceleration()
+{
+  if (nav_open_acceleration_active) {
+    set_acceleration(nav_saved_acceleration);
+    nav_open_acceleration_active = false;
+  }
+}
 
 /**
  * @brief Calculates the perpendicular distance to a wall.
@@ -168,6 +261,8 @@ void log_tof_diagnostics(const char* reason)
 // STATE FUNCTIONS
 // ==========================================
 
+void state_stopped();
+
 /**
  * @brief Idle state. Robot is stationary and waiting for activation.
  */
@@ -187,6 +282,13 @@ void state_idle()
  */
 void state_following()
 {
+  // Finish takes priority over wall/gap acquisition and a possible 13th turn.
+  if (!nav_obstacle_mode && nav_completed_rounds >= 3 &&
+      get_distance() - nav_start_distance >= 500.0f) {
+    nav_state = NAV_STOPPED;
+    state_stopped();
+    return;
+  }
   // 0. Dynamic sensor configuration: increase range/sensitivity when side is unknown
   if (nav_following_wall == SIDE_UNKNOWN && !nav_long_range_active) {
     sensors_set_tof_timing_budget(300000); // 300ms for long-range discovery
@@ -288,12 +390,21 @@ void state_following()
       nav_turn_angle = (nav_following_wall == SIDE_LEFT) ? 90 : -90;
     }
 
+    open_record_straight();
     nav_turn_count++;
     nav_completed_rounds = (int)(nav_turn_count / 4);
 
     log_tof_diagnostics("Corner detected -> TURNING");
     nav_state = NAV_TURNING;
     nav_turn_start_angle = get_angle();
+    if (!nav_obstacle_mode) {
+      // Freeze the approach classification at detection; arc travel must
+      // not change a short fast turn into a slow turn halfway through.
+      nav_open_turn_speed = get_distance() - nav_start_distance <
+              OPEN_MIN_BRAKE_APPROACH_MM
+          ? OPEN_STRAIGHT_SPEED_MM_S : OPEN_CAUTION_SPEED_MM_S;
+      set_speed(fminf(nav_normal_speed, nav_open_turn_speed));
+    }
     return;
   }
 
@@ -352,7 +463,9 @@ void state_following()
   const bool post_turn_gyro_only =
       nav_obstacle_mode &&
       get_distance() < nav_wall_correction_resume_distance;
-  set_speed(post_turn_gyro_only ? 160.0f : nav_normal_speed);
+  set_speed(nav_obstacle_mode
+      ? (post_turn_gyro_only ? 160.0f : nav_normal_speed)
+      : open_following_speed());
 }
 
 /**
@@ -380,7 +493,7 @@ void state_turning()
   }
   else
   {
-    set_speed(nav_normal_speed);
+    set_speed(fminf(nav_normal_speed, nav_open_turn_speed));
   }
 
   if ((get_angle() - nav_turn_start_angle - nav_turn_angle) * nav_turn_angle/fabs(nav_turn_angle) > 0)
@@ -389,6 +502,7 @@ void state_turning()
     nav_last_gyro_error = 0;
     nav_searching_for_wall = true;
     nav_start_distance = get_distance();
+    nav_open_caution = false;
     nav_wall_correction_resume_distance =
         nav_start_distance + (nav_obstacle_mode ? 300.0f : 0.0f);
     if (nav_obstacle_mode && nav_turn_count <= 4)
@@ -499,6 +613,7 @@ void state_stopped()
   {
     stop(false);
     nav_soft_stop_complete = true;
+    restore_open_acceleration();
     Serial.println("===== GYRO TASK COMPLETE =====");
     Serial.print("Total turns: "); Serial.print(nav_turn_count);
     Serial.print(" | Complete rounds: "); Serial.println(nav_completed_rounds);
@@ -543,6 +658,11 @@ void navigation_update(bool enabled)
 
 void navigation_enable()
 {
+  if (!nav_obstacle_mode && !nav_open_acceleration_active) {
+    nav_saved_acceleration = static_cast<int>(acc);
+    nav_open_acceleration_active = true;
+    set_acceleration(OPEN_ACCELERATION_MM_SS);
+  }
   static bool grid_captured = false;
   if (!grid_captured) {
     grid_captured = true;
@@ -557,6 +677,9 @@ void navigation_enable()
   nav_state = NAV_FOLLOWING;
   nav_soft_stop_started = false;
   nav_soft_stop_complete = false;
+  nav_open_caution = false;
+  nav_open_turn_speed = OPEN_CAUTION_SPEED_MM_S;
+  for (float &length : nav_open_straight_lengths) length = 0.0f;
   nav_following_wall = SIDE_UNKNOWN;
   nav_turn_count = 0;
   nav_completed_rounds = 0;
@@ -569,7 +692,7 @@ void navigation_enable()
 
   dc_state = DC_ENABLED;
   servo_disabled = false;
-  set_speed(nav_normal_speed);
+  set_speed(nav_obstacle_mode ? nav_normal_speed : open_following_speed());
   
   Serial.print("Initial Task Grid Locked: "); Serial.println(nav_start_angle);
   Serial.println("Following GYRO heading primary, looking for walls...");
@@ -578,6 +701,10 @@ void navigation_enable()
 
 void navigation_disable()
 {
+  restore_open_acceleration();
+  if (nav_long_range_active)
+    sensors_set_tof_timing_budget(sensors_initial_tof_timing_budget);
+  nav_long_range_active = false;
   log_tof_diagnostics("Manual disable -> IDLE");
   nav_state = NAV_IDLE;
   navigation_reset_filter();

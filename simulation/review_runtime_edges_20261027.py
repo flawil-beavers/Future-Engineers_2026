@@ -45,6 +45,7 @@ constexpr float PI=3.14159265358979323846f;
 #include "config.h"
 #include "drive_profile.h"
 enum{DC_DISABLED,DC_ENABLED};int dc_state=DC_ENABLED,target_speed=260,set_degree=0;
+enum{MODE_NONE,MODE_OPEN_CHALLENGE};int current_mode=MODE_NONE;
 float last_loop_time=0,current_speed=0,current_acceleration=0;
 float active_acceleration_limit=0,acc=DEFAULT_ACCELERATION,target_distance=0;
 bool drive_profile_restart_pending=false,speed_measurement_ready=false;

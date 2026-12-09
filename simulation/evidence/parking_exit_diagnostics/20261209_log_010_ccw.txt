@@ -1,0 +1,143 @@
+[MAP] Reset
+[MAP] Enter section 0 origin=START_OFFSET
+[OC] New obstacle run
+[RUN_START] v=1 t=4936 period_ms=0 detailed=0 total_bytes=2048
+[PARK EXIT] Geometry width_mm=200 robot_length_mm=165.0 parking_length_mm=247.5
+[PARK EXIT] Prototype footprint length/front/rear/width_mm=165.0/125.0/40.0/135.0 gap_mm=247.5 rear_clearance_mm=50.0 stage_segments=5/5
+[PARK REAR] enabled=yes sensor_behind_axle_mm=25.0 target_range/clearance_mm=65.0/50.0
+[PARK EXIT] Start wall left=9999 right=108
+[PARK EXIT] Away steering=-50
+[PARK REAR] Armed initial_range_mm=44.0 target_range_mm=65.0 tolerance_mm=2.0
+[PARK_DIAG_CONFIG] v=2 build=Dec__9_2026_07_37_17 turn=1 center=80 mm_per_count=0.1154054 period_ms=200 sample_limit=150 byte_limit=65536 buffer=196608 sample_bytes=57000 event_bytes=8192 line_capacity=512 segments=5 exit_speed=106 brake_ms=150 rear_target=65.0 localize_max=430.0 long_arc_speed=138
+[PARK_DIAG] v=2 type=state t=4937 detail=rear_settle enc=-8 emm=-0.92 gyro=0.07 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=4937 state=rear_settle seg=1 turn=1 target=30.0 enc=-8 emm=-0.92 cmd=0 speed=0.00 steer=0 dc=0 gyro=0.07 pose=0.0,-0.0,0.07 nominal=0.0,-0.0,0.07 ref=rear_marker s0=94,4,810.0,9999.0,0.672,3.9,1,1 s1=92,25,108.0,108.0,18.266,1.1,1,1 s2=25,32,44.0,44.0,15.781,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=5137 state=rear_settle seg=1 turn=1 target=30.0 enc=-8 emm=-0.92 cmd=0 speed=0.00 steer=0 dc=0 gyro=-0.00 pose=0.0,-0.0,360.00 nominal=0.0,-0.0,0.07 ref=rear_marker s0=101,2,823.0,9999.0,0.680,4.7,1,1 s1=99,20,108.0,108.0,18.398,1.2,1,1 s2=27,43,45.0,45.0,15.758,1.2,1,1
+[PARK REAR] One-shot correction start_range_mm=45.3 target_range_mm=65.0 direction=forward planned_mm=19.7
+[PARK_DIAG] v=2 type=state t=5283 detail=rear_drive enc=-8 emm=-0.92 gyro=0.01 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=5283 state=rear_drive seg=1 turn=1 target=19.7 enc=-8 emm=-0.92 cmd=0 speed=0.00 steer=0 dc=0 gyro=0.01 pose=0.0,-0.0,360.00 nominal=0.0,-0.0,0.07 ref=rear_marker s0=106,4,809.0,9999.0,0.688,3.7,1,1 s1=104,21,107.0,107.0,18.203,1.1,1,1 s2=29,0,45.0,45.0,15.703,1.2,1,1
+[PARK_DIAG] v=2 type=direction t=5284 detail=0_to_1 enc=-8 emm=-0.92 gyro=0.01 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=5483 state=rear_drive seg=1 turn=1 target=19.7 enc=58 emm=6.69 cmd=60 speed=30.49 steer=0 dc=1 gyro=-0.04 pose=7.6,-0.0,359.96 nominal=7.6,0.0,0.07 ref=rear_marker s0=113,3,829.0,9999.0,0.711,4.5,1,1 s1=111,16,107.0,107.0,18.484,1.2,1,1 s2=31,9,45.0,45.0,15.164,1.2,1,1
+[PARK_DIAG] v=2 type=state t=5653 detail=rear_brake enc=165 emm=19.04 gyro=-0.02 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=5653 state=rear_brake seg=1 turn=1 target=30.0 enc=165 emm=19.04 cmd=60 speed=58.43 steer=0 dc=2 gyro=-0.02 pose=19.8,0.0,359.98 nominal=20.0,0.0,0.07 ref=rear_marker s0=119,0,809.0,9999.0,0.680,4.5,1,1 s1=117,12,107.0,107.0,18.242,1.2,1,1 s2=32,84,46.0,46.0,15.164,1.1,1,1
+[PARK_DIAG] v=2 type=state t=5805 detail=rear_settle enc=173 emm=19.97 gyro=0.01 steer=0 cmd=0
+[PARK_DIAG] v=2 type=direction t=5805 detail=1_to_0 enc=173 emm=19.97 gyro=0.01 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=5805 state=rear_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=9.94 steer=0 dc=0 gyro=0.01 pose=20.9,0.0,360.00 nominal=20.9,0.0,0.07 ref=rear_marker s0=124,7,804.0,9999.0,0.703,4.0,1,1 s1=122,17,108.0,108.0,18.156,1.1,1,1 s2=34,47,47.0,47.0,14.062,1.1,1,1
+[PARK_DIAG] v=2 type=sample t=6005 state=rear_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.25 steer=0 dc=0 gyro=0.01 pose=20.9,0.0,360.00 nominal=20.9,0.0,0.07 ref=rear_marker s0=131,6,821.0,9999.0,0.734,4.8,1,1 s1=129,14,108.0,108.0,18.000,1.2,1,1 s2=36,56,50.0,50.0,13.414,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=6205 state=rear_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.01 steer=0 dc=0 gyro=-0.00 pose=20.9,0.0,360.00 nominal=20.9,0.0,0.07 ref=rear_marker s0=138,4,806.0,9999.0,0.680,3.8,1,1 s1=136,10,108.0,108.0,18.359,1.1,1,1 s2=38,66,53.0,53.0,13.102,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=6405 state=rear_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.00 steer=0 dc=0 gyro=0.01 pose=20.9,0.0,360.00 nominal=20.9,0.0,0.07 ref=rear_marker s0=145,1,816.0,9999.0,0.688,4.5,1,1 s1=143,5,107.0,107.0,18.133,1.2,1,1 s2=40,75,56.0,56.0,12.688,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=6608 state=rear_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.00 steer=0 dc=0 gyro=0.01 pose=20.9,0.0,360.00 nominal=20.9,0.0,0.07 ref=rear_marker s0=152,5,805.0,9999.0,0.648,4.0,1,1 s1=150,0,107.0,107.0,18.273,1.1,1,1 s2=42,88,59.0,59.0,12.367,1.2,1,1
+[PARK REAR VERIFY] final_range_mm=60.3 target_error_mm=4.7 measured/expected_change_mm=15.0/20.1 accepted=yes
+Position initialized: (305.83, -1358.00), heading=0.00°
+[PARK_DIAG] v=2 type=rebase t=6618 detail=field_start enc=173 emm=19.97 gyro=0.01 steer=0 cmd=0
+[PARK FIELD START] turn=CCW fixed_line_x=500.0 rear_axle_x_y_heading=305.8/-1358.0/0.0 start_y_source=outer_wall_tof range_mm=107.0 start_x_source=rear_tof rear_range/clearance_mm=60.3/45.3
+[PARK REAR RESULT] start/final_range_mm=45.3/60.3 start/final_clearance_mm=30.3/45.3 correction_travel_mm=20.1
+[PARK_DIAG] v=2 type=state t=6618 detail=segment_settle enc=173 emm=19.97 gyro=0.01 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=6618 state=segment_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.00 steer=0 dc=0 gyro=0.01 pose=305.8,-1358.0,0.00 nominal=305.8,-1358.0,0.00 ref=none s0=same s1=same s2=43,0,63.0,63.0,15.320,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=6818 state=segment_settle seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.00 steer=50 dc=0 gyro=0.11 pose=305.8,-1358.0,0.10 nominal=305.8,-1358.0,0.00 ref=none s0=159,13,815.0,9999.0,0.766,4.7,1,1 s1=157,8,108.0,108.0,18.438,1.2,1,1 s2=45,8,66.0,66.0,15.281,1.2,1,1
+[PARK EXIT] Segment 1 direction=reverse steering=50 target_mm=30.0
+[PARK_DIAG] v=2 type=state t=6818 detail=segment_drive enc=173 emm=19.97 gyro=0.11 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=6818 state=segment_drive seg=1 turn=1 target=30.0 enc=173 emm=19.97 cmd=0 speed=0.00 steer=50 dc=0 gyro=0.11 pose=305.8,-1358.0,0.10 nominal=305.8,-1358.0,0.00 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=6818 detail=0_to_-1 enc=173 emm=19.97 gyro=0.11 steer=50 cmd=-100
+[PARK_DIAG] v=2 type=sample t=7018 state=segment_drive seg=1 turn=1 target=30.0 enc=110 emm=12.69 cmd=-93 speed=-51.76 steer=50 dc=1 gyro=1.92 pose=298.6,-1358.1,1.91 nominal=298.6,-1358.2,3.83 ref=none s0=166,11,804.0,9999.0,0.734,3.8,1,1 s1=164,7,108.0,108.0,18.125,1.1,1,1 s2=47,22,66.0,66.0,15.055,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=7218 state=segment_drive seg=1 turn=1 target=30.0 enc=-9 emm=-1.04 cmd=-80 speed=-77.54 steer=50 dc=1 gyro=7.36 pose=284.9,-1359.3,7.36 nominal=285.0,-1360.0,11.07 ref=none s0=173,10,816.0,9999.0,0.641,4.8,1,1 s1=171,2,110.0,110.0,18.383,1.2,1,1 s2=49,32,64.0,64.0,15.641,1.2,1,1
+[PARK_DIAG] v=2 type=state t=7307 detail=segment_brake enc=-87 emm=-10.04 gyro=11.19 steer=50 cmd=-80
+[PARK_DIAG] v=2 type=sample t=7307 state=segment_brake seg=1 turn=1 target=30.0 enc=-87 emm=-10.04 cmd=-80 speed=-85.00 steer=50 dc=2 gyro=11.19 pose=276.0,-1360.7,11.19 nominal=276.2,-1362.1,15.82 ref=none s0=176,13,799.0,9999.0,0.578,4.5,1,1 s1=174,5,113.0,113.0,16.211,1.2,1,1 s2=50,26,63.0,63.0,13.836,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=7507 state=segment_brake seg=1 turn=1 target=30.0 enc=-105 emm=-12.12 cmd=-80 speed=-14.76 steer=50 dc=2 gyro=14.28 pose=274.0,-1361.2,14.27 nominal=274.2,-1362.7,16.91 ref=none s0=183,10,-1.0,9999.0,-1.000,-1.0,0,0 s1=181,4,119.0,119.0,10.609,1.3,1,1 s2=52,33,59.0,59.0,14.930,1.1,1,1
+[PARK EXIT] Segment 1 stopped target_mm=30.0 actual_mm=32.1 heading_delta_deg=14.3
+[PARK_DIAG] v=2 type=state t=7555 detail=segment_settle enc=-105 emm=-12.12 gyro=14.28 steer=50 cmd=0
+[PARK_DIAG] v=2 type=direction t=7555 detail=-1_to_0 enc=-105 emm=-12.12 gyro=14.28 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=7555 state=segment_settle seg=2 turn=1 target=36.0 enc=-105 emm=-12.12 cmd=0 speed=-2.36 steer=50 dc=0 gyro=14.28 pose=274.0,-1361.2,14.27 nominal=274.2,-1362.7,16.91 ref=none s0=185,2,-1.0,9999.0,-1.000,-1.0,0,0 s1=182,23,122.0,122.0,9.445,1.3,1,1 s2=same
+[PARK_DIAG] v=2 type=sample t=7756 state=segment_settle seg=2 turn=1 target=36.0 enc=-100 emm=-11.54 cmd=0 speed=0.96 steer=-50 dc=0 gyro=14.42 pose=274.5,-1361.1,14.41 nominal=274.8,-1362.5,17.22 ref=none s0=192,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=189,23,128.0,128.0,6.734,1.5,1,1 s2=55,0,51.0,51.0,19.930,1.2,1,1
+[PARK EXIT] Segment 2 direction=forward steering=-50 target_mm=36.0
+[PARK_DIAG] v=2 type=state t=7852 detail=segment_drive enc=-100 emm=-11.54 gyro=14.47 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=7852 state=segment_drive seg=2 turn=1 target=36.0 enc=-100 emm=-11.54 cmd=0 speed=0.15 steer=-50 dc=0 gyro=14.47 pose=274.5,-1361.1,14.46 nominal=274.8,-1362.5,17.22 ref=none s0=195,11,-1.0,9999.0,-1.000,-1.0,0,0 s1=193,4,128.0,128.0,6.750,1.5,1,1 s2=56,1,50.0,50.0,16.859,1.1,1,1
+[PARK_DIAG] v=2 type=direction t=7852 detail=0_to_1 enc=-100 emm=-11.54 gyro=14.47 steer=-50 cmd=105
+[PARK_DIAG] v=2 type=sample t=8052 state=segment_drive seg=2 turn=1 target=36.0 enc=-40 emm=-4.62 cmd=99 speed=39.61 steer=-50 dc=1 gyro=16.27 pose=281.2,-1359.3,16.27 nominal=281.3,-1360.3,20.87 ref=none s0=202,9,-1.0,9999.0,-1.000,-1.0,0,0 s1=200,3,128.0,128.0,6.352,1.4,1,1 s2=58,9,47.0,47.0,17.875,1.1,1,1
+[PARK_DIAG] v=2 type=sample t=8252 state=segment_drive seg=2 turn=1 target=36.0 enc=77 emm=8.89 cmd=86 speed=63.87 steer=-50 dc=1 gyro=21.47 pose=294.0,-1354.9,21.46 nominal=293.6,-1354.7,27.98 ref=none s0=209,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=207,2,130.0,130.0,4.328,1.8,1,1 s2=60,22,44.0,44.0,18.211,1.1,1,1
+[PARK_DIAG] v=2 type=state t=8441 detail=segment_brake enc=212 emm=24.47 gyro=28.40 steer=-50 cmd=80
+[PARK_DIAG] v=2 type=sample t=8441 state=segment_brake seg=2 turn=1 target=36.0 enc=212 emm=24.47 cmd=80 speed=79.19 steer=-50 dc=2 gyro=28.40 pose=308.1,-1348.4,28.39 nominal=306.8,-1346.4,36.20 ref=none s0=215,24,-1.0,9999.0,-1.000,-1.0,0,0 s1=213,19,139.0,139.0,2.398,2.3,1,1 s2=62,19,44.0,44.0,16.664,1.1,1,1
+[PARK_DIAG] v=2 type=sample t=8641 state=segment_brake seg=2 turn=1 target=36.0 enc=212 emm=24.47 cmd=80 speed=5.57 steer=-50 dc=2 gyro=31.32 pose=308.1,-1348.4,31.31 nominal=306.8,-1346.4,36.20 ref=none s0=222,23,-1.0,9999.0,-1.000,-1.0,0,0 s1=220,18,164.0,164.0,1.211,3.1,1,1 s2=64,30,45.0,45.0,14.188,1.1,1,1
+[PARK EXIT] Segment 2 stopped target_mm=36.0 actual_mm=36.0 heading_delta_deg=31.3
+[PARK_DIAG] v=2 type=state t=8652 detail=segment_settle enc=212 emm=24.47 gyro=31.32 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=direction t=8652 detail=1_to_0 enc=212 emm=24.47 gyro=31.32 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=8652 state=segment_settle seg=3 turn=1 target=26.0 enc=212 emm=24.47 cmd=0 speed=2.23 steer=-50 dc=0 gyro=31.32 pose=308.1,-1348.4,31.31 nominal=306.8,-1346.4,36.20 ref=none s0=223,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=221,0,166.0,166.0,1.141,3.7,1,1 s2=same
+[PARK_DIAG] v=2 type=sample t=8853 state=segment_settle seg=3 turn=1 target=26.0 enc=212 emm=24.47 cmd=0 speed=0.14 steer=50 dc=0 gyro=31.07 pose=308.1,-1348.4,31.06 nominal=306.8,-1346.4,36.20 ref=none s0=230,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=228,0,180.0,180.0,0.984,3.3,1,1 s2=66,54,53.0,53.0,13.148,1.2,1,1
+[PARK EXIT] Segment 3 direction=reverse steering=50 target_mm=26.0
+[PARK_DIAG] v=2 type=state t=8853 detail=segment_drive enc=212 emm=24.47 gyro=31.07 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=8853 state=segment_drive seg=3 turn=1 target=26.0 enc=212 emm=24.47 cmd=0 speed=0.06 steer=50 dc=0 gyro=31.07 pose=308.1,-1348.4,31.06 nominal=306.8,-1346.4,36.20 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=8853 detail=0_to_-1 enc=212 emm=24.47 gyro=31.07 steer=50 cmd=-96
+[PARK_DIAG] v=2 type=sample t=9056 state=segment_drive seg=3 turn=1 target=26.0 enc=170 emm=19.62 cmd=-91 speed=-35.44 steer=50 dc=1 gyro=32.28 pose=304.2,-1350.8,32.27 nominal=302.9,-1349.4,38.75 ref=none s0=237,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=235,2,176.0,176.0,1.008,3.7,1,1 s2=68,68,63.0,63.0,13.078,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=9256 state=segment_drive seg=3 turn=1 target=26.0 enc=62 emm=7.16 cmd=-80 speed=-73.41 steer=50 dc=1 gyro=36.93 pose=294.1,-1357.7,36.92 nominal=293.7,-1357.7,45.32 ref=none s0=244,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=242,0,190.0,190.0,1.023,3.0,1,1 s2=70,78,74.0,74.0,13.195,1.2,1,1
+[PARK_DIAG] v=2 type=state t=9348 detail=segment_brake enc=-14 emm=-1.62 gyro=40.67 steer=50 cmd=-80
+[PARK_DIAG] v=2 type=sample t=9348 state=segment_brake seg=3 turn=1 target=26.0 enc=-14 emm=-1.62 cmd=-80 speed=-86.19 steer=50 dc=2 gyro=40.67 pose=287.0,-1363.5,40.66 nominal=287.8,-1364.2,49.94 ref=none s0=247,10,-1.0,9999.0,-1.000,-1.0,0,0 s1=245,6,195.0,195.0,1.086,3.2,1,1 s2=71,75,77.0,77.0,14.133,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=9548 state=segment_brake seg=3 turn=1 target=26.0 enc=-40 emm=-4.62 cmd=-80 speed=-9.58 steer=50 dc=2 gyro=44.30 pose=284.8,-1365.6,44.29 nominal=285.9,-1366.5,51.52 ref=none s0=254,8,-1.0,9999.0,-1.000,-1.0,0,0 s1=252,4,215.0,215.0,1.672,2.2,1,1 s2=73,86,81.0,81.0,14.469,1.2,1,1
+[PARK EXIT] Segment 3 stopped target_mm=26.0 actual_mm=29.1 heading_delta_deg=44.3
+[PARK_DIAG] v=2 type=state t=9593 detail=segment_settle enc=-40 emm=-4.62 gyro=44.30 steer=50 cmd=0
+[PARK_DIAG] v=2 type=direction t=9593 detail=-1_to_0 enc=-40 emm=-4.62 gyro=44.30 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=9593 state=segment_settle seg=4 turn=1 target=89.0 enc=-40 emm=-4.62 cmd=0 speed=-3.83 steer=50 dc=0 gyro=44.30 pose=284.8,-1365.6,44.29 nominal=285.9,-1366.5,51.52 ref=none s0=255,25,-1.0,9999.0,-1.000,-1.0,0,0 s1=253,21,212.0,212.0,1.688,2.5,1,1 s2=74,36,80.0,80.0,14.570,1.2,1,1
+[PARK EXIT] Segment 4 direction=forward steering=-50 target_mm=89.0
+[PARK_DIAG] v=2 type=state t=9793 detail=segment_drive enc=-40 emm=-4.62 gyro=44.16 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=9793 state=segment_drive seg=4 turn=1 target=89.0 enc=-40 emm=-4.62 cmd=0 speed=-0.10 steer=-50 dc=0 gyro=44.16 pose=284.8,-1365.6,44.15 nominal=285.9,-1366.5,51.52 ref=none s0=262,23,-1.0,9999.0,-1.000,-1.0,0,0 s1=260,19,220.0,220.0,2.062,1.9,1,1 s2=76,47,77.0,77.0,16.641,1.1,1,1
+[PARK_DIAG] v=2 type=direction t=9793 detail=0_to_1 enc=-40 emm=-4.62 gyro=44.16 steer=-50 cmd=138
+[PARK_DIAG] v=2 type=sample t=9993 state=segment_drive seg=4 turn=1 target=89.0 enc=-13 emm=-1.50 cmd=138 speed=13.53 steer=-50 dc=1 gyro=45.16 pose=287.0,-1363.4,45.15 nominal=287.8,-1364.1,53.17 ref=none s0=269,21,-1.0,9999.0,-1.000,-1.0,0,0 s1=267,17,215.0,215.0,1.977,2.3,1,1 s2=78,58,75.0,75.0,17.297,1.1,1,1
+[PARK_DIAG] v=2 type=sample t=10193 state=segment_drive seg=4 turn=1 target=89.0 enc=91 emm=10.50 cmd=134 speed=52.39 steer=-50 dc=1 gyro=49.75 pose=295.2,-1354.6,49.74 nominal=294.4,-1354.1,59.49 ref=none s0=276,20,-1.0,9999.0,-1.000,-1.0,0,0 s1=274,15,217.0,217.0,4.469,1.5,1,1 s2=80,67,73.0,73.0,17.047,1.1,1,1
+[PARK_DIAG] v=2 type=sample t=10393 state=segment_drive seg=4 turn=1 target=89.0 enc=211 emm=24.35 cmd=113 speed=73.44 steer=-50 dc=1 gyro=56.29 pose=303.5,-1343.6,56.28 nominal=300.7,-1341.7,66.79 ref=none s0=283,19,-1.0,9999.0,-1.000,-1.0,0,0 s1=281,15,199.0,199.0,13.180,1.3,1,1 s2=82,72,71.0,71.0,15.422,1.1,1,1
+[SLIP] deviation=-100.0%, angle=-50, expected_arc=1.0, actual_arc=0.0, radius=108.7 mm
+[PARK_DIAG] v=2 type=sample t=10593 state=segment_drive seg=4 turn=1 target=89.0 enc=382 emm=44.08 cmd=100 speed=92.08 steer=-50 dc=1 gyro=65.56 pose=313.1,-1326.3,65.55 nominal=306.8,-1323.0,77.20 ref=none s0=290,17,-1.0,9999.0,-1.000,-1.0,0,0 s1=288,13,180.0,180.0,20.516,1.2,1,1 s2=84,89,75.0,75.0,14.398,1.2,1,1
+[MOTOR LOAD COMP] target/profile/measured_mm_s=100/100.0/67.2 deficit_mm_s=32.8 compensation_dc=6.4 output_dc=106.0
+[PARK_DIAG] v=2 type=sample t=10793 state=segment_drive seg=4 turn=1 target=89.0 enc=514 emm=59.32 cmd=100 speed=86.89 steer=-50 dc=1 gyro=72.48 pose=318.5,-1312.1,72.48 nominal=309.1,-1307.9,85.23 ref=none s0=297,16,-1.0,9999.0,-1.000,-1.0,0,0 s1=295,10,161.0,161.0,18.969,1.3,1,1 s2=87,4,167.0,167.0,5.734,3.4,1,1
+[PARK_DIAG] v=2 type=sample t=10993 state=segment_drive seg=4 turn=1 target=89.0 enc=676 emm=78.01 cmd=100 speed=83.95 steer=-50 dc=1 gyro=81.28 pose=322.7,-1293.9,81.27 nominal=309.1,-1289.3,95.08 ref=none s0=304,14,-1.0,9999.0,-1.000,-1.0,0,0 s1=302,6,153.0,153.0,16.500,1.2,1,1 s2=89,14,181.0,181.0,2.320,5.1,1,1
+[PARK_DIAG] v=2 type=state t=11073 detail=segment_brake enc=733 emm=84.59 gyro=83.76 steer=-50 cmd=100
+[PARK_DIAG] v=2 type=sample t=11073 state=segment_brake seg=4 turn=1 target=89.0 enc=733 emm=84.59 cmd=100 speed=84.82 steer=-50 dc=2 gyro=83.76 pose=323.5,-1287.5,83.76 nominal=308.3,-1282.7,98.55 ref=none s0=307,8,-1.0,9999.0,-1.000,-1.0,0,0 s1=305,0,180.0,180.0,1.664,6.1,1,1 s2=90,0,182.0,182.0,3.156,3.7,1,1
+[PARK_DIAG] v=2 type=sample t=11274 state=segment_brake seg=4 turn=1 target=89.0 enc=736 emm=84.94 cmd=100 speed=5.27 steer=-50 dc=2 gyro=85.66 pose=323.6,-1287.1,85.66 nominal=308.2,-1282.4,98.73 ref=none s0=314,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=312,0,-1.0,9999.0,-1.000,-1.0,0,0 s2=92,12,187.0,187.0,7.344,2.5,1,1
+[PARK EXIT] Segment 4 stopped target_mm=89.0 actual_mm=89.6 heading_delta_deg=85.7
+[PARK_DIAG] v=2 type=state t=11274 detail=segment_settle enc=736 emm=84.94 gyro=85.66 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=direction t=11275 detail=1_to_0 enc=736 emm=84.94 gyro=85.66 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=11274 state=segment_settle seg=5 turn=1 target=175.0 enc=736 emm=84.94 cmd=0 speed=2.11 steer=-50 dc=0 gyro=85.66 pose=323.6,-1287.1,85.66 nominal=308.2,-1282.4,98.73 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=sample t=11475 state=segment_settle seg=5 turn=1 target=175.0 enc=736 emm=84.94 cmd=0 speed=0.05 steer=50 dc=0 gyro=85.51 pose=323.6,-1287.1,85.51 nominal=308.2,-1282.4,98.73 ref=none s0=321,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=319,0,-1.0,9999.0,-1.000,-1.0,0,0 s2=94,24,191.0,191.0,8.227,2.3,1,1
+[PARK EXIT] Segment 5 direction=forward steering=50 target_mm=175.0
+[PARK_DIAG] v=2 type=state t=11476 detail=segment_drive enc=736 emm=84.94 gyro=85.51 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=11476 state=segment_drive seg=5 turn=1 target=175.0 enc=736 emm=84.94 cmd=0 speed=0.05 steer=50 dc=0 gyro=85.51 pose=323.6,-1287.1,85.51 nominal=308.2,-1282.4,98.73 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=11476 detail=0_to_1 enc=736 emm=84.94 gyro=85.51 steer=50 cmd=138
+[PARK_DIAG] v=2 type=sample t=11676 state=segment_drive seg=5 turn=1 target=175.0 enc=778 emm=89.79 cmd=138 speed=31.07 steer=50 dc=1 gyro=84.87 pose=324.0,-1282.2,84.86 nominal=307.6,-1277.6,96.18 ref=none s0=328,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=326,0,-1.0,9999.0,-1.000,-1.0,0,0 s2=96,34,190.0,190.0,8.180,1.8,1,1
+[PARK_DIAG] v=2 type=sample t=11877 state=segment_drive seg=5 turn=1 target=175.0 enc=844 emm=97.40 cmd=138 speed=39.82 steer=50 dc=1 gyro=81.54 pose=324.9,-1274.9,81.53 nominal=307.0,-1270.0,92.16 ref=none s0=335,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=333,0,-1.0,9999.0,-1.000,-1.0,0,0 s2=98,47,190.0,190.0,8.008,1.6,1,1
+[PARK_DIAG] v=2 type=sample t=12078 state=segment_drive seg=5 turn=1 target=175.0 enc=989 emm=114.14 cmd=138 speed=91.14 steer=50 dc=1 gyro=74.82 pose=328.3,-1258.4,74.81 nominal=307.7,-1253.3,83.34 ref=none s0=342,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=340,0,209.0,209.0,0.695,3.5,1,1 s2=100,57,191.0,191.0,7.203,1.5,1,1
+[SLIP] deviation=-100.0%, angle=50, expected_arc=1.0, actual_arc=0.0, radius=108.7 mm
+[PARK_DIAG] v=2 type=sample t=12279 state=segment_drive seg=5 turn=1 target=175.0 enc=1187 emm=136.99 cmd=138 speed=114.83 steer=50 dc=1 gyro=64.95 pose=336.0,-1237.3,64.94 nominal=312.7,-1231.0,71.29 ref=none s0=349,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=347,0,177.0,177.0,2.695,2.2,1,1 s2=102,70,193.0,193.0,6.188,1.5,1,1
+[PARK_DIAG] v=2 type=sample t=12480 state=segment_drive seg=5 turn=1 target=175.0 enc=1421 emm=163.99 cmd=130 speed=136.76 steer=50 dc=1 gyro=53.64 pose=349.6,-1214.2,53.63 nominal=324.4,-1206.8,57.06 ref=none s0=356,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=354,0,157.0,157.0,9.430,1.4,1,1 s2=104,81,201.0,201.0,6.094,1.4,1,1
+[PARK_DIAG] v=2 type=sample t=12683 state=segment_drive seg=5 turn=1 target=175.0 enc=1673 emm=193.07 cmd=100 speed=145.63 steer=50 dc=1 gyro=40.96 pose=369.3,-1192.6,40.95 nominal=343.3,-1184.8,41.73 ref=none s0=363,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=361,0,144.0,144.0,17.461,1.2,1,1 s2=107,0,185.0,185.0,17.945,2.0,1,1
+[PARK_DIAG] v=2 type=sample t=12887 state=segment_drive seg=5 turn=1 target=175.0 enc=1908 emm=220.19 cmd=100 speed=121.10 steer=50 dc=1 gyro=29.01 pose=391.2,-1177.1,29.01 nominal=365.6,-1169.4,27.43 ref=none s0=370,9,-1.0,9999.0,-1.000,-1.0,0,0 s1=368,0,134.0,134.0,19.812,1.2,1,1 s2=109,14,174.0,174.0,19.852,2.0,1,1
+[PARK_DIAG] v=2 type=sample t=13090 state=segment_drive seg=5 turn=1 target=175.0 enc=2091 emm=241.31 cmd=100 speed=96.61 steer=50 dc=1 gyro=19.71 pose=410.6,-1168.2,19.70 nominal=385.1,-1161.6,16.30 ref=none s0=377,10,-1.0,9999.0,-1.000,-1.0,0,0 s1=375,0,126.0,126.0,17.312,1.2,1,1 s2=111,29,208.0,208.0,4.445,3.1,1,1
+[PARK_DIAG] v=2 type=sample t=13290 state=segment_drive seg=5 turn=1 target=175.0 enc=2264 emm=261.28 cmd=100 speed=100.62 steer=50 dc=1 gyro=10.99 pose=430.1,-1162.8,10.99 nominal=404.7,-1157.8,5.78 ref=none s0=384,10,-1.0,9999.0,-1.000,-1.0,0,0 s1=381,24,119.0,119.0,18.453,1.2,1,1 s2=113,37,-1.0,9999.0,-1.000,-1.0,0,1
+[SLIP] deviation=-77.5%, angle=50, expected_arc=1.0, actual_arc=0.2, radius=108.7 mm
+[PARK EXIT] Final alignment distance_mm=198.5 heading_error_deg=1.6 aligned=yes
+[PARK_DIAG] v=2 type=state t=13472 detail=segment_brake enc=2456 emm=283.44 gyro=1.62 steer=0 cmd=100
+[PARK_DIAG] v=2 type=sample t=13472 state=segment_brake seg=5 turn=1 target=175.0 enc=2456 emm=283.44 cmd=100 speed=116.23 steer=0 dc=2 gyro=1.62 pose=452.2,-1160.3,1.62 nominal=426.8,-1157.8,-5.90 ref=none s0=390,19,238.0,238.0,23.703,1.5,1,1 s1=388,2,116.0,116.0,20.180,1.1,1,1 s2=115,31,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK_DIAG] v=2 type=sample t=13673 state=segment_brake seg=5 turn=1 target=175.0 enc=2526 emm=291.51 cmd=100 speed=49.32 steer=0 dc=2 gyro=-2.70 pose=460.3,-1160.5,357.30 nominal=434.9,-1158.6,-5.90 ref=none s0=397,16,233.0,233.0,12.719,1.6,1,1 s1=395,0,103.0,103.0,20.109,1.2,1,1 s2=117,42,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK EXIT] Segment 5 stopped target_mm=175.0 actual_mm=206.6 heading_delta_deg=-2.7
+[PARK EXIT RESULT] completed_segments=5/5 travel_mm=271.5 heading_error_deg=2.7 tof_start_left_right_mm=9999/108 tof_end_left_right_mm=232/98
+[PARK EXIT TOF REF] sensor=R filtered/raw_mm=98.0/98.0 signal_mcps=20.62 sigma_mm=1.1 rear_beyond_parking_end_mm=134.7 remaining_to_centerline_mm=165.3 beam_x_mm=494.0 beam_footprint_x_mm=475.4..512.8 expected_piece_x_mm=468.0..500.0 beam_over_piece=yes usable=no localization_seed=no apply_y=no
+[PARK EXIT FIELD POSE] x_y_heading=460.3/-1160.5/357.3 tof_y_correction_mm=0.0
+[PARK LOCALIZE] Armed sensor=R initial_range_mm=98.0 direction=reverse approach/detection_speed_mm_s=100/60 max_travel_mm=430.0
+[PARK_DIAG] v=2 type=state t=13780 detail=localize_drive enc=2526 emm=291.51 gyro=-2.70 steer=0 cmd=0
+[PARK_DIAG] v=2 type=direction t=13780 detail=1_to_0 enc=2526 emm=291.51 gyro=-2.70 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=13780 state=localize_drive seg=6 turn=1 target=430.0 enc=2526 emm=291.51 cmd=0 speed=3.16 steer=0 dc=0 gyro=-2.70 pose=460.3,-1160.5,357.30 nominal=434.9,-1158.6,-5.90 ref=parking_edges s0=401,9,232.0,232.0,12.742,1.3,1,1 s1=398,19,98.0,98.0,20.625,1.1,1,1 s2=118,55,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.00/0
+[PARK_DIAG] v=2 type=direction t=13780 detail=0_to_-1 enc=2526 emm=291.51 gyro=-2.70 steer=0 cmd=-100
+[PARK LOCALIZE] First marker present at search start
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.01/0
+[PARK_DIAG] v=2 type=sample t=13980 state=localize_drive seg=6 turn=1 target=430.0 enc=2470 emm=285.05 cmd=-100 speed=-36.69 steer=-1 dc=1 gyro=-2.56 pose=453.8,-1160.2,357.43 nominal=428.4,-1157.9,-5.90 ref=parking_edges s0=408,7,234.0,234.0,13.352,1.2,1,1 s1=405,16,97.0,97.0,16.016,1.2,1,1 s2=120,64,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.13/-1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.25/-1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.02/0
+[PARK_DIAG] v=2 type=sample t=14180 state=localize_drive seg=6 turn=1 target=430.0 enc=2394 emm=276.28 cmd=-100 speed=-28.18 steer=0 dc=1 gyro=-2.68 pose=445.1,-1159.8,357.32 nominal=419.7,-1157.0,-5.90 ref=parking_edges s0=415,6,235.0,235.0,16.531,1.2,1,1 s1=412,13,106.0,106.0,12.719,1.2,1,1 s2=122,77,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.11/-1
+[RUN_END] v=1 t=14321 elapsed_ms=9385 outcome=stopped reason=mode_pause truncated=0 sample_bytes=0 route_bytes=0 event_bytes=64
+[STATE CHANGE] Manual disable -> IDLE
+  LEFT:  Dist: 235 mm (Raw: 235) | Sig: 19.66 | Sigma: 1.12
+  RIGHT: Dist: 278 mm (Raw: 278) | Sig: 5.16 | Sigma: 2.98
+  Current angle: -2.8°
+  Distance since last state: 268 mm
+Navigation controller disabled
+Paused. Pending mode: OBSTACLE_CHALLENGE
+SYSTEM DISABLED

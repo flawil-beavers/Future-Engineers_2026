@@ -29,7 +29,7 @@ s+=r'''
 using namespace parking_module;
 bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
                     bool rollingLeft=false,bool missEarlyArc=false,
-                    bool lastOuterRed=false,int approachBias=0)
+                    bool lastOuterRed=false,int approachBias=0,int returnedLastRed=0)
 {
  ::routeTurnSign=dir;resetState();baseline();
  for(auto &seat:seats)seat.confirmed=seat.injected=false;
@@ -37,9 +37,12 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
   auto &seat=seats[startSeat];seat.confirmed=seat.injected=true;seat.red=dir<0;
  }
  if(lastOuterRed){
-  for(int i:{2,9,12,16,19,23}){
+  const int otherLayout[]={2,9,12,16,19,23};
+  const int log23Layout[]={0,11,16,18,returnedLastRed,-1};
+  for(int i:returnedLastRed ? log23Layout : otherLayout){
+   if(i<0)continue;
    seats[i].confirmed=seats[i].injected=true;
-   seats[i].red=i!=9&&i!=12;
+   seats[i].red=returnedLastRed ? i==18||i==returnedLastRed : i!=9&&i!=12;
   }
  }
  learned();joinSameColourStraightEnds(livePath,true);roundKnownCornerPairs(livePath,true);
@@ -47,7 +50,7 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
  ::completedLaps=2;lapCountingArmed=true;
  final_parking_reset();framePeriod=cadence;hostTime=1000;encoder=0;
  const auto expected=dir<0 ?
-    (startSeat<0 ? ParkingApproach::CwCorner : ParkingApproach::CwAfterRed) :
+    (startSeat<0&&!lastOuterRed ? ParkingApproach::CwCorner : ParkingApproach::CwAfterRed) :
     (startSeat<0 ? ParkingApproach::CcwCorner :
        startSeat<2 ? ParkingApproach::CcwAfterFirstGreen : ParkingApproach::CcwAfterMiddleGreen);
  if(obstacle_path_parking_approach()!=expected)return false;
@@ -58,7 +61,7 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
  robot_logger.lines.str("");robot_logger.lines.clear();
  hostGyroHealthy=true;oc_complete=oc_lap_finish_braking=false;
  oc_parking_exit_steering=dir>0?-50:50;
- const bool expectLeft=dir<0&&startSeat>=0;
+ const bool expectLeft=dir<0&&(startSeat>=0||lastOuterRed);
  const bool middleGreen=dir>0&&startSeat>=2;
  const bool staged=(expectLeft&&!rollingLeft)||middleGreen;
  if(staged){
@@ -93,21 +96,17 @@ bool checkWallRoute(int dir, int startSeat, unsigned long cadence,
     measured_speed=150;hostTime+=20;
    }
    if(lastOuterRed){
-    ObstacleSeatInfo red;
-    parking_module::routeTurnSign=-1;
-    if(!cwLastOuterRedForArc(red) ||
-       cwLastRedPassSideClear({red.xMm+145.f,red.yMm,-90.f},red))return false;
+    if(arc||!finalCornerVehicleClear(hostPose))return false;
     checkCostUs=92;
    }
    const bool accepted=final_parking_try_corner_approach(dir,arc);
    checkCostUs=0;
    if(accepted){
-    if(lastOuterRed && hostPose.y_mm<=seats[23].y-125.f)return false;
     eligible=true;break;
    }
    hostTime+=200;
   }
-  if(!eligible||arc!=(startSeat<0&&(!missEarlyArc||dir<0))||::completedLaps!=2)return false;
+  if(!eligible||arc!=(startSeat<0&&!expectLeft&&(!missEarlyArc||dir<0))||::completedLaps!=2)return false;
  }
  bool left=false,scanned=false;
  for(int tick=0;tick<2000;++tick){
@@ -219,7 +218,101 @@ bool checkVenueCwApproach(bool rolling,unsigned long cadence){
  return scanned&&state==FP_FIXED_SETTLE;
 }
 
+bool checkCwInnerCornerLog13(unsigned long cadence,float wallBias){
+ ::routeTurnSign=-1;resetState();baseline();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int id:{0,7,11,17,18,22}){
+  seats[id].confirmed=seats[id].injected=true;
+  seats[id].red=id>=17;
+ }
+ learned();joinSameColourStraightEnds(livePath,true);roundKnownCornerPairs(livePath,true);
+ if(!buildOptimizedPath())return false;
+ ::completedLaps=2;lapCountingArmed=true;
+ final_parking_reset();framePeriod=cadence;hostTime=1000;encoder=21620.4f;
+ hostGyroHealthy=true;robot_logger.lines.str("");robot_logger.lines.clear();
+ final_parking_bind_approach(ParkingApproach::CwCorner);
+ prepareRollingScanCorridor(-1);
+ hostPose={680.4f,-626.5f,269.4f};truePose=hostPose;truePose.y_mm+=wallBias;
+ stop(false);set_speed(205);
+ if(!final_parking_try_corner_approach(-1,true)||!cornerNeedsScanLead)return false;
+ final_parking_notify_lap_finish(true);
+ for(int tick=0;tick<1600 && !final_parking_aborted() && state!=FP_FIXED_SETTLE;++tick){
+  final_parking_update(-1);steer(set_degree);
+  if(dc_state==DC_ENABLED){
+   float remaining=fabsf(command*.02f);
+   while(remaining>.001f){
+    const float ds=copysignf(fminf(remaining,1.f),command);remaining-=fabsf(ds);encoder+=ds;
+    advanceParkingPose(hostPose,steeringCommand,ds);
+    advanceParkingPose(truePose,steeringCommand,ds);
+    if(!parkingEntryPoseSafe(truePose,steeringCommand,3.f))return false;
+   }
+  }
+  hostTime+=20;
+ }
+ const float rearX=truePose.x_mm-OBSTACLE_FINAL_PARKING_REAR_OVERHANG_MM*cosf(truePose.heading_deg*PI/180.f);
+ return state==FP_FIXED_SETTLE && fabsf(rearX-OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM)<=12.f;
+}
+
+bool checkCwLeftReverseLog18(unsigned long cadence,bool rolling){
+ ::routeTurnSign=-1;resetState();baseline();
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int id:{0,9,15,18,22}){
+  seats[id].confirmed=seats[id].injected=true;
+  seats[id].red=id==0||id==9||id==18;
+ }
+ learned();joinSameColourStraightEnds(livePath,true);roundKnownCornerPairs(livePath,true);
+ if(!buildOptimizedPath())return false;
+ final_parking_reset();framePeriod=cadence;hostTime=1000;encoder=23777.9f;
+ hostGyroHealthy=true;robot_logger.lines.str("");robot_logger.lines.clear();
+ final_parking_bind_approach(ParkingApproach::CwAfterRed);
+ prepareRollingScanCorridor(-1);
+ if(rolling){
+  hostPose={175.5f,-883.1f,224.3f};truePose=hostPose;truePose.y_mm-=47.5f;
+  stop(false);set_speed(150);
+  if(!final_parking_try_corner_approach(-1,false)||cwLeftForwardOffsetMm<=0.f)return false;
+  final_parking_notify_lap_finish(true);
+ }else{
+  hostPose=truePose={-280.7f,-1240.8f,180.3f};stop(true);
+  parking_module::routeTurnSign=-1;outerSensor=TOF_LEFT;
+  scanFieldSign=1;scanWallRegistered=true;cwLeftRailOffsetMm=14.f;
+  state=FP_APPROACH_BRAKE;
+ }
+ bool reverseAligned=false,continuedScan=false;
+ for(int tick=0;tick<1700 && !final_parking_aborted() && state!=FP_FIXED_SETTLE;++tick){
+  final_parking_update(-1);steer(set_degree);
+  reverseAligned|=state==FP_CW_LEFT_REVERSE_MERGE&&command<0;
+  continuedScan|=state==FP_SCAN_DRIVE&&command<0;
+  if(dc_state==DC_ENABLED){
+   if(reverseAligned&&!continuedScan&&command>0)return false;
+   float remaining=fabsf(command*.02f);
+   while(remaining>.001f){
+    const float ds=copysignf(fminf(remaining,1.f),command);remaining-=fabsf(ds);encoder+=ds;
+    advanceParkingPose(hostPose,steeringCommand,ds);
+    advanceParkingPose(truePose,steeringCommand,ds);
+    if(!parkingEntryPoseSafe(truePose,steeringCommand,3.f))return false;
+    if(rolling&&state==FP_LEFT_TO_WALL&&truePose.y_mm<parkingScanLineY()-8.f)return false;
+   }
+  }
+  hostTime+=20;
+ }
+ const float rearX=truePose.x_mm-OBSTACLE_FINAL_PARKING_REAR_OVERHANG_MM*cosf(truePose.heading_deg*PI/180.f);
+ return (rolling||reverseAligned) && continuedScan && state==FP_FIXED_SETTLE &&
+    fabsf(rearX-OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM)<=12.f;
+}
+
 int main(){int total=0,prepared=0,rolling=0,bad=0,directCw=0,directCcw=0;
+ for(unsigned long cadence:{30UL,100UL})for(bool rollingLeft:{false,true}){
+  if(!checkCwLeftReverseLog18(cadence,rollingLeft)){
+   std::cout<<"VENUE LOG18 CW reverse merge FAIL "<<cadence<<"/"<<rollingLeft<<"\n"<<robot_logger.lines.str();return 1;
+  }
+ }
+ std::cout<<"VENUE LOG18 CW reverse merge at both cadences, rolling and stopped PASS\n";
+ for(unsigned long cadence:{30UL,100UL})for(float bias:{0.f,-27.3f}){
+  if(!checkCwInnerCornerLog13(cadence,bias)){
+   std::cout<<"VENUE LOG13 CW inner corner FAIL "<<cadence<<"/"<<bias<<"\n"<<robot_logger.lines.str();return 1;
+  }
+ }
+ std::cout<<"VENUE LOG13 CW inner corner at both cadences and wall offsets PASS\n";
  for(bool rolling:{false,true})for(unsigned long cadence:{30UL,100UL}){
   robot_logger.lines.str("");robot_logger.lines.clear();
   if(!checkVenueCwApproach(rolling,cadence)){
@@ -359,11 +452,14 @@ int main(){int total=0,prepared=0,rolling=0,bad=0,directCw=0,directCcw=0;
   for(int seat:{2,3})if(!checkWallRoute(1,seat,cadence)){
    ++bad;std::cout<<"CCW MIDDLE GREEN FAIL "<<seat<<"/"<<cadence<<"\n"<<robot_logger.lines.str();
   }
-  for(int bias:{-1,0,1})if(!checkWallRoute(-1,-1,cadence,false,false,true,bias)){
-   ++bad;std::cout<<"CW LAST OUTER RED DIRECT FAIL "<<cadence<<"/"<<bias<<"\n";
+  for(int bias:{-1,0,1})if(!checkWallRoute(-1,-1,cadence,true,false,true,bias)){
+   ++bad;std::cout<<"CW LAST OUTER RED PASS AND REVERSE FAIL "<<cadence<<"/"<<bias<<"\n";
+  }
+  for(int lastRed:{22,23})if(!checkWallRoute(-1,-1,cadence,true,false,true,0,lastRed)){
+   ++bad;std::cout<<"VENUE LOG23 CW pass and reverse FAIL "<<cadence<<"/"<<lastRed<<"\n"<<robot_logger.lines.str();
   }
  }
- if(!bad)std::cout<<"CW last outer RED: six rolling passes from the right with checked passing side\n";
+ if(!bad)std::cout<<"CW last RED: ten rolling pass-and-reverse approaches in the two rows\n";
  if(!bad)std::cout<<"All five parking approaches passed, including both CCW GREEN rows and the rolling retry\n";
  ::routeTurnSign=-1;resetState();baseline();final_parking_reset();
  for(auto &seat:seats)seat.confirmed=seat.injected=false;

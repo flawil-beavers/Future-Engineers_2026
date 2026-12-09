@@ -39,6 +39,52 @@ complete source cannot be obtained.
 
 ## Received runs
 
+### Successful parking follow-up, logs 30–34 (2026-12-09)
+
+Diagnostics identify build `Dec__9_2026_14_47_53`, with parking revision `20261209_park_reverse_scan` on the four complete attempts. The driver reported successful complete runs and requested keeping the successful approach behavior. Logs 27–28 contain initialization output only. Log 29 is Open Challenge.
+
+| Original | Outcome | SHA-256 |
+| --- | --- | --- |
+| [Log 30](20261209_log_030_ccw.txt) | CCW after middle GREEN, right-side reverse scan. Completed and reported contained in 130.989 s. | `ca5266318793fda1232f62284653b10afa90ceb5fceef8c2391e2a74ee5d3f1f` |
+| [Log 31](20261209_log_031_ccw.txt) | Original export ends after `localization_invalid` during departure. No final park data. | `5b0b2c8ebbf620778e162062f1ea115e0a8d77e18c2d23b31fa2c91c748edd91` |
+| [Log 32](20261209_log_032_ccw.txt) | CCW after first GREEN, right-side fallback scan. Wall-based Y correction resumed in the measured gap. Completed and reported contained in 126.299 s. | `98fab6e9964e4aa29240a898bf96a4421f0858011c000a8d46d966d966099a28` |
+| [Log 33](20261209_log_033_ccw.txt) | CCW corner, rolling straight merge. Completed and reported contained in 114.278 s. | `776d13c22d11a4b5eae45f2ee097a22c286275c2de83abf79da6f02b3d654cbd` |
+| [Log 34](20261209_log_034_cw.txt) | CW final outer RED at seat 23, start GREEN at seat 0. Stops with the axle estimated at X −299.3 mm, scans from the left and completes in 133.495 s. | `ad3d5bc37cbee3349523e821789aca477a78413f424c27abc50fcb61d5047158` |
+
+### Parking approach follow-up, logs 21, 23, 24 and 26 (2026-12-09)
+
+The four runs used `20261209_cw_reverse_merge`, diagnostic module `Dec__9_2026_11_42_42`. The original hashes are in the USB intake table below. The driver reported contact during the CW approach after RED in the last section and excessive reverse travel in the last run.
+
+- [CW 21](20261209_log_021_cw.txt) used the left-side reverse scan and completed parking. [CCW 24](20261209_log_024_ccw.txt) used the corner merge and completed parking.
+- [CW 23](20261209_log_023_cw.txt) passed an outer RED at seat 23 and selected the direct corner approach. Before the marker scan established a wall baseline, the left ToF measured 168–184 mm against a prediction of about 254–258 mm. The encoder barely progressed before manual disable. The contact location is from the physical report, not an encoder or ToF measurement.
+- [CCW 26](20261209_log_026_ccw.txt) used the right-side reverse scan past middle GREEN. The scan stayed in phase 2 despite seeing both rails. In the gap the right ToF often returned about 253–261 mm while the pose predicted 282–287 mm, outside the 25 mm wall gate on successive samples. The reverse continued to estimated X −130.2 mm and ended with `dual_marker_scan_incomplete`.
+- Logs 20 and 22 ended before parking. Log 25 ends during rear verification before departure.
+
+### CW left wall approach, log 18 (2026-12-09)
+
+[Complete original](20261209_log_018_cw.txt), SHA-256 `0390a226ce597adc333d9f89e206db0811091fd713e7769d7a3f8da7692eab3e`. Firmware reports `20261209_park_130mm` (diagnostic module `Dec__9_2026_09_56_35`). The driver reported an approach too close to the wall and requested a straight departure from the bay followed by reverse alignment. The controller selected CW after first RED and stopped at estimated X −280.7 mm and heading 180.3°. The first wall registration shifted Y by −47.5 mm to −1240.8 mm. The previous local realignment rejected that pose as `cw_left_local_alignment_clearance`, before scanning the rails. Log 17 is an Open Challenge run.
+
+### Parking follow-up, logs 10–14 (2026-12-09)
+
+Logs 12–14 report M7 diagnostic build `Dec__9_2026_09_56_35` and parking revision `20261209_local_rail_capture`. The driver reported correct staging with a small last correction on both CCW runs and a CW contact during the approach from the inner line. Logs 10–11 use diagnostic build `Dec__9_2026_07_37_17`. Logs 15–16 are Open Challenge runs.
+
+| Original | Outcome | SHA-256 |
+| --- | --- | --- |
+| [Log 10](20261209_log_010_ccw.txt) | CCW paused after exit, before later laps. | `099542f1c1ee8e2aee448ea984798f18d6fb8abf7d79961ba71bb6c37c14aa73` |
+| [Log 11](20261209_log_011_ccw.txt) | CCW accepted capture, then `fixed_no_measured_progress`. Park revision `20261209_capture_pose_retry`. | `4ecddcd5290020a2eb3b92d9a71aa28321f811933e478906bcfc0d7d082d024c` |
+| [Log 12](20261209_log_012_ccw.txt) | CCW completed. Capture heading error −0.2°, straight reverse 125.6 mm, reported containment. | `81e86df0227ce2364afeb492300b6572696cadcc3592ff01595f3eb2be984cb0` |
+| [Log 13](20261209_log_013_cw.txt) | The direct inner CW corner accepted at estimated X 680.4, Y −626.5, yaw 269.4°. First wall correction was −27.3 mm. The estimated lateral position reached −1269.8 mm, about 61 mm closer than the scan line. The approach aborted on `wall_line_acquisition_clearance`. Physical contact was reported by the driver. | `cf679afa52b47de8397fdeed6dcacc97eb6dcd2f99c599bc45fca2a3285ffdbf` |
+| [Log 14](20261209_log_014_ccw.txt) | CCW completed. Capture heading error 2.3°, straight reverse 126.3 mm, reported containment. | `fef6a7c73c59586a7d96e01520a74bb1198ec4766142e4c45a4f9afca7ec8355` |
+
+### CCW and CW parking-edge approach, logs 8–9 (2026-12-09)
+
+Both complete saved files report M7 diagnostic build `Dec__9_2026_07_37_17` and parking revision `20261209_capture_pose_retry`. The driver reported the CCW robot advanced past the desired rear-edge staging position and the CW robot travelled too far toward the next corner, then stopped after passing the bay.
+
+| Original | Outcome | SHA-256 |
+| --- | --- | --- |
+| [Log 8](20261209_log_008_ccw.txt) | CCW corner. The scan registered a 252.2 mm gap and a 33.3 mm X correction. The controller accepted estimated axle X 501.4 mm for target 503.0 mm and completed all four strokes. The driver's reported physical rear-edge error was not measured in the log. | `22fe2fd34f31d52770332398f753e7c025fa132f1314ad817edd1bde4b09fa47` |
+| [Log 9](20261209_log_009_cw.txt) | CW after first RED. An extra alignment carried estimated axle X from −293.9 to −497.8 mm. The 262–265 mm gap echoes differed from the 293–297 mm pose prediction. The scan stayed in phase 2 through the next rail and aborted at estimated X 748.9 mm as `dual_marker_scan_incomplete`. | `9397b55e28f5e559ed1aea80cdd77ee0d534f58a01f35fd33670f2727b5e14df` |
+
 ### CCW wall approach, log 7 (2026-12-08)
 
 [Complete original](20261208_log_007_ccw.txt), SHA-256 `64de161ee9cf50fa7806364c40a10838cf0f8e92e63f7660c9c1a276921829fe`. Firmware reports `20261208_ccw_approach_retry`. The driver reported the robot was too close to the wall. It completed three laps, took the right-side CCW approach, and stalled during the reverse rail scan before the fixed parking strokes. The initial wall correction was 116.4 mm. The right ToF then dropped from 254 mm when the scan began to 228–231 mm before the stall, while the estimated expected range stayed near 255 mm.
@@ -1564,3 +1610,17 @@ Complete USB original copied and verified by SHA-256. CW after the first RED, pa
 | Original | Bytes | SHA-256 | Outcome |
 | --- | ---: | --- | --- |
 | [20261130_log_97_cw.txt](20261130_log_97_cw.txt) | 139651 | cff4462ce3c56c69de6870c4191d6215321478fe1590e6bc268580b37ef75a3f | Both rails registered at a 239.1 mm gap. Capture was accepted at a 0.6-degree heading error. The software aborted at 125.761 s on `cw_entry_extension_clearance`, immediately before the third stroke's requested extra 5 mm. |
+
+## USB intake during Open threshold work, 2026-12-09
+
+Full original files copied unchanged and verified by SHA-256. The stick was released immediately after verification. [Portable intake manifest](../log_intake/20261209_open_threshold/manifest.json) covers all 26 files, including existing originals and Open exports. New parking originals below have no accompanying physical report and await review. An exported file may end before the run completes; no parking success is inferred.
+
+| Original | Bytes | SHA-256 | Firmware build | Final recorded line |
+| --- | ---: | --- | --- | --- |
+| [20261209_log_020_cw.txt](20261209_log_020_cw.txt) | 84240 | `2234ec141276e385dbd09deed79a0558c4caa27f996834ee9351db30e257f872` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+| [20261209_log_021_cw.txt](20261209_log_021_cw.txt) | 150334 | `87713c7badc9030cd4614af6d284d75959b261ac6a7d5d1c76a290e55a4db6be` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+| [20261209_log_022_cw.txt](20261209_log_022_cw.txt) | 82549 | `29d1d6ef7a809688fff3aeed01972322ca73a94557b57559b8e8ddc27ce50b7a` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+| [20261209_log_023_cw.txt](20261209_log_023_cw.txt) | 113564 | `7885471f6d563df64db66dffd0a99b067ed7951b6d3594b085e3835fa319517b` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+| [20261209_log_024_ccw.txt](20261209_log_024_ccw.txt) | 144548 | `e7967b3a61908610b39aeaf8bb98f77ef1ad44390f07c82e055187cbbf7bd65f` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+| [20261209_log_025_ccw.txt](20261209_log_025_ccw.txt) | 8358 | `94d149fcc92f7e05757f6d45b5665652a998399b139db998ee047c7422c05888` | `Dec__9_2026_11_42_42` | [PARK REAR] Drive motor locked off |
+| [20261209_log_026_ccw.txt](20261209_log_026_ccw.txt) | 141533 | `87102a3917df9b605b140f1c55abf24abd8c04955a53b7aa38838ab1bc50be8f` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |

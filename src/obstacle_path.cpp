@@ -8908,7 +8908,12 @@ bool obstacle_path_record_parking_finish(const PositionEstimate &pose)
 ParkingApproach obstacle_path_parking_approach()
 {
     if (routeTurnSign<0)
-        return parkingStartStationHasColour(0,true) ? ParkingApproach::CwAfterRed : ParkingApproach::CwCorner;
+    {
+        if (parkingStartStationHasColour(0,true)) return ParkingApproach::CwAfterRed;
+        for (uint8_t id=OBSTACLE_SEAT_COUNT-6;id<OBSTACLE_SEAT_COUNT;++id)
+            if (seats[id].confirmed && seats[id].red) return ParkingApproach::CwAfterRed;
+        return ParkingApproach::CwCorner;
+    }
     if (parkingStartStationHasColour(1,false)) return ParkingApproach::CcwAfterMiddleGreen;
     return parkingStartStationHasColour(0,false) ? ParkingApproach::CcwAfterFirstGreen : ParkingApproach::CcwCorner;
 }
@@ -8932,7 +8937,8 @@ bool obstacle_path_parking_corner_window(const PositionEstimate &pose,bool &wall
     wallArc=parkingCanUseWallArc();
     if (!wallArc && routeTurnSign<0)
     {
-        // The first RED requires passing on its correct side first.
+        // Finish the normal final corner and pass any last RED before
+        // handing over to the forward staging and reverse scan.
         return progress>=corners[3].pathEndMm-100.0f &&
             finalCornerVehicleClear(pose) && pose.x_mm>=-50.0f;
     }

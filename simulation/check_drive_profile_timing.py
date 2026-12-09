@@ -22,6 +22,7 @@ def main():
 constexpr int A0=0,A1=1,A2=2;constexpr float PI=3.141592653589793f;
 #include "drive_profile.h"
 enum{DC_DISABLED,DC_ENABLED};int dc_state=DC_ENABLED,target_speed=0,set_degree=0;
+enum{MODE_NONE,MODE_OPEN_CHALLENGE};int current_mode=MODE_NONE;
 float last_loop_time=.020f,current_speed=0,current_acceleration=0;
 float active_acceleration_limit=0,acc=DEFAULT_ACCELERATION,target_distance=0;
 float current_distance=0,measured_speed=0,commanded_acceleration=0;

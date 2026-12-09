@@ -193,6 +193,7 @@ static bool start_mode(RobotMode mode)
 
     case MODE_OPEN_CHALLENGE:
         navigation_set_obstacle_mode(false);
+        navigation_set_speed(OPEN_STRAIGHT_SPEED_MM_S);
         navigation_enable();
         break;
 

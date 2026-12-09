@@ -1001,6 +1001,23 @@ constexpr uint32_t OBSTACLE_GREEN_SEAT_VOTE_WINDOW_MS = 350;
 // connector. This hold blocks CLEAR only; it never confirms a colour or seat.
 constexpr uint32_t OBSTACLE_GREEN_SEAT_OCCUPANCY_HOLD_MS = 600;
 constexpr uint8_t OPEN_CORNER_CONFIRM_SAMPLES = 3;
+// Open-only pace. Short approaches and their turns keep the sprint target.
+constexpr float OPEN_STRAIGHT_SPEED_MM_S = 800.0f;
+constexpr float OPEN_SCAN_SPEED_MM_S = 360.0f;
+constexpr float OPEN_CAUTION_SPEED_MM_S = 300.0f;
+constexpr int OPEN_ACCELERATION_MM_SS = 1200;
+constexpr float OPEN_ACCEL_RELEASE_JERK_MM_SSS = 2400.0f;
+// Measured from start / the end of each completed 90-degree turn.
+constexpr float OPEN_STRAIGHT_CAUTION_DISTANCE_MM = 1500.0f;
+// No straight/corner speed reduction before this measured approach distance.
+constexpr float OPEN_MIN_BRAKE_APPROACH_MM = 1500.0f;
+// Encoder travel from completed turn to confirmed next corner, per section.
+constexpr float OPEN_LEARNED_STRAIGHT_RESERVE_MM = 60.0f;
+constexpr float OPEN_LEARN_MIN_STRAIGHT_MM = 650.0f;
+constexpr float OPEN_LEARN_MAX_STRAIGHT_MM = 3000.0f;
+// Cover encoder-speed filtering and the next control tick before braking.
+constexpr float OPEN_BRAKE_REACTION_S = 0.080f;
+constexpr float OPEN_BRAKE_RESERVE_MM = 25.0f;
 
 // Desired obstacle positions inside the 320 px image
 // Red must stay on the LEFT -> robot passes on the right

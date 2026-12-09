@@ -1,5 +1,5 @@
 Änderungen Parken
-Stand: 9. Dezember 2026 | M7-Parkrevision: 20261209_capture_pose_retry
+Stand: 9. Dezember 2026 | M7-Parkrevision: 20261209_park_reverse_scan
 
 Alle Pfade sind relativ zum Projektordner. Die Namen in Backticks findest
 du in VS Code mit Strg+Umschalt+F. Zeilennummern gelten für diesen Stand.
@@ -15,11 +15,33 @@ und Wand mit dem ToF einmessen → Heck an die Innenkante stellen → vier Züge
    am Ende von Runde 3 nimmt. Sie verwendet die fürs Umfahren gespeicherte
    Farbe, also auch die korrigierte Farbe eines erkannten Sonderblocks.
 
-   CW fährt direkt aus der letzten Ecke (`CwCorner`), bei Rot auf der
-   ersten Startposition die Zufahrt mit Rückwärts-Einmessen (`CwAfterRed`).
+   CW fährt bei Rot im letzten Abschnitt oder auf der ersten Startposition
+   zuerst am Parkfeld vorbei. Es richtet sich dahinter aus und misst beim
+   Zurücksetzen ein (`CwAfterRed`). Sonst nimmt es die direkte Eckzufahrt.
    CCW fährt direkt aus der Ecke (`CcwCorner`), spurt nach Grün auf Position 1
    ein (`CcwAfterFirstGreen`) oder richtet sich bei Grün in der Mitte auf
    der anderen Seite aus und setzt zurück (`CcwAfterMiddleGreen`).
+
+   Bei einer direkten CW-Eckzufahrt von innen leitet `cornerWallSteering()`
+   das Ausholen früher ein und lässt während der Drehung bis zu 25 mm
+   zusätzlichen Wandabstand. Ist der
+   Roboter fast parallel, blendet die Korrektur zur 230-mm-Spur zurück.
+   Ergibt die eingemessene Position deutlich zu wenig Abstand, wird vor
+   der ersten Schranke gebremst und auf die Scanlinie ausgerichtet.
+
+   Bei CW nach Rot von links prüft `leftWallPreflight()` eine Vorwärts-
+   spur 45 mm weiter von der Aussenbande weg. Auf der engeren Spur wird
+   erst rückwärts eingemessen. `cwLeftReverseMergePreflight()` prüft die
+   dafür nötige Lenkbewegung in Richtung Parkfeld. Ist der Roboter schon
+   passend ausgerichtet, beginnt er gleich den Rückwärtsscan. Der Wert
+   `40.0f` in `cwLeftReverseMergeSteering()` ist die Vorausschau in mm
+   für diese kurze Korrektur. Die geprüfte Strecke endet vor der Schranke.
+
+   Beim Rückwärtsscan wird der Restweg ab der ersten bestätigten Schranke
+   begrenzt. Ein stabiles Wandecho kann mit
+   der vorher gemessenen Wand verglichen werden, wenn die Positionsschätzung
+   abweicht. Am Suchlimit bremst der Roboter und prüft einmal einen erneuten
+   Scan von derselben Seite.
 
    Im Log nach `Bound approach=` suchen. Steht dort die passende Variante,
    aber der Kurvenbogen passt nicht, in src/final_parking.cpp bei
@@ -132,7 +154,8 @@ und Wand mit dem ToF einmessen → Heck an die Innenkante stellen → vier Züge
 5. AB DER KANTE – DIE FESTE FOLGE
 
    `FIXED_ENTRY_MOVES` in src/final_parking.cpp (ca. 2391) fährt rückwärts mit
-   Volleinschlag bis 47°, gerade 125 mm zurück, rückwärts mit Gegenlenken
+   Volleinschlag bis 47°, in beiden Richtungen gerade 130 mm zurück,
+   rückwärts mit Gegenlenken
    bis 22,5° Restwinkel, vorwärts mit Volleinschlag bis parallel. Im dritten
    Zug kommen in CW 5 mm per Encoder gemessener Rückwärtsweg mit eingelenkten
    Rädern dazu. Der Gyro begrenzt die Winkel, der Encoder die Wegstücke.

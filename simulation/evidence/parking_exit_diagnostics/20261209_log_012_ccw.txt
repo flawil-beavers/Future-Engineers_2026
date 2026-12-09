@@ -1,0 +1,956 @@
+[MAP] Reset
+[MAP] Enter section 0 origin=START_OFFSET
+[OC] New obstacle run
+[RUN_START] v=1 t=136013 period_ms=0 detailed=0 total_bytes=2048
+[PARK EXIT] Geometry width_mm=200 robot_length_mm=165.0 parking_length_mm=247.5
+[PARK EXIT] Prototype footprint length/front/rear/width_mm=165.0/125.0/40.0/135.0 gap_mm=247.5 rear_clearance_mm=50.0 stage_segments=5/5
+[PARK REAR] enabled=yes sensor_behind_axle_mm=25.0 target_range/clearance_mm=65.0/50.0
+[PARK EXIT] Start wall left=9999 right=107
+[PARK EXIT] Away steering=-50
+[PARK REAR] Armed initial_range_mm=24.0 target_range_mm=65.0 tolerance_mm=2.0
+[PARK_DIAG_CONFIG] v=2 build=Dec__9_2026_09_56_35 turn=1 center=80 mm_per_count=0.1154054 period_ms=200 sample_limit=150 byte_limit=65536 buffer=196608 sample_bytes=57000 event_bytes=8192 line_capacity=512 segments=5 exit_speed=106 brake_ms=150 rear_target=65.0 localize_max=430.0 long_arc_speed=138
+[PARK_DIAG] v=2 type=state t=136013 detail=rear_settle enc=119 emm=13.73 gyro=192.02 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=136013 state=rear_settle seg=1 turn=1 target=30.0 enc=119 emm=13.73 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.02 pose=7.1,-0.3,192.02 nominal=7.1,-0.3,192.02 ref=rear_marker s0=4652,10,812.0,9999.0,0.695,3.8,1,1 s1=4664,16,107.0,107.0,18.234,1.1,1,1 s2=1409,7,24.0,24.0,23.602,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=136213 state=rear_settle seg=1 turn=1 target=30.0 enc=119 emm=13.73 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.07 pose=7.1,-0.3,192.06 nominal=7.1,-0.3,192.02 ref=rear_marker s0=4659,9,822.0,9999.0,0.711,4.5,1,1 s1=4671,13,107.0,107.0,18.672,1.2,1,1 s2=1411,13,24.0,24.0,23.414,1.2,1,1
+[PARK REAR] One-shot correction start_range_mm=24.3 target_range_mm=65.0 direction=forward planned_mm=40.7
+[PARK_DIAG] v=2 type=state t=136385 detail=rear_drive enc=119 emm=13.73 gyro=192.06 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=136385 state=rear_drive seg=1 turn=1 target=40.7 enc=119 emm=13.73 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.06 pose=7.1,-0.3,192.06 nominal=7.1,-0.3,192.02 ref=rear_marker s0=4665,8,823.0,9999.0,0.703,4.7,1,1 s1=4677,11,107.0,107.0,18.914,1.2,1,1 s2=1413,0,24.0,24.0,23.141,1.2,1,1
+[PARK_DIAG] v=2 type=direction t=136385 detail=0_to_1 enc=119 emm=13.73 gyro=192.06 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=136585 state=rear_drive seg=1 turn=1 target=40.7 enc=181 emm=20.89 cmd=60 speed=36.55 steer=0 dc=1 gyro=192.07 pose=0.2,-1.8,192.07 nominal=0.1,-1.8,192.02 ref=rear_marker s0=4672,9,803.0,9999.0,0.719,3.9,1,1 s1=4684,5,107.0,107.0,18.727,1.1,1,1 s2=1415,5,24.0,24.0,18.438,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=136785 state=rear_drive seg=1 turn=1 target=40.7 enc=262 emm=30.24 cmd=60 speed=47.37 steer=0 dc=1 gyro=192.00 pose=-9.1,-3.7,192.00 nominal=-9.1,-3.7,192.02 ref=rear_marker s0=4679,9,822.0,9999.0,0.688,4.3,1,1 s1=4691,4,105.0,105.0,18.977,1.2,1,1 s2=1417,21,24.0,24.0,17.703,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=136985 state=rear_drive seg=1 turn=1 target=40.7 enc=363 emm=41.89 cmd=60 speed=61.32 steer=0 dc=1 gyro=191.96 pose=-20.4,-6.1,191.96 nominal=-20.5,-6.2,192.02 ref=rear_marker s0=4686,8,809.0,9999.0,0.672,3.8,1,1 s1=4698,3,107.0,107.0,18.531,1.1,1,1 s2=1419,31,25.0,25.0,16.250,1.2,1,1
+[PARK_DIAG] v=2 type=state t=137150 detail=rear_brake enc=464 emm=53.55 gyro=192.12 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=137150 state=rear_brake seg=1 turn=1 target=30.0 enc=464 emm=53.55 cmd=60 speed=57.71 steer=0 dc=2 gyro=192.12 pose=-31.9,-8.6,192.12 nominal=-31.9,-8.6,192.02 ref=rear_marker s0=4692,1,813.0,9999.0,0.688,3.8,1,1 s1=4703,22,106.0,106.0,18.789,1.2,1,1 s2=1421,8,27.0,27.0,15.352,1.2,1,1
+[PARK_DIAG] v=2 type=state t=137302 detail=rear_settle enc=468 emm=54.01 gyro=192.15 steer=0 cmd=0
+[PARK_DIAG] v=2 type=direction t=137302 detail=1_to_0 enc=468 emm=54.01 gyro=192.15 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=137302 state=rear_settle seg=1 turn=1 target=30.0 enc=468 emm=54.01 cmd=0 speed=6.46 steer=0 dc=0 gyro=192.15 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4697,9,811.0,9999.0,0.719,4.3,1,1 s1=4709,1,107.0,107.0,18.711,1.2,1,1 s2=1422,64,31.0,31.0,12.227,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=137504 state=rear_settle seg=1 turn=1 target=30.0 enc=468 emm=54.01 cmd=0 speed=0.17 steer=0 dc=0 gyro=192.15 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4704,11,816.0,9999.0,0.703,3.7,1,1 s1=4716,0,108.0,108.0,18.945,1.1,1,1 s2=1424,77,37.0,37.0,11.461,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=137707 state=rear_settle seg=1 turn=1 target=30.0 enc=468 emm=54.01 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.16 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4711,13,825.0,9999.0,0.742,4.6,1,1 s1=4723,0,107.0,107.0,18.789,1.2,1,1 s2=1426,87,44.0,44.0,10.828,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=137912 state=rear_settle seg=1 turn=1 target=30.0 enc=468 emm=54.01 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.15 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4718,17,804.0,9999.0,0.711,3.8,1,1 s1=4730,2,108.0,108.0,18.656,1.1,1,1 s2=1429,11,53.0,53.0,10.812,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=138113 state=rear_settle seg=1 turn=1 target=30.0 enc=468 emm=54.01 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.15 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4725,18,825.0,9999.0,0.719,4.7,1,1 s1=4737,0,108.0,108.0,18.406,1.2,1,1 s2=1431,23,58.0,58.0,11.352,1.2,1,1
+[PARK REAR VERIFY] final_range_mm=58.7 target_error_mm=6.3 measured/expected_change_mm=34.3/40.7 accepted=no
+[PARK REAR] Micro-correction start_range_mm=58.7 target_mm=65.0 direction=forward planned_mm=6.3
+[PARK_DIAG] v=2 type=state t=138185 detail=rear_drive enc=468 emm=54.01 gyro=192.14 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=138185 state=rear_drive seg=1 turn=1 target=6.3 enc=468 emm=54.01 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.14 pose=-32.3,-8.7,192.15 nominal=-32.3,-8.7,192.02 ref=rear_marker s0=4728,4,809.0,9999.0,0.680,3.9,1,1 s1=4739,14,108.0,108.0,18.367,1.2,1,1 s2=1432,0,60.0,60.0,10.766,1.2,1,1
+[PARK_DIAG] v=2 type=direction t=138185 detail=0_to_1 enc=468 emm=54.01 gyro=192.14 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=138385 state=rear_drive seg=1 turn=1 target=6.3 enc=510 emm=58.86 cmd=60 speed=22.68 steer=0 dc=1 gyro=192.17 pose=-37.1,-9.7,192.17 nominal=-37.1,-9.7,192.02 ref=rear_marker s0=4735,4,819.0,9999.0,0.719,4.6,1,1 s1=4746,11,108.0,108.0,18.750,1.1,1,1 s2=1434,11,61.0,61.0,11.484,1.2,1,1
+[PARK_DIAG] v=2 type=state t=138418 detail=rear_brake enc=519 emm=59.90 gyro=192.14 steer=0 cmd=60
+[PARK_DIAG] v=2 type=sample t=138418 state=rear_brake seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=60 speed=32.61 steer=0 dc=2 gyro=192.14 pose=-38.1,-9.9,192.14 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4736,8,810.0,9999.0,0.688,3.9,1,1 s1=4747,14,107.0,107.0,18.648,1.2,1,1 s2=same
+[PARK_DIAG] v=2 type=state t=138567 detail=rear_settle enc=519 emm=59.90 gyro=192.12 steer=0 cmd=0
+[PARK_DIAG] v=2 type=direction t=138567 detail=1_to_0 enc=519 emm=59.90 gyro=192.12 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=138567 state=rear_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=3.19 steer=0 dc=0 gyro=192.12 pose=-38.1,-9.9,192.12 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4741,13,816.0,9999.0,0.750,4.4,1,1 s1=4752,19,109.0,109.0,18.961,1.1,1,1 s2=1436,3,61.0,61.0,11.297,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=138767 state=rear_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.08 steer=0 dc=0 gyro=192.12 pose=-38.1,-9.9,192.12 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4748,12,808.0,9999.0,0.695,3.7,1,1 s1=4759,16,107.0,107.0,17.734,1.2,1,1 s2=1438,12,61.0,61.0,10.992,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=138967 state=rear_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.12 pose=-38.1,-9.9,192.12 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4755,9,818.0,9999.0,0.727,4.6,1,1 s1=4766,13,108.0,108.0,15.906,1.1,1,1 s2=1440,25,62.0,62.0,10.875,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=139167 state=rear_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.12 pose=-38.1,-9.9,192.12 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4762,11,803.0,9999.0,0.711,4.0,1,1 s1=4773,7,109.0,109.0,15.500,1.2,1,1 s2=1442,35,63.0,63.0,10.719,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=139367 state=rear_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.12 pose=-38.1,-9.9,192.12 nominal=-38.1,-9.9,192.02 ref=rear_marker s0=4769,11,813.0,9999.0,0.703,4.2,1,1 s1=4780,7,108.0,108.0,16.453,1.1,1,1 s2=1444,45,63.0,63.0,10.516,1.2,1,1
+[PARK REAR VERIFY] final_range_mm=63.0 target_error_mm=2.0 measured/expected_change_mm=4.3/6.3 accepted=yes
+Position initialized: (308.50, -1357.00), heading=0.00°
+[PARK_DIAG] v=2 type=rebase t=139418 detail=field_start enc=519 emm=59.90 gyro=192.12 steer=0 cmd=0
+[PARK FIELD START] turn=CCW fixed_line_x=500.0 rear_axle_x_y_heading=308.5/-1357.0/0.0 start_y_source=outer_wall_tof range_mm=108.0 start_x_source=rear_tof rear_range/clearance_mm=63.0/48.0
+[PARK REAR RESULT] start/final_range_mm=58.7/63.0 start/final_clearance_mm=43.7/48.0 correction_travel_mm=6.3
+[PARK_DIAG] v=2 type=state t=139418 detail=segment_settle enc=519 emm=59.90 gyro=192.12 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=139418 state=segment_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=0 dc=0 gyro=192.12 pose=308.5,-1357.0,0.00 nominal=308.5,-1357.0,0.00 ref=none s0=4771,4,814.0,9999.0,0.711,4.2,1,1 s1=4782,0,108.0,108.0,17.117,1.1,1,1 s2=1445,0,63.0,63.0,10.578,1.3,1,1
+[PARK_DIAG] v=2 type=sample t=139621 state=segment_settle seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=50 dc=0 gyro=191.74 pose=308.5,-1357.0,359.63 nominal=308.5,-1357.0,0.00 ref=none s0=4778,7,807.0,9999.0,0.703,3.8,1,1 s1=4789,0,108.0,108.0,16.273,1.2,1,1 s2=1447,16,65.0,65.0,10.352,1.3,1,1
+[PARK EXIT] Segment 1 direction=reverse steering=50 target_mm=30.0
+[PARK_DIAG] v=2 type=state t=139622 detail=segment_drive enc=519 emm=59.90 gyro=191.74 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=139622 state=segment_drive seg=1 turn=1 target=30.0 enc=519 emm=59.90 cmd=0 speed=0.00 steer=50 dc=0 gyro=191.74 pose=308.5,-1357.0,359.63 nominal=308.5,-1357.0,0.00 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=139622 detail=0_to_-1 enc=519 emm=59.90 gyro=191.74 steer=50 cmd=-100
+[PARK_DIAG] v=2 type=sample t=139824 state=segment_drive seg=1 turn=1 target=30.0 enc=454 emm=52.39 cmd=-93 speed=-41.08 steer=50 dc=1 gyro=193.09 pose=301.0,-1357.0,0.98 nominal=301.0,-1357.3,3.95 ref=none s0=4785,9,820.0,9999.0,0.742,4.5,1,1 s1=4796,0,108.0,108.0,16.242,1.1,1,1 s2=1449,28,64.0,64.0,11.016,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=140027 state=segment_drive seg=1 turn=1 target=30.0 enc=368 emm=42.47 cmd=-83 speed=-59.05 steer=50 dc=1 gyro=196.64 pose=291.3,-1357.5,4.53 nominal=291.1,-1358.4,9.19 ref=none s0=4792,12,808.0,9999.0,0.648,3.9,1,1 s1=4803,0,109.0,109.0,17.969,1.2,1,1 s2=1451,41,63.0,63.0,11.469,1.2,1,1
+[PARK_DIAG] v=2 type=state t=140172 detail=segment_brake enc=258 emm=29.77 gyro=201.66 steer=50 cmd=-80
+[PARK_DIAG] v=2 type=sample t=140172 state=segment_brake seg=1 turn=1 target=30.0 enc=258 emm=29.77 cmd=-80 speed=-80.91 steer=50 dc=2 gyro=201.66 pose=278.5,-1359.0,9.54 nominal=278.8,-1361.2,15.88 ref=none s0=4797,13,808.0,9999.0,0.523,5.4,1,1 s1=4808,0,114.0,114.0,15.820,1.2,1,1 s2=1453,0,61.0,61.0,12.625,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=140372 state=segment_brake seg=1 turn=1 target=30.0 enc=239 emm=27.58 cmd=-80 speed=-10.55 steer=50 dc=2 gyro=205.25 pose=276.4,-1359.5,13.13 nominal=276.7,-1361.8,17.03 ref=none s0=4804,12,-1.0,9999.0,-1.000,-1.0,0,0 s1=4815,0,119.0,119.0,10.250,1.3,1,1 s2=1455,11,57.0,57.0,14.562,1.2,1,1
+[PARK EXIT] Segment 1 stopped target_mm=30.0 actual_mm=32.3 heading_delta_deg=13.1
+[PARK_DIAG] v=2 type=state t=140394 detail=segment_settle enc=239 emm=27.58 gyro=205.24 steer=50 cmd=0
+[PARK_DIAG] v=2 type=direction t=140394 detail=-1_to_0 enc=239 emm=27.58 gyro=205.24 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=140394 state=segment_settle seg=2 turn=1 target=36.0 enc=239 emm=27.58 cmd=0 speed=-4.22 steer=50 dc=0 gyro=205.24 pose=276.4,-1359.5,13.13 nominal=276.7,-1361.8,17.03 ref=none s0=4805,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=same s2=same
+[PARK_DIAG] v=2 type=sample t=140594 state=segment_settle seg=2 turn=1 target=36.0 enc=239 emm=27.58 cmd=0 speed=-0.11 steer=-50 dc=0 gyro=205.36 pose=276.4,-1359.5,13.25 nominal=276.7,-1361.8,17.03 ref=none s0=4812,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=4822,22,124.0,124.0,6.352,1.4,1,1 s2=1457,43,53.0,53.0,15.523,1.2,1,1
+[PARK EXIT] Segment 2 direction=forward steering=-50 target_mm=36.0
+[PARK_DIAG] v=2 type=state t=140594 detail=segment_drive enc=239 emm=27.58 gyro=205.36 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=140594 state=segment_drive seg=2 turn=1 target=36.0 enc=239 emm=27.58 cmd=0 speed=-0.11 steer=-50 dc=0 gyro=205.36 pose=276.4,-1359.5,13.25 nominal=276.7,-1361.8,17.03 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=140594 detail=0_to_1 enc=239 emm=27.58 gyro=205.36 steer=-50 cmd=105
+[PARK_DIAG] v=2 type=sample t=140794 state=segment_drive seg=2 turn=1 target=36.0 enc=294 emm=33.93 cmd=99 speed=37.29 steer=-50 dc=1 gyro=207.35 pose=282.5,-1358.0,15.24 nominal=282.7,-1359.7,20.38 ref=none s0=4819,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=4829,21,127.0,127.0,6.078,1.6,1,1 s2=1459,51,50.0,50.0,16.289,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=140994 state=segment_drive seg=2 turn=1 target=36.0 enc=398 emm=45.93 cmd=88 speed=61.28 steer=-50 dc=1 gyro=212.87 pose=293.9,-1354.3,20.75 nominal=293.7,-1354.9,26.71 ref=none s0=4826,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=4836,21,129.0,129.0,4.297,1.6,1,1 s2=1461,61,47.0,47.0,15.812,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=141194 state=segment_drive seg=2 turn=1 target=36.0 enc=475 emm=54.82 cmd=80 speed=44.42 steer=-50 dc=1 gyro=216.63 pose=302.1,-1350.9,24.52 nominal=301.4,-1350.6,31.39 ref=none s0=4833,3,-1.0,9999.0,-1.000,-1.0,0,0 s1=4843,22,138.0,138.0,2.203,2.5,1,1 s2=1463,74,46.0,46.0,15.578,1.2,1,1
+[PARK_DIAG] v=2 type=state t=141317 detail=segment_brake enc=551 emm=63.59 gyro=220.24 steer=-50 cmd=80
+[PARK_DIAG] v=2 type=sample t=141317 state=segment_brake seg=2 turn=1 target=36.0 enc=551 emm=63.59 cmd=80 speed=60.42 steer=-50 dc=2 gyro=220.24 pose=310.0,-1347.0,28.12 nominal=308.7,-1345.8,36.01 ref=none s0=4837,12,-1.0,9999.0,-1.000,-1.0,0,0 s1=4848,1,155.0,155.0,1.609,2.8,1,1 s2=1465,8,46.0,46.0,14.047,1.2,1,1
+[PARK EXIT] Segment 2 stopped target_mm=36.0 actual_mm=36.7 heading_delta_deg=30.9
+[PARK_DIAG] v=2 type=state t=141511 detail=segment_settle enc=557 emm=64.28 gyro=223.05 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=direction t=141511 detail=1_to_0 enc=557 emm=64.28 gyro=223.05 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=141511 state=segment_settle seg=3 turn=1 target=26.0 enc=557 emm=64.28 cmd=0 speed=2.45 steer=-50 dc=0 gyro=223.05 pose=310.6,-1346.7,30.93 nominal=309.3,-1345.4,36.38 ref=none s0=4844,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=4854,23,179.0,179.0,2.117,2.3,1,1 s2=1467,13,52.0,52.0,12.930,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=141711 state=segment_settle seg=3 turn=1 target=26.0 enc=557 emm=64.28 cmd=0 speed=0.06 steer=50 dc=0 gyro=222.77 pose=310.6,-1346.7,30.66 nominal=309.3,-1345.4,36.38 ref=none s0=4851,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=4861,24,188.0,188.0,2.961,2.1,1,1 s2=1469,22,62.0,62.0,13.414,1.2,1,1
+[PARK EXIT] Segment 3 direction=reverse steering=50 target_mm=26.0
+[PARK_DIAG] v=2 type=state t=141711 detail=segment_drive enc=557 emm=64.28 gyro=222.77 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=141711 state=segment_drive seg=3 turn=1 target=26.0 enc=557 emm=64.28 cmd=0 speed=0.06 steer=50 dc=0 gyro=222.77 pose=310.6,-1346.7,30.66 nominal=309.3,-1345.4,36.38 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=141711 detail=0_to_-1 enc=557 emm=64.28 gyro=222.77 steer=50 cmd=-96
+[PARK_DIAG] v=2 type=sample t=141911 state=segment_drive seg=3 turn=1 target=26.0 enc=515 emm=59.43 cmd=-91 speed=-29.09 steer=50 dc=1 gyro=224.00 pose=306.4,-1349.2,31.88 nominal=305.5,-1348.3,38.93 ref=none s0=4858,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=4868,24,189.0,189.0,2.906,1.9,1,1 s2=1471,33,71.0,71.0,14.078,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=142111 state=segment_drive seg=3 turn=1 target=26.0 enc=444 emm=51.24 cmd=-83 speed=-40.69 steer=50 dc=1 gyro=226.99 pose=299.6,-1353.7,34.88 nominal=299.3,-1353.7,43.25 ref=none s0=4865,3,-1.0,9999.0,-1.000,-1.0,0,0 s1=4875,23,190.0,190.0,2.945,2.0,1,1 s2=1473,45,77.0,77.0,15.148,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=142311 state=segment_drive seg=3 turn=1 target=26.0 enc=335 emm=38.66 cmd=-80 speed=-70.06 steer=50 dc=1 gyro=232.23 pose=289.6,-1361.4,40.11 nominal=290.6,-1362.8,49.88 ref=none s0=4872,3,-1.0,9999.0,-1.000,-1.0,0,0 s1=4882,23,195.0,195.0,4.070,1.6,1,1 s2=1475,52,80.0,80.0,15.562,1.2,1,1
+[PARK_DIAG] v=2 type=state t=142320 detail=segment_brake enc=331 emm=38.20 gyro=232.53 steer=50 cmd=-80
+[PARK_DIAG] v=2 type=sample t=142320 state=segment_brake seg=3 turn=1 target=26.0 enc=331 emm=38.20 cmd=-80 speed=-70.06 steer=50 dc=2 gyro=232.53 pose=289.3,-1361.7,40.41 nominal=290.3,-1363.2,50.13 ref=none s0=same s1=4883,3,196.0,196.0,4.242,1.7,1,1 s2=same
+[PARK EXIT] Segment 3 stopped target_mm=26.0 actual_mm=27.0 heading_delta_deg=42.9
+[PARK_DIAG] v=2 type=state t=142483 detail=segment_settle enc=323 emm=37.28 gyro=234.97 steer=50 cmd=0
+[PARK_DIAG] v=2 type=direction t=142483 detail=-1_to_0 enc=323 emm=37.28 gyro=234.97 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=142483 state=segment_settle seg=4 turn=1 target=89.0 enc=323 emm=37.28 cmd=0 speed=-4.93 steer=50 dc=0 gyro=234.97 pose=288.6,-1362.3,42.85 nominal=289.7,-1363.9,50.61 ref=none s0=4878,2,-1.0,9999.0,-1.000,-1.0,0,0 s1=4888,24,195.0,195.0,6.211,1.4,1,1 s2=1477,37,81.0,81.0,16.852,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=142683 state=segment_settle seg=4 turn=1 target=89.0 enc=323 emm=37.28 cmd=0 speed=-0.13 steer=-50 dc=0 gyro=234.99 pose=288.6,-1362.3,42.87 nominal=289.7,-1363.9,50.61 ref=none s0=4885,2,-1.0,9999.0,-1.000,-1.0,0,0 s1=4895,23,192.0,192.0,7.773,1.5,1,1 s2=1479,48,80.0,80.0,17.086,1.2,1,1
+[PARK EXIT] Segment 4 direction=forward steering=-50 target_mm=89.0
+[PARK_DIAG] v=2 type=state t=142683 detail=segment_drive enc=323 emm=37.28 gyro=234.99 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=142683 state=segment_drive seg=4 turn=1 target=89.0 enc=323 emm=37.28 cmd=0 speed=-0.13 steer=-50 dc=0 gyro=234.99 pose=288.6,-1362.3,42.87 nominal=289.7,-1363.9,50.61 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=142683 detail=0_to_1 enc=323 emm=37.28 gyro=234.99 steer=-50 cmd=138
+[PARK_DIAG] v=2 type=sample t=142883 state=segment_drive seg=4 turn=1 target=89.0 enc=347 emm=40.05 cmd=138 speed=10.63 steer=-50 dc=1 gyro=235.74 pose=290.6,-1360.4,43.63 nominal=291.5,-1361.7,52.07 ref=none s0=4892,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=4902,23,193.0,193.0,8.531,1.3,1,1 s2=1481,58,78.0,78.0,16.547,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=143083 state=segment_drive seg=4 turn=1 target=89.0 enc=427 emm=49.28 cmd=138 speed=46.39 steer=-50 dc=1 gyro=239.01 pose=297.2,-1353.9,46.90 nominal=296.8,-1354.2,56.94 ref=none s0=4899,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=4909,22,187.0,187.0,12.062,1.3,1,1 s2=1483,70,76.0,76.0,15.969,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=143286 state=segment_drive seg=4 turn=1 target=89.0 enc=538 emm=62.09 cmd=120 speed=56.88 steer=-50 dc=1 gyro=244.84 pose=305.4,-1344.2,52.73 nominal=303.2,-1343.1,63.69 ref=none s0=4906,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=4916,23,172.0,172.0,19.281,1.2,1,1 s2=1485,81,76.0,76.0,15.633,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=143486 state=segment_drive seg=4 turn=1 target=89.0 enc=680 emm=78.48 cmd=100 speed=86.43 steer=-50 dc=1 gyro=251.98 pose=314.5,-1330.5,59.86 nominal=309.3,-1327.9,72.33 ref=none s0=4913,3,-1.0,9999.0,-1.000,-1.0,0,0 s1=4923,21,156.0,156.0,18.977,1.3,1,1 s2=1487,93,79.0,79.0,14.914,1.2,1,1
+[PARK_DIAG] v=2 type=sample t=143686 state=segment_drive seg=4 turn=1 target=89.0 enc=848 emm=97.86 cmd=100 speed=91.05 steer=-50 dc=1 gyro=261.05 pose=322.9,-1313.0,68.93 nominal=313.5,-1309.0,82.55 ref=none s0=4920,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=4930,18,137.0,137.0,19.859,1.2,1,1 s2=1490,9,87.0,87.0,11.719,1.2,1,1
+[MOTOR LOAD COMP] target/profile/measured_mm_s=100/100.0/68.0 deficit_mm_s=32.0 compensation_dc=6.0 output_dc=106.2
+[PARK_DIAG] v=2 type=sample t=143886 state=segment_drive seg=4 turn=1 target=89.0 enc=976 emm=112.64 cmd=100 speed=68.05 steer=-50 dc=1 gyro=268.61 pose=327.3,-1298.9,76.50 nominal=314.4,-1294.3,90.34 ref=none s0=4927,1,-1.0,9999.0,-1.000,-1.0,0,0 s1=4937,15,124.0,124.0,17.914,1.2,1,1 s2=1492,20,178.0,178.0,2.469,4.5,1,1
+[PARK_DIAG] v=2 type=state t=144045 detail=segment_brake enc=1095 emm=126.37 gyro=274.43 steer=-50 cmd=100
+[PARK_DIAG] v=2 type=sample t=144045 state=segment_brake seg=4 turn=1 target=89.0 enc=1095 emm=126.37 cmd=100 speed=80.89 steer=-50 dc=2 gyro=274.43 pose=329.9,-1285.4,82.31 nominal=313.5,-1280.6,97.58 ref=none s0=4932,17,-1.0,9999.0,-1.000,-1.0,0,0 s1=4943,0,177.0,177.0,0.422,17.8,1,1 s2=1493,84,179.0,179.0,2.672,4.7,1,1
+[PARK EXIT] Segment 4 stopped target_mm=89.0 actual_mm=89.2 heading_delta_deg=85.2
+[PARK_DIAG] v=2 type=state t=144239 detail=segment_settle enc=1096 emm=126.48 gyro=277.31 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=direction t=144239 detail=1_to_0 enc=1096 emm=126.48 gyro=277.31 steer=-50 cmd=0
+[PARK_DIAG] v=2 type=sample t=144239 state=segment_settle seg=5 turn=1 target=175.0 enc=1096 emm=126.48 cmd=0 speed=2.16 steer=-50 dc=0 gyro=277.31 pose=329.9,-1285.3,85.19 nominal=313.5,-1280.5,97.64 ref=none s0=4939,11,-1.0,9999.0,-1.000,-1.0,0,0 s1=4949,23,-1.0,9999.0,-1.000,-1.0,0,0 s2=1495,88,183.0,183.0,5.297,3.4,1,1
+[PARK_DIAG] v=2 type=sample t=144439 state=segment_settle seg=5 turn=1 target=175.0 enc=1096 emm=126.48 cmd=0 speed=0.06 steer=50 dc=0 gyro=277.00 pose=329.9,-1285.3,84.89 nominal=313.5,-1280.5,97.64 ref=none s0=4946,9,-1.0,9999.0,-1.000,-1.0,0,0 s1=4956,23,-1.0,9999.0,-1.000,-1.0,0,0 s2=1498,4,186.0,186.0,9.266,2.4,1,1
+[PARK EXIT] Segment 5 direction=forward steering=50 target_mm=175.0
+[PARK_DIAG] v=2 type=state t=144439 detail=segment_drive enc=1096 emm=126.48 gyro=277.00 steer=50 cmd=0
+[PARK_DIAG] v=2 type=sample t=144439 state=segment_drive seg=5 turn=1 target=175.0 enc=1096 emm=126.48 cmd=0 speed=0.06 steer=50 dc=0 gyro=277.00 pose=329.9,-1285.3,84.89 nominal=313.5,-1280.5,97.64 ref=none s0=same s1=same s2=same
+[PARK_DIAG] v=2 type=direction t=144439 detail=0_to_1 enc=1096 emm=126.48 gyro=277.00 steer=50 cmd=138
+[PARK_DIAG] v=2 type=sample t=144639 state=segment_drive seg=5 turn=1 target=175.0 enc=1162 emm=134.10 cmd=138 speed=48.76 steer=50 dc=1 gyro=275.85 pose=330.6,-1277.7,83.74 nominal=312.7,-1272.9,93.62 ref=none s0=4953,9,-1.0,9999.0,-1.000,-1.0,0,0 s1=4963,23,-1.0,9999.0,-1.000,-1.0,0,0 s2=1500,14,186.0,186.0,9.219,1.8,1,1
+[PARK_DIAG] v=2 type=sample t=144839 state=segment_drive seg=5 turn=1 target=175.0 enc=1241 emm=143.22 cmd=138 speed=67.79 steer=50 dc=1 gyro=272.53 pose=332.0,-1268.7,80.41 nominal=312.5,-1263.8,88.82 ref=none s0=4960,8,-1.0,9999.0,-1.000,-1.0,0,0 s1=4970,22,-1.0,9999.0,-1.000,-1.0,0,0 s2=1502,22,187.0,187.0,8.797,1.6,1,1
+[PARK_DIAG] v=2 type=sample t=145039 state=segment_drive seg=5 turn=1 target=175.0 enc=1350 emm=155.80 cmd=138 speed=68.03 steer=50 dc=1 gyro=267.26 pose=334.7,-1256.4,75.15 nominal=313.5,-1251.3,82.19 ref=none s0=4967,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=4977,23,-1.0,9999.0,-1.000,-1.0,0,0 s2=1504,36,190.0,190.0,7.750,1.5,1,1
+[SLIP] deviation=-100.0%, angle=50, expected_arc=1.0, actual_arc=0.0, radius=108.7 mm
+[PARK_DIAG] v=2 type=sample t=145239 state=segment_drive seg=5 turn=1 target=175.0 enc=1544 emm=178.19 cmd=138 speed=109.26 steer=50 dc=1 gyro=258.27 pose=342.1,-1235.3,66.15 nominal=318.8,-1229.5,70.38 ref=none s0=4974,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=4984,22,-1.0,9999.0,-1.000,-1.0,0,0 s2=1506,47,192.0,192.0,6.672,1.5,1,1
+[PARK_DIAG] v=2 type=sample t=145439 state=segment_drive seg=5 turn=1 target=175.0 enc=1804 emm=208.19 cmd=126 speed=143.75 steer=50 dc=1 gyro=244.94 pose=357.2,-1209.5,52.83 nominal=332.6,-1203.0,54.57 ref=none s0=4981,7,-1.0,9999.0,-1.000,-1.0,0,0 s1=4991,22,208.0,208.0,0.484,5.1,1,1 s2=1508,57,198.0,198.0,6.273,1.4,1,1
+[PARK_DIAG] v=2 type=sample t=145639 state=segment_drive seg=5 turn=1 target=175.0 enc=2030 emm=234.27 cmd=100 speed=119.33 steer=50 dc=1 gyro=233.98 pose=374.8,-1190.3,41.87 nominal=350.2,-1183.8,40.82 ref=none s0=4988,6,-1.0,9999.0,-1.000,-1.0,0,0 s1=4998,22,170.0,170.0,2.594,2.1,1,1 s2=1510,67,202.0,202.0,13.680,1.9,1,1
+[PARK_DIAG] v=2 type=sample t=145839 state=segment_drive seg=5 turn=1 target=175.0 enc=2206 emm=254.58 cmd=100 speed=102.84 steer=50 dc=1 gyro=224.77 pose=391.0,-1178.1,32.65 nominal=366.7,-1172.0,30.11 ref=none s0=4995,5,-1.0,9999.0,-1.000,-1.0,0,0 s1=5005,21,149.0,149.0,7.148,1.6,1,1 s2=1512,78,181.0,181.0,22.102,1.7,1,1
+[PARK_DIAG] v=2 type=sample t=146039 state=segment_drive seg=5 turn=1 target=175.0 enc=2407 emm=277.78 cmd=100 speed=111.24 steer=50 dc=1 gyro=215.10 pose=411.5,-1167.2,22.98 nominal=387.8,-1162.6,17.89 ref=none s0=5002,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=5012,21,137.0,137.0,14.055,1.2,1,1 s2=1514,89,184.0,184.0,16.148,1.8,1,1
+[PARK_DIAG] v=2 type=sample t=146239 state=segment_drive seg=5 turn=1 target=175.0 enc=2589 emm=298.78 cmd=100 speed=104.11 steer=50 dc=1 gyro=205.79 pose=431.4,-1160.6,13.68 nominal=408.3,-1158.1,6.81 ref=none s0=5009,4,-1.0,9999.0,-1.000,-1.0,0,0 s1=5019,18,128.0,128.0,18.445,1.2,1,1 s2=1517,3,262.0,262.0,0.469,11.4,1,1
+[PARK_DIAG] v=2 type=sample t=146439 state=segment_drive seg=5 turn=1 target=175.0 enc=2772 emm=319.90 cmd=100 speed=101.15 steer=50 dc=1 gyro=196.81 pose=452.2,-1157.3,4.69 nominal=429.4,-1157.6,-4.32 ref=none s0=5016,3,223.0,223.0,25.281,1.5,1,1 s1=5026,16,121.0,121.0,22.500,1.1,1,1 s2=1519,15,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK EXIT] Final alignment distance_mm=199.9 heading_error_deg=1.7 aligned=yes
+[PARK_DIAG] v=2 type=state t=146498 detail=segment_brake enc=2828 emm=326.37 gyro=193.82 steer=0 cmd=100
+[PARK_DIAG] v=2 type=sample t=146498 state=segment_brake seg=5 turn=1 target=175.0 enc=2828 emm=326.37 cmd=100 speed=102.54 steer=0 dc=2 gyro=193.82 pose=458.7,-1156.9,1.71 nominal=435.8,-1158.3,-7.72 ref=none s0=5018,4,220.0,220.0,21.945,1.5,1,1 s1=5028,16,118.0,118.0,22.477,1.1,1,1 s2=same
+[PARK_DIAG] v=2 type=sample t=146698 state=segment_brake seg=5 turn=1 target=175.0 enc=2854 emm=329.37 cmd=100 speed=10.17 steer=0 dc=2 gyro=190.76 pose=461.7,-1156.9,358.64 nominal=438.8,-1158.7,-7.72 ref=none s0=5025,2,221.0,221.0,14.555,1.4,1,1 s1=5035,13,114.0,114.0,17.992,1.2,1,1 s2=1521,85,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK EXIT] Segment 5 stopped target_mm=175.0 actual_mm=202.9 heading_delta_deg=-1.3
+[PARK EXIT RESULT] completed_segments=5/5 travel_mm=269.5 heading_error_deg=1.3 tof_start_left_right_mm=9999/107 tof_end_left_right_mm=219/113
+[PARK_DIAG] v=2 type=correction t=146737 source=parking_end_y before=461.7,-1156.9,358.66 after=461.7,-1151.1,358.66 delta=0.0,5.8,0.00
+[PARK EXIT TOF REF] sensor=R filtered/raw_mm=113.0/113.0 signal_mcps=18.65 sigma_mm=1.1 rear_beyond_parking_end_mm=148.9 remaining_to_centerline_mm=151.1 beam_x_mm=498.2 beam_footprint_x_mm=476.7..519.8 expected_piece_x_mm=468.0..500.0 beam_over_piece=yes usable=yes localization_seed=yes apply_y=yes
+[PARK EXIT FIELD POSE] x_y_heading=461.7/-1151.1/358.7 tof_y_correction_mm=5.8
+[PARK LOCALIZE] Armed sensor=R initial_range_mm=113.0 direction=reverse approach/detection_speed_mm_s=100/60 max_travel_mm=430.0
+[PARK_DIAG] v=2 type=state t=146737 detail=localize_drive enc=2854 emm=329.37 gyro=190.77 steer=0 cmd=0
+[PARK_DIAG] v=2 type=direction t=146737 detail=1_to_0 enc=2854 emm=329.37 gyro=190.77 steer=0 cmd=0
+[PARK_DIAG] v=2 type=sample t=146737 state=localize_drive seg=6 turn=1 target=430.0 enc=2854 emm=329.37 cmd=0 speed=4.07 steer=0 dc=0 gyro=190.77 pose=461.7,-1151.1,358.66 nominal=438.8,-1158.7,-7.72 ref=parking_edges s0=5026,12,219.0,219.0,13.922,1.3,1,1 s1=5036,23,113.0,113.0,18.648,1.1,1,1 s2=1522,28,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.00/0
+[PARK_DIAG] v=2 type=direction t=146738 detail=0_to_-1 enc=2854 emm=329.37 gyro=190.77 steer=0 cmd=-100
+[PARK LOCALIZE] First marker present at search start
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.01/0
+[PARK_DIAG] v=2 type=sample t=146937 state=localize_drive seg=6 turn=1 target=430.0 enc=2819 emm=325.33 cmd=-100 speed=-26.37 steer=0 dc=1 gyro=190.85 pose=457.6,-1151.0,358.73 nominal=434.8,-1158.2,-7.72 ref=parking_edges s0=5033,11,223.0,223.0,14.945,1.2,1,1 s1=5043,20,114.0,114.0,20.578,1.2,1,1 s2=1524,39,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.08/0
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.13/-1
+[PARK_DIAG] v=2 type=sample t=147137 state=localize_drive seg=6 turn=1 target=430.0 enc=2742 emm=316.44 cmd=-100 speed=-44.90 steer=-1 dc=1 gyro=190.95 pose=448.7,-1150.8,358.83 nominal=426.0,-1157.0,-7.72 ref=parking_edges s0=5040,11,222.0,222.0,18.359,1.1,1,1 s1=5050,18,106.0,106.0,21.961,1.1,1,1 s2=1526,47,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.18/-1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.38/-2
+[PARK_DIAG] v=2 type=sample t=147337 state=localize_drive seg=6 turn=1 target=430.0 enc=2620 emm=302.36 cmd=-100 speed=-64.96 steer=-2 dc=1 gyro=191.25 pose=434.7,-1150.6,359.13 nominal=412.0,-1155.1,-7.86 ref=parking_edges s0=5047,7,222.0,222.0,19.633,1.2,1,1 s1=5057,14,104.0,104.0,16.188,1.2,1,1 s2=1528,60,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.48/-3
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.47/-3
+[PARK_DIAG] v=2 type=sample t=147537 state=localize_drive seg=6 turn=1 target=430.0 enc=2507 emm=289.32 cmd=-100 speed=-65.38 steer=-3 dc=1 gyro=191.24 pose=421.7,-1150.4,359.13 nominal=399.1,-1153.3,-8.16 ref=parking_edges s0=5054,4,224.0,224.0,19.430,1.1,1,1 s1=5064,12,102.0,102.0,15.969,1.1,1,1 s2=1530,70,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.49/-3
+[MOTOR LOAD COMP] target/profile/measured_mm_s=-100/-100.0/-78.6 deficit_mm_s=21.4 compensation_dc=-0.7 output_dc=-79.2
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.44/-3
+[PARK_DIAG] v=2 type=sample t=147737 state=localize_drive seg=6 turn=1 target=430.0 enc=2338 emm=269.82 cmd=-100 speed=-95.79 steer=-3 dc=1 gyro=191.28 pose=402.1,-1150.1,359.16 nominal=379.8,-1150.4,-8.61 ref=parking_edges s0=5061,2,225.0,225.0,16.422,1.2,1,1 s1=5071,11,299.0,299.0,5.562,3.0,1,1 s2=1532,81,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.51/-3
+[CCW START] First-edge reference accepted; remaining reverse_mm=118.0
+[CCW START] Swept observation entry_x=270.0
+[PARK LOCALIZE] CCW continuing centered reverse to arc start mm=118.0
+[CCW START] First edge + bounded reverse to front-place observation; behind places deferred
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.51/-3
+[PARK_DIAG] v=2 type=sample t=147937 state=localize_drive seg=6 turn=1 target=430.0 enc=2150 emm=248.12 cmd=-100 speed=-124.88 steer=-4 dc=1 gyro=191.30 pose=380.4,-1149.8,359.18 nominal=358.4,-1147.1,-9.14 ref=parking_edges s0=5068,1,251.0,251.0,7.422,1.4,1,1 s1=5078,11,305.0,305.0,4.766,1.9,1,1 s2=1534,92,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.53/-4
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.47/-3
+[PARK_DIAG] v=2 type=sample t=148138 state=localize_drive seg=6 turn=1 target=430.0 enc=2020 emm=233.12 cmd=-100 speed=-67.10 steer=-3 dc=1 gyro=191.21 pose=365.8,-1149.5,359.10 nominal=343.6,-1144.6,-9.55 ref=parking_edges s0=5075,1,483.0,483.0,1.875,4.6,1,1 s1=5085,12,305.0,305.0,4.391,1.7,1,1 s2=1537,9,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.42/-3
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.36/-3
+[PARK_DIAG] v=2 type=sample t=148338 state=localize_drive seg=6 turn=1 target=430.0 enc=1889 emm=218.00 cmd=-100 speed=-78.49 steer=-3 dc=1 gyro=191.08 pose=350.3,-1149.3,358.97 nominal=328.7,-1142.1,-9.90 ref=parking_edges s0=5082,1,612.0,9999.0,1.281,2.7,1,1 s1=5092,12,305.0,305.0,4.133,1.5,1,1 s2=1539,19,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.29/-3
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.26/-3
+[PARK_DIAG] v=2 type=sample t=148538 state=localize_drive seg=6 turn=1 target=430.0 enc=1740 emm=200.81 cmd=-100 speed=-74.91 steer=-2 dc=1 gyro=190.96 pose=333.5,-1149.0,358.85 nominal=311.7,-1139.1,-10.30 ref=parking_edges s0=5089,0,629.0,9999.0,1.266,3.0,1,1 s1=5099,12,305.0,305.0,4.062,1.7,1,1 s2=1541,29,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.16/-2
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.07/-2
+[PARK_DIAG] v=2 type=sample t=148739 state=localize_drive seg=6 turn=1 target=430.0 enc=1591 emm=183.61 cmd=-100 speed=-90.84 steer=-2 dc=1 gyro=190.86 pose=316.3,-1148.6,358.74 nominal=294.8,-1136.0,-10.56 ref=parking_edges s0=5096,0,628.0,9999.0,1.211,2.5,1,1 s1=5106,12,304.0,304.0,4.094,1.6,1,1 s2=1543,40,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.05/-2
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=0.02/-2
+[PARK_DIAG] v=2 type=sample t=148939 state=localize_drive seg=6 turn=1 target=430.0 enc=1383 emm=159.61 cmd=-100 speed=-115.58 steer=-1 dc=1 gyro=190.68 pose=292.4,-1148.0,358.57 nominal=271.3,-1131.5,-10.86 ref=parking_edges s0=5103,0,622.0,9999.0,1.289,3.0,1,1 s1=5113,11,306.0,306.0,4.062,1.7,1,1 s2=1545,52,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK LOCALIZE CONTROL] heading_error/steering_deg=-0.12/-1
+[PARK LOCALIZE] CCW continuation complete travel_mm=118.1
+[PARK_DIAG] v=2 type=state t=149056 detail=localize_brake enc=1275 emm=147.14 gyro=190.63 steer=-1 cmd=-100
+[PARK_DIAG] v=2 type=sample t=149056 state=localize_brake seg=6 turn=1 target=430.0 enc=1275 emm=147.14 cmd=-100 speed=-109.60 steer=-1 dc=2 gyro=190.63 pose=279.5,-1147.7,358.52 nominal=259.0,-1129.1,-10.86 ref=parking_edges s0=5107,2,622.0,9999.0,1.289,2.9,1,1 s1=5117,14,306.0,306.0,4.078,1.7,1,1 s2=1546,71,-1.0,9999.0,-1.000,-1.0,0,1
+[PARK_DIAG] v=2 type=correction t=149205 source=edge_localization before=278.7,-1147.7,358.50 after=266.0,-1158.1,358.50 delta=-12.6,-10.4,0.00
+[PARK LOCALIZE RESULT] transition=yes creep_mm=183.0 piece_range_mm=115.0 piece_seen=yes wall_range_mm=304.0 expected_wall_range_mm=314.4 wall_residual_mm=-10.4 predicted/known_edge_x_mm=480.6/468.0 x_correction_mm=-12.6 apply_x=yes wall_y_correction_mm=-10.4 apply_y=yes max_heading_error_deg=0.5
+[PARK LOCALIZE POSE] x_y_heading=266.0/-1158.1/358.5
+[PARK_DIAG] v=2 type=finish t=149205 detail=unparking_complete_bytes_29595_samples_79 enc=1268 emm=146.33 gyro=190.61 steer=-1 cmd=0
+[PARK EXIT] Complete - parking-entry discovery next
+
+======================
+VISION
+======================
+Processing: 1.46 ms
+BLUE debug area: 396
+OA state: IDLE
+Open/Obstacle turns: 0
+Target heading: 192.02
+[SURPRISE] revision=20261122_short_red_crosscheck enabled=1
+[PATH LAYOUT] mode=OFFICIAL_2026
+[FIELD] Nominal exit pose x=0.0 y=-1000.0 heading=0.0
+[CCW START] Short official start: front station=2; behind stations=0/1 stored for later approach
+[PARK ENTRY] Localization reached arc start; steering preload=50
+[PARK ENTRY] Pure Pursuit discovery armed turn=CCW target=S0 station=2 points=10 reverse_mm=84.0 start_x_y_heading=266.0/-1158.1/358.5
+[PATH] control_revision=20261208_ccw_red_observation discovery_mm_s=120 confirmed_pass_mm_s=320
+[PATH] Known geometry ready points=145 length_mm=7142 turns=LEFT first_corner_mm=500
+[EXIT VIEW] revision=20261031_frame_bracket frames/rejected/overwritten=55/1/0
+[EXIT VIEW] Pending seat/color/frames=5/GREEN/3 corrected_pose=288.4/-1354.1/49.5 bearing/range/snap=25.6/354.9/42.5
+[EXIT VIEW] Pending hints=1; fresh match required, normal scan retained, no cached CLEAR votes
+[EXIT VIEW] import_us=18227
+[PARK ENTRY CONTROL] phase=REVERSE_ARC travel_mm=0.0 steering=50 arc_mm/radius_mm=84.0/109.0
+[DRIVE_CAM] t=150205 frame/resync/errors=137/2/0 phase/good/bad=38400/138/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/0/-1 speed/steer/enabled=-86/50/1 loop_ms/profile=0.1/-87.0 pose=229.0,-1161.2,12.9 r=-1/0/0/0 g=-1/0/0/0
+[MOTOR LOAD COMP] target/profile/measured_mm_s=-86/-87.0/-58.3 deficit_mm_s=28.7 compensation_dc=-4.4 output_dc=-97.5
+[RED SEAT] t=150569 decision=vote_or_repeat pose=203,-1170,25.1 image_x/foot=50/124 bearing/range=25.1/824 sighting=844,-484 nearest/error=7/59 accepted=7
+[SLIP] deviation=-56.1%, angle=50, expected_arc=1.3, actual_arc=0.6, radius=108.7 mm
+[PARK ENTRY] Scan pose reached error_mm=9.2 heading_error_deg=10.8 travel/planned_mm=81.0/84.0 target_station=2
+[GREEN START CHECK] t=150788 seat=1 phase=observe reason=outside_view bearing/range=131.6/819 votes=0 red_votes=0
+[GREEN START CHECK] t=150788 seat=3 phase=observe reason=outside_view bearing/range=110.8/359 votes=0 red_votes=0
+[GREEN START CHECK] t=150791 seat=5 phase=observe reason=no_silhouette bearing/range=11.5/295 votes=0 red_votes=0
+[GREEN SEAT PRIMARY] t=150861 decision=vote_or_repeat pose=187,-1179,35.1 image_x/foot=95/188 bearing/range=16.2/248 sighting=444,-913 nearest/error=5/58 accepted=5
+[PATH] Live avoidance injected seat=5 color=GREEN clearance_mm=260
+[PATH INJECT POSE] seat/x/y/heading=5/186.7/-1179.1/34.92
+[MAP] Confirmed S0 station=2 side=LEFT color=GREEN
+[PATH LAYOUT] section=0 mode=OFFICIAL_2026 inferred_empty_station_mask=0
+[GREEN SEAT PRIMARY] t=150945 decision=confirmed pose=187,-1179,34.9 image_x/foot=95/186 bearing/range=15.4/253 sighting=451,-913 nearest/error=5/51 accepted=5
+[PARK ENTRY RESULT] resolved=yes station=2 result=GREEN seat=5 pose_x_y_heading=186.7/-1179.1/34.9 target_inner_seat=5 bearing_range_deg_mm=9.6/295.8
+[CCW START] Front observation complete; both behind places deferred to normal approach
+[PARK ENTRY CONNECTOR] Candidate attempt/merge/phase_mm=1/3/350
+[PARK ENTRY CONNECTOR] Preflight FAIL hidden_guard sample/seat=13/3 front/rear_pillar_mm=38.8/-14.3
+[PARK ENTRY CONNECTOR] Preflight FAIL hidden_guard sample/seat=9/3 front/rear_pillar_mm=-3.8/1000000000.0
+[PARK ENTRY CONNECTOR] Preflight FAIL hidden_guard sample/seat=13/3 front/rear_pillar_mm=38.8/-14.3
+[PARK ENTRY CONNECTOR] Preflight FAIL hidden_guard sample/seat=9/3 front/rear_pillar_mm=-6.5/1000000000.0
+[PARK ENTRY CONNECTOR] Preflight FAIL hidden_guard sample/seat=9/3 front/rear_pillar_mm=-6.3/1000000000.0
+[PARK ENTRY CONNECTOR] Candidate rejected attempt/phase_mm=1/350
+[PARK ENTRY CONNECTOR] Candidate attempt/merge/phase_mm=2/4/300
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=77.2/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=67.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=57.6/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=57.6/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=38.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=27.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=205/270/300
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=75.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=66.5/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=58.5/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=50.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=40.8/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=29.8/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=205/270/300
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=92.0/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=83.7/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=75.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=65.4/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=53.8/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=39.6/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=205/270/300
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=92.0/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=86.7/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=80.7/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=72.9/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=62.0/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=26.7/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=205/270/300
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=71.0/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=60.2/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=51.1/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=43.2/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=35.8/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=20.3/-50.0 end_error/heading=339.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=205/270/300
+[PARK ENTRY CONNECTOR] Candidate rejected attempt/phase_mm=2/300
+[PARK ENTRY CONNECTOR] Candidate attempt/merge/phase_mm=3/5/250
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=105.7/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=92.3/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=79.5/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=67.1/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=42.0/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=28.9/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=269/275/250
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=103.4/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=91.5/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=80.1/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=68.9/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=45.2/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=31.8/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=269/275/250
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=111.0/-49.4 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=99.2/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=86.9/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=73.6/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=58.7/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=41.8/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=269/275/250
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=113.9/-48.6 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=104.9/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=94.7/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=82.6/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=49.7/-48.4 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=27.3/-45.3 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=269/275/250
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=86.6/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=74.0/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=62.7/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=52.1/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=42.1/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=22.1/-50.0 end_error/heading=384.3/-3.7
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=269/275/250
+[PARK ENTRY CONNECTOR] Candidate rejected attempt/phase_mm=3/250
+[PARK ENTRY CONNECTOR] Candidate attempt/merge/phase_mm=4/9/50
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=139.2/-40.4 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=120.3/-43.5 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=101.9/-46.7 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=84.0/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=49.3/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=32.5/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=517/280/50
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=150/8 pose=193.2,-1174.3,37.8 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=138.2/-40.0 end_error/heading=580.8/22.0
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=150.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=125/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=123.9/-42.6 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=125.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=100/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=106.3/-45.3 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=100.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=75/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=71.3/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=75.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=50/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=53.8/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=50.0
+[PARK ENTRY CONNECTOR] Rollout reject reason=tracking lookahead/travel_mm=25/0 pose=186.7,-1179.1,34.9 seat=-1 wall/pillar_mm=1000000000.0/1000000000.0 forward/steer=36.1/-50.0 end_error/heading=588.0/19.1
+[PARK ENTRY CONNECTOR] Rollout FAIL lookahead_mm=25.0
+[PARK ENTRY CONNECTOR] Preflight FAIL calibrated_tracking min_lookahead_mm=25.0 merge_forward/lateral/before_pillar_mm=517/280/50
+[PARK ENTRY CONNECTOR] Preflight PASS merge_index=9 merge/seat_distance_mm=450/500 pillar_seat=5 hidden_guard_seat=3 merge_forward/lateral/before_pillar_mm=517/280/50 path_mm=621 lookahead_mm=150.0 route_lookahead=yes points=25
+[PARK ENTRY CONNECTOR] Tangent baseline/actual_deg=0.00/15.83
+[CONNECTOR_CONFIG] v=1 build=Dec  9 2026_09:55:56
+[CONNECTOR_POINT] kind=connector index=0 x=186.72 y=-1179.05 h=34.92
+[CONNECTOR_POINT] kind=connector index=1 x=205.32 y=-1163.84 h=43.61
+[CONNECTOR_POINT] kind=connector index=2 x=221.15 y=-1146.42 h=51.78
+[CONNECTOR_POINT] kind=connector index=3 x=234.50 y=-1126.99 h=59.06
+[CONNECTOR_POINT] kind=connector index=4 x=245.65 y=-1105.79 h=65.25
+[CONNECTOR_POINT] kind=connector index=5 x=254.89 y=-1083.04 h=70.34
+[CONNECTOR_POINT] kind=connector index=6 x=262.50 y=-1058.97 h=74.37
+[CONNECTOR_POINT] kind=connector index=7 x=268.78 y=-1033.79 h=77.45
+[CONNECTOR_POINT] kind=connector index=8 x=274.02 y=-1007.74 h=79.69
+[CONNECTOR_POINT] kind=connector index=9 x=278.49 y=-981.02 h=81.17
+[CONNECTOR_POINT] kind=connector index=10 x=282.49 y=-953.88 h=81.95
+[CONNECTOR_POINT] kind=connector index=11 x=286.31 y=-926.52 h=82.06
+[CONNECTOR_POINT] kind=connector index=12 x=290.23 y=-899.17 h=81.51
+[CONNECTOR_POINT] kind=connector index=13 x=294.54 y=-872.07 h=80.30
+[CONNECTOR_POINT] kind=connector index=14 x=299.53 y=-845.42 h=78.36
+[CONNECTOR_POINT] kind=connector index=15 x=305.49 y=-819.45 h=75.65
+[CONNECTOR_POINT] kind=connector index=16 x=312.70 y=-794.39 h=72.08
+[CONNECTOR_POINT] kind=connector index=17 x=321.45 y=-770.46 h=67.57
+[CONNECTOR_POINT] kind=connector index=18 x=332.02 y=-747.89 h=62.03
+[CONNECTOR_POINT] kind=connector index=19 x=344.72 y=-726.89 h=55.49
+[CONNECTOR_POINT] kind=connector index=20 x=359.82 y=-707.68 h=48.03
+[CONNECTOR_POINT] kind=connector index=21 x=377.61 y=-690.50 h=39.92
+[CONNECTOR_POINT] kind=connector index=22 x=398.38 y=-675.57 h=31.57
+[CONNECTOR_POINT] kind=connector index=23 x=422.41 y=-663.11 h=23.41
+[CONNECTOR_POINT] kind=connector index=24 x=450.00 y=-653.33 h=15.83
+[CONNECTOR_POINT] kind=route index=0 x=450.00 y=-653.33 h=0.00
+[CONNECTOR_POINT] kind=route index=1 x=499.97 y=-639.17 h=0.00
+[CONNECTOR_POINT] kind=route index=2 x=549.75 y=-649.18 h=5.73
+[CONNECTOR_POINT] kind=route index=3 x=599.00 y=-668.40 h=11.46
+[CONNECTOR_POINT] kind=route index=4 x=647.27 y=-696.08 h=17.19
+[PARK ENTRY CONNECTOR] Armed merge_index=9 points=25
+[DRIVE_CAM] t=151275 frame/resync/errors=147/2/0 phase/good/bad=38400/152/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/9/-1 speed/steer/enabled=0/0/1 loop_ms/profile=0.1/0.0 pose=186.7,-1179.1,34.9 r=-1/0/0/0 g=96/186/67/103
+[GREEN SEAT PRIMARY] t=151285 decision=vote_or_repeat pose=187,-1179,34.9 image_x/foot=95/186 bearing/range=15.6/253 sighting=450,-912 nearest/error=5/52 accepted=5
+[GREEN START CHECK] t=151303 seat=1 phase=connector reason=outside_view bearing/range=130.3/816 votes=0 red_votes=0
+[GREEN SEAT PRIMARY] t=151450 decision=vote_or_repeat pose=191,-1176,34.9 image_x/foot=93/186 bearing/range=16.0/253 sighting=454,-908 nearest/error=5/47 accepted=5
+[GREEN SEAT PRIMARY] t=151605 decision=vote_or_repeat pose=197,-1172,37.0 image_x/foot=104/190 bearing/range=14.1/241 sighting=448,-909 nearest/error=5/53 accepted=5
+[GREEN SEAT PRIMARY] t=151819 decision=vote_or_repeat pose=206,-1164,40.2 image_x/foot=123/192 bearing/range=9.7/232 sighting=451,-906 nearest/error=5/49 accepted=5
+[GREEN START CHECK] t=151819 seat=1 phase=connector reason=outside_view bearing/range=126.9/823 votes=0 red_votes=0
+[GREEN SEAT PRIMARY] t=152039 decision=vote_or_repeat pose=219,-1153,45.1 image_x/foot=154/198 bearing/range=3.3/216 sighting=451,-903 nearest/error=5/50 accepted=5
+[MOTOR LOAD COMP] target/profile/measured_mm_s=80/80.0/43.8 deficit_mm_s=36.2 compensation_dc=8.1 output_dc=102.7
+[GREEN SEAT PRIMARY] t=152264 decision=vote_or_repeat pose=227,-1145,48.2 image_x/foot=177/206 bearing/range=-2.4/200 sighting=449,-908 nearest/error=5/51 accepted=5
+[DRIVE_CAM] t=152275 frame/resync/errors=165/2/0 phase/good/bad=38400/166/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/9/-1 speed/steer/enabled=80/-31/1 loop_ms/profile=0.4/80.0 pose=227.0,-1144.0,48.3 r=63/108/11/15 g=175/206/79/125
+[GREEN START CHECK] t=152334 seat=1 phase=connector reason=outside_view bearing/range=120.4/824 votes=0 red_votes=0
+[GREEN START CHECK] t=152850 seat=1 phase=connector reason=outside_view bearing/range=113.0/821 votes=0 red_votes=0
+[SLIP] deviation=-51.3%, angle=-27, expected_arc=2.8, actual_arc=1.4, radius=254.2 mm
+[RED SEAT] t=153069 decision=vote_or_repeat pose=264,-1086,66.6 image_x/foot=278/128 bearing/range=-24.3/723 sighting=848,-484 nearest/error=7/54 accepted=7
+[DRIVE_CAM] t=153288 frame/resync/errors=178/2/0 phase/good/bad=38400/180/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/9/-1 speed/steer/enabled=175/-16/1 loop_ms/profile=8.6/173.3 pose=275.1,-1052.8,74.5 r=180/110/21/17 g=-1/0/0/0
+[GREEN START CHECK] t=153392 seat=1 phase=connector reason=outside_view bearing/range=101.0/805 votes=0 red_votes=0
+[GREEN START CHECK] t=153923 seat=1 phase=connector reason=outside_view bearing/range=101.1/807 votes=0 red_votes=0
+[DRIVE_CAM] t=154290 frame/resync/errors=192/2/0 phase/good/bad=38400/193/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/9/-1 speed/steer/enabled=175/17/1 loop_ms/profile=31.9/175.0 pose=298.5,-870.4,82.7 r=-1/0/0/0 g=-1/0/0/0
+[SLIP] deviation=37.6%, angle=18, expected_arc=3.9, actual_arc=5.3, radius=398.7 mm
+[GREEN START CHECK] t=154423 seat=1 phase=connector reason=outside_view bearing/range=112.2/843 votes=0 red_votes=0
+[GREEN START CHECK] t=154955 seat=1 phase=connector reason=outside_view bearing/range=134.2/929 votes=0 red_votes=0
+[DRIVE_CAM] t=155293 frame/resync/errors=205/2/0 phase/good/bad=38400/206/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/9/-1 speed/steer/enabled=175/34/1 loop_ms/profile=35.0/175.0 pose=367.5,-699.8,47.2 r=95/110/29/19 g=-1/0/0/0
+[CONNECTOR_TRACK] t=155304 progress=21 x=371.40 y=-695.70 h=45.84 tx=549.75 ty=-649.18 forward=157.62 lateral=-95.55 steering=36.080 end_distance=89.29 end_heading=30.02 lookahead=150.00 wheelbase=100.00 limit=42.00 gate_distance=60.00 gate_heading=15.00 rejected=0
+[SLIP] deviation=51.5%, angle=36, expected_arc=4.3, actual_arc=6.5, radius=178.3 mm
+[CONNECTOR_TRACK] t=155428 progress=22 x=388.91 y=-679.46 h=39.81 tx=549.75 ty=-649.18 forward=142.94 lateral=-79.72 steering=37.634 end_distance=66.44 end_heading=23.98 lookahead=150.00 wheelbase=100.00 limit=42.00 gate_distance=60.00 gate_heading=15.00 rejected=0
+[GREEN START CHECK] t=155459 seat=1 phase=connector reason=outside_view bearing/range=158.5/1036 votes=0 red_votes=0
+[PARK ENTRY CONNECTOR] Checked tracking horizon_mm=175
+[RED SEAT] t=155531 decision=vote_or_repeat pose=404,-668,34.8 image_x/foot=278/162 bearing/range=-24.5/362 sighting=863,-532 nearest/error=7/49 accepted=7
+[CONNECTOR_TRACK] t=155534 progress=22 x=403.93 y=-667.95 h=34.81 tx=599.00 ty=-668.40 forward=159.90 lateral=-111.74 steering=37.261 end_distance=48.34 end_heading=18.99 lookahead=175.00 wheelbase=100.00 limit=42.00 gate_distance=60.00 gate_heading=15.00 rejected=0
+[PARK ENTRY CONNECTOR] Complete merge_index=9 endpoint_error/heading_deg=31.0/13.9
+[RED SEAT] t=155739 decision=vote_or_repeat pose=438,-648,24.2 image_x/foot=216/164 bearing/range=-11.5/327 sighting=871,-526 nearest/error=7/39 accepted=7
+[PATH] Live avoidance injected seat=7 color=RED clearance_mm=210
+[PATH INJECT POSE] seat/x/y/heading=7/452.8/-642.7/19.59
+[MAP] Confirmed S1 station=0 side=LEFT color=RED
+[PATH LAYOUT] section=1 mode=OFFICIAL_2026 inferred_empty_station_mask=2
+[RED SEAT] t=155817 decision=confirmed pose=453,-643,19.6 image_x/foot=192/166 bearing/range=-6.1/313 sighting=875,-528 nearest/error=7/38 accepted=7
+[DRIVE_CAM] t=156295 frame/resync/errors=219/2/0 phase/good/bad=38400/220/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/11/-1 speed/steer/enabled=303/22/1 loop_ms/profile=0.3/282.1 pose=570.3,-635.7,347.4 r=-1/0/0/0 g=-1/0/0/0
+[SLIP] deviation=-88.4%, angle=23, expected_arc=3.0, actual_arc=0.3, radius=305.2 mm
+[SLIP] deviation=-100.0%, angle=-30, expected_arc=2.0, actual_arc=0.0, radius=224.4 mm
+[DRIVE_CAM] t=157298 frame/resync/errors=233/2/0 phase/good/bad=38400/234/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/17/-1 speed/steer/enabled=313/-31/1 loop_ms/profile=4.9/289.5 pose=821.1,-742.2,346.8 r=-1/0/0/0 g=-1/0/0/0
+[SLIP] deviation=-93.0%, angle=-25, expected_arc=3.3, actual_arc=0.2, radius=277.8 mm
+[DRIVE_CAM] t=158298 frame/resync/errors=246/2/0 phase/good/bad=38400/247/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/23/-1 speed/steer/enabled=318/-24/1 loop_ms/profile=0.6/275.3 pose=1064.5,-640.6,60.1 r=-1/0/0/0 g=-1/0/0/0
+[RED SEAT] t=158703 decision=not_upcoming pose=1101,-527,87.0 image_x/foot=78/118 bearing/range=19.3/989 sighting=829,547 nearest/error=11/85 accepted=-1
+[RED SEAT] t=158925 decision=not_upcoming pose=1114,-464,97.6 image_x/foot=136/120 bearing/range=6.7/868 sighting=882,501 nearest/error=11/18 accepted=-1
+[RED SEAT] t=159144 decision=not_upcoming pose=1122,-403,105.7 image_x/foot=178/122 bearing/range=-2.7/801 sighting=907,498 nearest/error=11/8 accepted=-1
+[DRIVE_CAM] t=159299 frame/resync/errors=260/2/0 phase/good/bad=38400/261/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/29/-1 speed/steer/enabled=259/0/1 loop_ms/profile=4.3/260.0 pose=1117.8,-363.6,110.3 r=203/124/25/33 g=154/108/15/25
+[RED SEAT] t=159365 decision=distant_side_ambiguous pose=1114,-347,111.5 image_x/foot=216/126 bearing/range=-11.3/714 sighting=941,472 nearest/error=11/50 accepted=-1
+[RED SEAT] t=159586 decision=distant_side_ambiguous pose=1094,-292,113.9 image_x/foot=236/128 bearing/range=-15.8/685 sighting=948,500 nearest/error=11/48 accepted=-1
+[DISCOVERY_TRACE] v=1 t=159736 frame_t=159736 reason=approach near_unmapped=0 station=5 pose=1078.3,-256.4,114.75 nudge=-5.45 obs=3 valid=1 obs_seat=-1 obs_range=620.3 obs_geom=247,132,-18.2,955,473,11,61 green_roi_us=2655 evidence=0 s0=-31.32,647.1,0,1,1,0,0 s1=-13.67,655.1,0,1,0,0,0 raw=1,988,27,43,132,1
+[RED SEAT] t=159807 decision=distant_side_ambiguous pose=1070,-239,114.2 image_x/foot=249/132 bearing/range=-18.4/621 sighting=956,493 nearest/error=11/56 accepted=-1
+[DISCOVERY_TRACE] v=1 t=159956 frame_t=159956 reason=approach near_unmapped=0 station=5 pose=1056.6,-206.3,111.34 nudge=-7.11 obs=3 valid=1 obs_seat=-1 obs_range=584.0 obs_geom=240,134,-16.5,962,492,11,62 green_roi_us=1468 evidence=0 s0=-29.90,596.5,0,1,1,0,0 s1=-10.67,600.2,0,1,1,0,0 raw=1,1124,29,45,134,1
+[RED SEAT] t=160030 decision=vote_or_repeat pose=1051,-191,110.1 image_x/foot=233/136 bearing/range=-15.2/553 sighting=961,478 nearest/error=11/65 accepted=11
+[RED SEAT] t=160199 decision=distant_side_ambiguous pose=1042,-166,107.8 image_x/foot=224/136 bearing/range=-13.0/547 sighting=959,499 nearest/error=11/59 accepted=-1
+[DISCOVERY_TRACE] v=1 t=160222 frame_t=160201 reason=approach near_unmapped=0 station=5 pose=1042.3,-166.0,107.77 nudge=-7.74 obs=3 valid=1 obs_seat=-1 obs_range=547.4 obs_geom=224,136,-13.0,959,499,11,59 green_roi_us=1139 evidence=0 s0=-27.71,555.3,0,1,1,0,0 s1=-6.99,556.7,1,1,1,0,0 raw=1,1312,29,49,136,1
+[SLIP] deviation=-68.0%, angle=14, expected_arc=4.7, actual_arc=1.5, radius=519.6 mm
+[DRIVE_CAM] t=160314 frame/resync/errors=273/2/0 phase/good/bad=38400/274/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/33/-1 speed/steer/enabled=120/13/1 loop_ms/profile=33.9/173.2 pose=1038.0,-152.3,106.5 r=218/138/31/49 g=149/112/15/31
+[PATH] Same-colour straight joined seats=7/11
+[PATH] Live avoidance injected seat=11 color=RED clearance_mm=210
+[PATH INJECT POSE] seat/x/y/heading=11/1035.7/-144.4/106.17
+[MAP] Confirmed S1 station=2 side=LEFT color=RED
+[PATH LAYOUT] section=1 mode=OFFICIAL_2026 inferred_empty_station_mask=2
+[RED SEAT] t=160330 decision=confirmed pose=1036,-144,106.2 image_x/foot=215/138 bearing/range=-11.3/519 sighting=957,493 nearest/error=11/57 accepted=11
+[GREEN SEAT PRIMARY] t=160542 decision=distant_ray_mismatch pose=1014,-108,100.6 image_x/foot=118/112 bearing/range=10.8/1267 sighting=530,1195 nearest/error=12/99 accepted=-1
+[GREEN SEAT PRIMARY] t=160763 decision=outside_snap pose=997,-72,94.6 image_x/foot=82/110 bearing/range=18.1/1473 sighting=417,1412 nearest/error=12/322 accepted=-1
+[GREEN SEAT PRIMARY] t=160988 decision=outside_snap pose=989,-26,86.9 image_x/foot=38/112 bearing/range=27.1/1398 sighting=428,1377 nearest/error=12/286 accepted=-1
+[RED SEAT] t=161205 decision=vote_or_repeat pose=990,28,80.4 image_x/foot=55/160 bearing/range=23.9/371 sighting=919,511 nearest/error=11/22 accepted=11
+[DRIVE_CAM] t=161314 frame/resync/errors=287/2/0 phase/good/bad=38400/288/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/37/-1 speed/steer/enabled=259/6/1 loop_ms/profile=0.2/259.0 pose=991.9,56.2,77.6 r=31/166/61/83 g=-1/0/0/0
+[DRIVE_CAM] t=162314 frame/resync/errors=301/2/0 phase/good/bad=38400/302/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/42/-1 speed/steer/enabled=262/-11/1 loop_ms/profile=0.3/261.4 pose=1063.9,299.5,74.1 r=-1/0/0/0 g=-1/0/0/0
+[SLIP] deviation=-24.2%, angle=-21, expected_arc=7.2, actual_arc=5.4, radius=337.5 mm
+[DISCOVERY_TRACE] v=1 t=163309 frame_t=163289 reason=approach near_unmapped=0 station=6 pose=1091.0,543.7,98.01 nudge=0.00 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=157 evidence=0 s0=44.97,718.4,0,0,1,0,0 s1=59.92,619.0,0,0,1,0,0
+[DRIVE_CAM] t=163338 frame/resync/errors=314/2/0 phase/good/bad=38400/316/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/47/-1 speed/steer/enabled=255/-23/1 loop_ms/profile=32.2/255.0 pose=1094.2,551.2,99.1 r=-1/0/0/0 g=-1/0/0/0
+[DISCOVERY_TRACE] v=1 t=163516 frame_t=163495 reason=approach near_unmapped=0 station=6 pose=1097.3,593.5,106.14 nudge=0.00 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=155 evidence=0 s0=39.38,682.5,0,0,1,0,0 s1=55.53,592.7,0,0,1,0,0
+[DISCOVERY_TRACE] v=1 t=163752 frame_t=163731 reason=approach near_unmapped=0 station=6 pose=1101.3,646.5,116.80 nudge=0.00 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=155 evidence=0 s0=31.09,643.3,0,1,1,0,0 s1=48.60,563.1,0,0,1,0,0 raw=2,1676,35,57,136,0
+[GREEN SEAT PRIMARY] t=163791 decision=vote_or_repeat pose=1103,659,119.6 image_x/foot=32/136 bearing/range=28.2/605 sighting=530,1090 nearest/error=12/31 accepted=12
+[SURPRISE] locked seat/height/visible/original=12/150/GREEN/RED; pass RIGHT
+[PATH] Same-colour straight joined seats=7/11
+[PATH] Discovery corner rounded corner/end/next=1/11/12
+[PATH] Live avoidance injected seat=12 color=RED clearance_mm=230
+[PATH INJECT POSE] seat/x/y/heading=12/1085.6/686.4/125.37
+[MAP] Confirmed S2 station=0 side=RIGHT color=RED
+[PATH LAYOUT] section=2 mode=OFFICIAL_2026 inferred_empty_station_mask=2
+[GREEN SEAT PRIMARY] t=163952 decision=confirmed pose=1086,686,125.4 image_x/foot=61/138 bearing/range=22.6/551 sighting=546,1081 nearest/error=12/50 accepted=12
+[GREEN SEAT PRIMARY] t=164150 decision=vote_or_repeat pose=1060,721,123.9 image_x/foot=76/140 bearing/range=19.8/517 sighting=573,1131 nearest/error=12/79 accepted=12
+[SLIP] deviation=-100.0%, angle=27, expected_arc=2.3, actual_arc=0.0, radius=254.2 mm
+[DRIVE_CAM] t=164338 frame/resync/errors=328/2/0 phase/good/bad=38400/329/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/50/-1 speed/steer/enabled=259/26/1 loop_ms/profile=0.2/244.5 pose=1038.0,760.4,112.8 r=-1/0/0/0 g=14/146/37/67
+[DRIVE_CAM] t=165338 frame/resync/errors=342/2/0 phase/good/bad=38400/343/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/54/-1 speed/steer/enabled=260/-18/1 loop_ms/profile=0.2/258.1 pose=969.7,1007.2,104.6 r=-1/0/0/0 g=-1/0/0/0
+[DRIVE_CAM] t=166338 frame/resync/errors=355/2/0 phase/good/bad=38400/356/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/58/-1 speed/steer/enabled=300/-16/1 loop_ms/profile=0.4/317.6 pose=823.6,1234.1,142.0 r=-1/0/0/0 g=-1/0/0/0
+[SLIP] deviation=-95.5%, angle=-24, expected_arc=2.6, actual_arc=0.1, radius=291.0 mm
+[DRIVE_CAM] t=167338 frame/resync/errors=369/2/0 phase/good/bad=38400/370/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/61/-1 speed/steer/enabled=298/-25/1 loop_ms/profile=0.2/299.5 pose=546.7,1322.4,176.3 r=-1/0/0/0 g=-1/0/0/0
+[DRIVE_CAM] t=168338 frame/resync/errors=382/2/0 phase/good/bad=38400/383/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/65/-1 speed/steer/enabled=260/-10/1 loop_ms/profile=0.2/260.0 pose=305.2,1276.0,223.7 r=76/88/53/9 g=227/110/15/19
+[DISCOVERY_TRACE] v=1 t=168658 frame_t=168657 reason=approach near_unmapped=0 station=8 pose=249.4,1217.5,226.53 nudge=-8.60 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=119 evidence=0 s0=-44.23,664.0,0,0,1,0,0 s1=-27.66,701.1,0,0,1,0,0 raw=2,304,13,21,112,0
+[DISCOVERY_TRACE] v=1 t=168879 frame_t=168879 reason=approach near_unmapped=0 station=8 pose=212.1,1180.7,221.96 nudge=-11.24 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=891 evidence=0 s0=-42.23,619.2,0,0,1,0,0 s1=-24.30,649.8,0,0,1,0,0 raw=2,304,17,21,112,0
+[DISCOVERY_TRACE] v=1 t=169101 frame_t=169100 reason=approach near_unmapped=0 station=8 pose=175.6,1150.5,216.84 nudge=-14.14 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1089 evidence=0 s0=-39.28,576.1,0,0,1,0,0 s1=-19.88,601.7,0,0,1,0,0 raw=2,312,17,21,112,0
+[SLIP] deviation=57.0%, angle=19, expected_arc=3.5, actual_arc=5.4, radius=376.2 mm
+[DISCOVERY_TRACE] v=1 t=169363 frame_t=169343 reason=approach near_unmapped=0 station=8 pose=142.6,1127.7,211.75 nudge=-16.03 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1093 evidence=0 s0=-35.81,537.7,0,0,1,0,0 s1=-14.95,560.2,1,0,1,0,0 raw=2,312,15,21,112,0
+[DRIVE_CAM] t=169363 frame/resync/errors=396/2/0 phase/good/bad=38400/397/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/69/-1 speed/steer/enabled=120/17/1 loop_ms/profile=29.0/151.9 pose=142.6,1127.7,211.7 r=170/90/15/9 g=207/112/15/21
+[DISCOVERY_TRACE] v=1 t=169567 frame_t=169547 reason=approach near_unmapped=0 station=8 pose=105.2,1106.3,207.82 nudge=-15.13 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1093 evidence=0 s0=-33.83,497.4,0,0,1,0,0 s1=-11.17,516.3,1,0,1,0,0 raw=2,304,17,23,112,0
+[DISCOVERY_TRACE] v=1 t=169800 frame_t=169780 reason=approach near_unmapped=0 station=8 pose=74.9,1091.8,203.80 nudge=-12.94 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1090 evidence=0 s0=-31.06,464.3,0,0,1,0,0 s1=-6.74,481.7,1,0,1,0,0 raw=2,300,13,23,110,0
+[MOTOR LOAD COMP] target/profile/measured_mm_s=120/120.0/91.1 deficit_mm_s=28.9 compensation_dc=4.4 output_dc=105.9
+[DISCOVERY_TRACE] v=1 t=170003 frame_t=169983 reason=approach near_unmapped=0 station=8 pose=59.5,1085.3,201.72 nudge=-11.58 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1095 evidence=0 s0=-29.55,447.5,0,0,1,0,0 s1=-4.31,464.6,1,0,1,0,0 raw=2,312,15,23,110,0
+[SEAT CLEAR] t=170215 seat=17 bearing/range=0.0/436.6 pose=33.4,1075.6,198.2
+[DISCOVERY_TRACE] v=1 t=170216 frame_t=170216 reason=approach near_unmapped=0 station=8 pose=33.4,1075.6,198.21 nudge=-10.68 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=1093 evidence=2 s0=-26.91,419.5,0,0,1,0,0 s1=0.02,436.6,1,0,1,2,1 raw=2,356,17,23,112,0
+[SEAT CLEAR] t=170351 seat=16 bearing/range=-25.3/396.5 pose=11.3,1067.9,195.7
+[MAP] Clear S2 station=2
+[DRIVE_CAM] t=170366 frame/resync/errors=410/2/0 phase/good/bad=38400/411/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/71/-1 speed/steer/enabled=256/17/1 loop_ms/profile=4.8/120.1 pose=9.4,1065.9,195.5 r=-1/0/0/0 g=121/114/17/23
+[GREEN SEAT PRIMARY] t=170644 decision=vote_or_repeat pose=-31,1036,191.4 image_x/foot=96/116 bearing/range=15.4/1056 sighting=-1096,535 nearest/error=18/36 accepted=18
+[PATH] Same-colour straight joined seats=7/11
+[PATH] Discovery corner rounded corner/end/next=1/11/12
+[PATH] Live avoidance injected seat=18 color=GREEN clearance_mm=210
+[PATH INJECT POSE] seat/x/y/heading=18/-44.2/1024.3/190.49
+[MAP] Confirmed S3 station=0 side=RIGHT color=GREEN
+[PATH LAYOUT] section=3 mode=OFFICIAL_2026 inferred_empty_station_mask=2
+[GREEN SEAT PRIMARY] t=170726 decision=confirmed pose=-44,1024,190.5 image_x/foot=90/116 bearing/range=16.9/1064 sighting=-1112,513 nearest/error=18/18 accepted=18
+[GREEN SEAT PRIMARY] t=170940 decision=vote_or_repeat pose=-88,1013,187.4 image_x/foot=70/118 bearing/range=21.0/1000 sighting=-1091,521 nearest/error=18/23 accepted=18
+[GREEN SEAT PRIMARY] t=171159 decision=vote_or_repeat pose=-139,1007,185.1 image_x/foot=48/120 bearing/range=25.1/951 sighting=-1086,519 nearest/error=18/23 accepted=18
+[DRIVE_CAM] t=171368 frame/resync/errors=423/2/0 phase/good/bad=38400/424/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/76/-1 speed/steer/enabled=260/0/1 loop_ms/profile=0.1/260.0 pose=-190.0,1002.7,183.7 r=-1/0/0/0 g=36/120/23/29
+[GREEN SEAT PRIMARY] t=171380 decision=vote_or_repeat pose=-193,1002,183.6 image_x/foot=31/122 bearing/range=28.4/909 sighting=-1089,513 nearest/error=18/17 accepted=18
+[DRIVE_CAM] t=172371 frame/resync/errors=437/2/0 phase/good/bad=38400/438/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/81/-1 speed/steer/enabled=260/-5/1 loop_ms/profile=0.2/260.0 pose=-432.6,991.4,178.7 r=-1/0/0/0 g=-1/0/0/0
+[DRIVE_CAM] t=173374 frame/resync/errors=451/2/0 phase/good/bad=38400/452/0 capture_error_bits/bad_phase_total=0/0 lap/index/blocked=0/85/-1 speed/steer/enabled=258/-23/1 loop_ms/profile=0.2/258.0 pose=-671.7,981.9,197.7 r=-1/0/0/0 g=-1/0/0/0
+[GREEN SEAT PRIMARY] t=173737 decision=vote_or_repeat pose=-750,945,212.7 image_x/foot=34/156 bearing/range=27.8/409 sighting=-1056,522 nearest/error=18/49 accepted=18
+[GREEN SEAT PRIMARY] t=173956 decision=vote_or_repeat pose=-793,913,221.2 image_x/foot=79/160 bearing/range=19.3/360 sighting=-1064,518 nearest/error=18/40 accepted=18
+[SLIP] deviation=-72.8%, angle=-21, expected_arc=3.0, actual_arc=0.8, radius=337.5 mm
+[GREEN SEAT PRIMARY] t=174179 decision=vote_or_repeat pose=-834,869,232.2 image_x/foot=134/172 bearing/range=7.4/290 sighting=-1057,521 nearest/error=18/47 accepted=18
+[PATH] Same-colour straight joined seats=7/11
+[PATH] Same-colour straight joined seats=18/22
+[PATH] Discovery corner rounded corner/end/next=1/11/12
+[PATH] Live avoidance injected seat=22 color=GREEN clearance_mm=210
+[PATH INJECT POSE] seat/x/y/heading=22/-918.6/344.0/260.12
+[MAP] Confirmed S3 station=2 side=RIGHT color=GREEN
+[PATH LAYOUT] section=3 mode=OFFICIAL_2026 inferred_empty_station_mask=2
+[GREEN SEAT PRIMARY] t=176098 decision=confirmed pose=-919,344,260.1 image_x/foot=182/126 bearing/range=-4.0/702 sighting=-1109,-460 nearest/error=22/41 accepted=22
+[LATER_TRACK] t=177313 lap=1 idx=108 pose=-934.1,24.9,280.0 target=-897.4,-300.0 speed/servo=268.3/0.0 tof_used=0,0 cs=391 correction=0.0,0.0
+[LATER_TRACK] t=177563 lap=1 idx=109 pose=-921.8,-40.3,281.0 target=-897.3,-350.0 speed/servo=295.3/5.4 tof_used=1,0 cs=400 correction=-0.2,0.0
+[LATER_TRACK] t=177816 lap=1 idx=110 pose=-907.5,-108.6,280.5 target=-897.3,-400.0 speed/servo=297.8/7.4 tof_used=1,0 cs=409 correction=0.4,0.0
+[GREEN START CHECK] t=177928 seat=1 phase=route reason=outside_view bearing/range=21.1/742 votes=0 red_votes=0
+[LATER_TRACK] t=178066 lap=1 idx=112 pose=-896.0,-178.6,278.9 target=-897.3,-500.0 speed/servo=302.2/7.3 tof_used=0,0 cs=417 correction=0.0,0.0
+[LATER_TRACK] t=178316 lap=1 idx=113 pose=-885.5,-248.7,277.1 target=-898.1,-549.7 speed/servo=297.1/8.0 tof_used=0,0 cs=426 correction=0.0,0.0
+[GREEN START CHECK] t=178444 seat=1 phase=route reason=outside_view bearing/range=30.7/614 votes=0 red_votes=0
+[LATER_TRACK] t=178566 lap=1 idx=114 pose=-874.4,-317.2,275.0 target=-902.8,-599.0 speed/servo=277.5/9.7 tof_used=1,0 cs=435 correction=0.5,0.0
+[LATER_TRACK] t=178819 lap=1 idx=116 pose=-866.5,-381.6,272.6 target=-902.8,-599.0 speed/servo=260.0/13.9 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=179069 lap=1 idx=117 pose=-866.0,-445.3,267.9 target=-902.7,-647.3 speed/servo=260.0/10.2 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=179319 lap=1 idx=118 pose=-871.0,-508.5,263.7 target=-897.9,-694.1 speed/servo=259.7/0.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=179569 lap=1 idx=119 pose=-878.2,-565.8,262.6 target=-888.4,-738.9 speed/servo=120.0/-6.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=179822 lap=1 idx=120 pose=-884.4,-617.8,264.6 target=-874.6,-781.4 speed/servo=120.0/-13.5 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=180072 lap=1 idx=121 pose=-887.0,-662.4,268.8 target=-835.0,-857.5 speed/servo=120.0/-19.6 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=180322 lap=1 idx=122 pose=-885.8,-702.3,275.4 target=-766.3,-868.1 speed/servo=120.0/-32.6 tof_used=0,0 cs=443 correction=0.0,0.0
+[MOTOR LOAD COMP] target/profile/measured_mm_s=120/120.0/99.1 deficit_mm_s=20.9 compensation_dc=0.4 output_dc=101.7
+[LATER_TRACK] t=180578 lap=1 idx=123 pose=-881.2,-730.7,283.6 target=-693.9,-846.3 speed/servo=120.0/-39.6 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=180828 lap=1 idx=124 pose=-872.6,-757.4,293.1 target=-637.5,-795.3 speed/servo=120.0/-42.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[SLIP] deviation=32.6%, angle=-42, expected_arc=2.0, actual_arc=2.7, radius=143.9 mm
+[LATER_TRACK] t=181080 lap=1 idx=124 pose=-860.2,-780.5,303.3 target=-649.0,-801.5 speed/servo=120.0/-42.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=181330 lap=1 idx=125 pose=-841.4,-804.2,313.9 target=-660.4,-823.1 speed/servo=120.0/-42.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=181580 lap=1 idx=125 pose=-823.7,-819.9,322.7 target=-666.3,-840.2 speed/servo=120.0/-39.1 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=181831 lap=1 idx=126 pose=-800.7,-834.6,332.5 target=-626.8,-870.7 speed/servo=120.0/-21.6 tof_used=0,0 cs=443 correction=0.0,0.0
+[PATH] Perception hold at S0 station=0 forward_mm=335 grace_ms=800
+[DISCOVERY_TRACE] v=1 t=181955 frame_t=181902 reason=hold_start near_unmapped=0 station=0 pose=-792.3,-838.8,334.97 nudge=28.47 obs=0 valid=0 obs_seat=-1 obs_range=-1.0 green_roi_us=46 evidence=0 s0=-24.29,274.7,1,0,1,2,1 s1=22.36,179.3,0,0,1,0,0 raw=1,764,71,37,118,0
+[LATER_TRACK] t=182081 lap=1 idx=127 pose=-773.5,-846.8,337.8 target=-587.7,-903.6 speed/servo=0.0/-6.9 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=182331 lap=1 idx=127 pose=-765.4,-850.0,338.9 target=-589.3,-910.7 speed/servo=0.0/0.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=182581 lap=1 idx=127 pose=-765.0,-850.2,338.9 target=-589.5,-911.3 speed/servo=0.0/0.0 tof_used=0,0 cs=443 correction=0.0,0.0
+[PATH] Perception hold expired at S0 station=0
+[CORNER VIEW] Stopped; settle steering before preflight
+[CORNER VIEW] build=Dec  9 2026_09:55:56
+[DISCOVERY_TRACE] v=1 t=182755 frame_t=182711 reason=hold_expired near_unmapped=0 station=0 pose=-765.0,-850.2,338.95 nudge=25.88 obs=3 valid=1 obs_seat=-1 obs_range=960.6 obs_geom=224,118,-13.7,141,-1442,2,370 green_roi_us=45 evidence=0 s0=-33.04,252.9,0,0,1,2,1 s1=19.17,148.4,0,0,1,0,0 raw=1,436,45,29,118,0
+[CORNER VIEW] Reverse station/distance=0/160
+[CORNER VIEW POSE] t=183128 phase=origin station=0 pose=-765.0,-850.2,338.95 encoder=6987.0
+[CORNER VIEW] Brake then observe
+[CORNER VIEW OBS] station=0 phase=3 min_range=230 resolved=0 color/width/height/foot/valid=1/31/23/116/0 bounds/centroid=194/94/224/116/213
+[SEAT CLEAR] t=185361 seat=1 bearing/range=8.8/307.5 pose=-916.9,-789.2,338.8
+[MAP] Clear S0 station=0
+[CORNER VIEW] Resolved; resume from observation pose index=124 check_us=57223
+[LATER_TRACK] t=185736 lap=1 idx=124 pose=-916.9,-789.2,338.8 target=-726.8,-945.6 speed/servo=257.6/18.3 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=185986 lap=1 idx=124 pose=-908.6,-792.5,338.2 target=-726.8,-945.6 speed/servo=257.6/18.9 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=186236 lap=1 idx=124 pose=-887.4,-801.6,335.5 target=-726.8,-945.6 speed/servo=257.6/19.7 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=186486 lap=1 idx=125 pose=-846.3,-822.8,329.8 target=-726.8,-945.6 speed/servo=257.5/22.1 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=186741 lap=1 idx=126 pose=-799.8,-854.2,322.5 target=-681.2,-966.0 speed/servo=255.9/9.1 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=186999 lap=1 idx=128 pose=-751.8,-893.7,319.7 target=-585.0,-992.7 speed/servo=256.5/-12.5 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=187249 lap=1 idx=129 pose=-704.4,-931.6,324.0 target=-535.4,-998.7 speed/servo=258.1/-19.4 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=187499 lap=1 idx=131 pose=-651.4,-965.2,331.8 target=-450.0,-1000.0 speed/servo=135.0/-21.8 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=187749 lap=1 idx=132 pose=-604.7,-986.3,339.6 target=-400.0,-1000.0 speed/servo=135.0/-19.7 tof_used=0,0 cs=443 correction=0.0,0.0
+[LATER_TRACK] t=188001 lap=1 idx=133 pose=-559.0,-1008.7,346.9 target=-350.0,-1000.0 speed/servo=257.7/-18.3 tof_used=0,0 cs=446 correction=0.0,0.0
+[LATER_TRACK] t=188251 lap=1 idx=133 pose=-520.0,-1019.5,353.0 target=-350.0,-1000.0 speed/servo=257.7/-19.5 tof_used=0,0 cs=454 correction=0.0,0.0
+[LATER_TRACK] t=188501 lap=1 idx=134 pose=-482.6,-1024.0,358.0 target=-300.0,-1000.0 speed/servo=259.3/-13.1 tof_used=0,0 cs=463 correction=0.0,0.0
+[LATER_TRACK] t=188751 lap=1 idx=135 pose=-429.1,-1026.5,3.9 target=-250.0,-1000.0 speed/servo=260.0/-6.5 tof_used=0,0 cs=472 correction=0.0,0.0
+[LATER_TRACK] t=189003 lap=1 idx=137 pose=-367.0,-1022.2,6.7 target=-150.0,-1000.0 speed/servo=260.0/0.0 tof_used=0,0 cs=481 correction=0.0,0.0
+[LATER_TRACK] t=189256 lap=1 idx=138 pose=-305.3,-1013.6,8.2 target=-100.0,-1000.0 speed/servo=260.0/5.5 tof_used=0,1 cs=490 correction=0.0,-0.5
+[LATER_TRACK] t=189506 lap=1 idx=139 pose=-238.0,-1004.2,7.6 target=-50.0,-1000.0 speed/servo=260.0/8.6 tof_used=0,0 cs=498 correction=0.0,0.0
+[LATER_TRACK] t=189756 lap=1 idx=140 pose=-176.9,-991.5,7.2 target=100.0,-920.0 speed/servo=260.0/-6.5 tof_used=1,0 cs=514 correction=0.0,0.6
+[LATER_TRACK] t=190006 lap=1 idx=142 pose=-114.7,-984.2,9.0 target=150.0,-880.0 speed/servo=260.0/-11.1 tof_used=1,0 cs=532 correction=0.0,0.5
+[LATER_TRACK] t=190256 lap=1 idx=143 pose=-55.3,-970.1,12.3 target=200.0,-840.0 speed/servo=260.0/-12.9 tof_used=0,0 cs=542 correction=0.0,0.0
+[PATH] Later-lap avoidance seat=5 color=GREEN clearance_mm=210
+[PATH] Later-lap avoidance seat=7 color=RED clearance_mm=260
+[PATH] Later-lap avoidance seat=11 color=RED clearance_mm=260
+[PATH] Later-lap avoidance seat=12 color=RED clearance_mm=210
+[PATH] Later-lap avoidance seat=18 color=GREEN clearance_mm=260
+[PATH] Later-lap avoidance seat=22 color=GREEN clearance_mm=260
+[LAPS] Global smoothing skipped, continuing with local refinements
+[LAPS] Dynamics max/lateral/decel/response=520/800/180/0.40
+[LAPS] clear_straight_limit/peak_mm_s=600/600
+[PATH] Optimized laps 2-3 path built clearance_policy=20261126_optimized_required
+[LAPS] Route refined from checked racing seed
+[LAPS] Handoff planning_us=334148
+[RUN_LAP] v=1 t=190722 lap=1 elapsed_ms=54709 lap_ms=54709
+[LAPS] Recorded speed factor/max_mm_s=2.00/520
+[PATH] Completed lap 1
+[LAPS] stage=LAP_2_RECORDED_MAP
+[LATER_TRACK] t=190722 lap=2 idx=0 pose=-18.0,-960.3,14.6 target=250.0,-800.0 speed/servo=135.0/-13.1 tof_used=0,0 cs=547 correction=0.0,0.0
+[SLIP] deviation=55.9%, angle=-13, expected_arc=50.8, actual_arc=79.2, radius=561.1 mm
+[FINAL PARK] Bound approach=CCW corner
+[LATER_TRACK] t=190972 lap=2 idx=2 pose=109.8,-923.4,23.7 target=349.1,-719.8 speed/servo=150.0/-13.3 tof_used=0,0 cs=557 correction=0.0,0.0
+[LATER_TRACK] t=191223 lap=2 idx=3 pose=149.9,-901.9,27.0 target=395.7,-682.8 speed/servo=178.5/-11.3 tof_used=0,0 cs=560 correction=0.0,0.0
+[LATER_TRACK] t=191481 lap=2 idx=4 pose=193.6,-878.1,30.5 target=440.8,-665.2 speed/servo=222.0/-8.0 tof_used=0,0 cs=560 correction=0.0,0.0
+[LATER_TRACK] t=191731 lap=2 idx=4 pose=242.7,-847.0,34.0 target=464.3,-672.6 speed/servo=278.0/-3.8 tof_used=0,0 cs=560 correction=0.0,0.0
+[LATER_TRACK] t=191981 lap=2 idx=5 pose=295.5,-809.3,36.6 target=529.7,-675.4 speed/servo=340.1/6.5 tof_used=0,0 cs=560 correction=0.0,0.0
+[LATER_TRACK] t=192231 lap=2 idx=7 pose=359.2,-764.5,33.8 target=624.3,-678.7 speed/servo=393.0/14.3 tof_used=0,0 cs=561 correction=0.0,0.0
+[LATER_TRACK] t=192484 lap=2 idx=9 pose=431.1,-726.1,27.4 target=637.4,-677.7 speed/servo=419.8/16.7 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=192741 lap=2 idx=10 pose=516.8,-689.7,16.9 target=721.6,-691.3 speed/servo=444.1/20.7 tof_used=0,0 cs=565 correction=0.0,0.0
+[SLIP] deviation=-85.2%, angle=21, expected_arc=3.1, actual_arc=0.5, radius=337.5 mm
+[LATER_TRACK] t=192991 lap=2 idx=12 pose=606.7,-672.2,4.7 target=810.7,-706.6 speed/servo=434.8/17.1 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=193241 lap=2 idx=14 pose=699.6,-674.7,353.1 target=901.3,-706.7 speed/servo=393.3/0.0 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=193491 lap=2 idx=16 pose=787.8,-688.5,350.0 target=992.2,-693.3 speed/servo=369.5/-10.7 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=193741 lap=2 idx=18 pose=871.7,-700.2,355.4 target=1064.9,-651.7 speed/servo=368.5/-22.6 tof_used=0,0 cs=565 correction=0.0,0.0
+[SLIP] deviation=-33.2%, angle=-25, expected_arc=2.6, actual_arc=1.7, radius=277.8 mm
+[LATER_TRACK] t=193991 lap=2 idx=20 pose=956.1,-697.6,8.8 target=1116.0,-583.9 speed/servo=355.0/-30.6 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=194241 lap=2 idx=22 pose=1032.6,-672.7,26.5 target=1146.1,-507.9 speed/servo=344.8/-32.1 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=194491 lap=2 idx=23 pose=1095.6,-627.7,44.4 target=1147.7,-431.4 speed/servo=337.9/-33.1 tof_used=0,0 cs=565 correction=0.0,0.0
+[LATER_TRACK] t=194741 lap=2 idx=25 pose=1140.3,-566.3,63.3 target=1147.7,-356.6 speed/servo=380.1/-27.3 tof_used=0,0 cs=565 correction=0.0,0.0
+[SLIP] deviation=-87.2%, angle=-25, expected_arc=3.6, actual_arc=0.5, radius=277.8 mm
+[LATER_TRACK] t=194991 lap=2 idx=26 pose=1156.7,-481.7,82.7 target=1147.7,-274.7 speed/servo=428.3/-12.0 tof_used=0,0 cs=570 correction=0.0,0.0
+[LATER_TRACK] t=195242 lap=2 idx=28 pose=1166.5,-382.3,93.0 target=1147.6,-175.3 speed/servo=468.4/0.0 tof_used=0,0 cs=579 correction=0.0,0.0
+[LATER_TRACK] t=195492 lap=2 idx=30 pose=1165.8,-275.2,96.7 target=1147.6,-68.2 speed/servo=506.9/0.0 tof_used=0,0 cs=588 correction=0.0,0.0
+[LATER_TRACK] t=195742 lap=2 idx=33 pose=1149.4,-164.0,97.8 target=1147.5,141.0 speed/servo=520.0/6.3 tof_used=0,1 cs=597 correction=-0.4,0.0
+[LATER_TRACK] t=195992 lap=2 idx=35 pose=1127.1,-41.9,95.4 target=1147.4,263.1 speed/servo=520.0/7.7 tof_used=0,0 cs=605 correction=0.0,0.0
+[LATER_TRACK] t=196242 lap=2 idx=37 pose=1111.0,73.8,91.9 target=1147.3,378.8 speed/servo=492.5/7.3 tof_used=0,0 cs=614 correction=0.0,0.0
+[LATER_TRACK] t=196496 lap=2 idx=40 pose=1108.5,183.5,88.8 target=1147.3,488.5 speed/servo=520.0/5.1 tof_used=0,0 cs=623 correction=0.0,0.0
+[LATER_TRACK] t=196746 lap=2 idx=42 pose=1109.8,300.7,85.9 target=1143.2,605.6 speed/servo=520.0/0.0 tof_used=0,0 cs=632 correction=0.0,0.0
+[LATER_TRACK] t=197000 lap=2 idx=44 pose=1116.0,418.2,83.7 target=1141.8,625.0 speed/servo=520.0/0.0 tof_used=0,1 cs=641 correction=-0.2,0.0
+[LATER_TRACK] t=197250 lap=2 idx=47 pose=1125.6,539.2,82.7 target=1123.7,745.0 speed/servo=520.0/-9.7 tof_used=0,0 cs=649 correction=0.0,0.0
+[LATER_TRACK] t=197500 lap=2 idx=48 pose=1131.8,661.3,88.9 target=1089.8,862.9 speed/servo=515.5/-15.7 tof_used=0,0 cs=658 correction=0.0,0.0
+[SLIP] deviation=-93.6%, angle=-18, expected_arc=3.6, actual_arc=0.2, radius=398.7 mm
+[LATER_TRACK] t=197750 lap=2 idx=50 pose=1132.8,777.2,99.5 target=1044.0,965.9 speed/servo=471.1/-18.6 tof_used=0,0 cs=667 correction=0.0,0.0
+[LATER_TRACK] t=198001 lap=2 idx=52 pose=1133.4,878.7,111.8 target=993.4,1045.0 speed/servo=446.5/-20.5 tof_used=0,1 cs=676 correction=4.3,0.0
+[LATER_TRACK] t=198251 lap=2 idx=53 pose=1099.8,970.1,124.5 target=933.8,1116.2 speed/servo=509.6/-16.0 tof_used=0,0 cs=680 correction=0.0,0.0
+[LATER_TRACK] t=198502 lap=2 idx=54 pose=1030.9,1050.4,136.9 target=863.1,1180.5 speed/servo=520.0/-6.4 tof_used=0,0 cs=680 correction=0.0,0.0
+[LATER_TRACK] t=198752 lap=2 idx=56 pose=939.6,1124.6,143.5 target=767.9,1241.5 speed/servo=520.0/0.0 tof_used=0,0 cs=680 correction=0.0,0.0
+[LATER_TRACK] t=199003 lap=2 idx=57 pose=843.8,1192.0,146.4 target=660.4,1284.9 speed/servo=516.8/-8.4 tof_used=0,0 cs=680 correction=0.0,0.0
+[LATER_TRACK] t=199253 lap=2 idx=58 pose=748.5,1247.5,151.5 target=552.0,1306.9 speed/servo=488.5/-14.3 tof_used=0,0 cs=683 correction=0.0,0.0
+[LATER_TRACK] t=199507 lap=2 idx=60 pose=649.9,1294.9,160.9 target=442.9,1310.0 speed/servo=446.2/-17.8 tof_used=0,0 cs=692 correction=0.0,0.0
+[SLIP] deviation=-93.6%, angle=-18, expected_arc=3.6, actual_arc=0.2, radius=398.7 mm
+[LATER_TRACK] t=199757 lap=2 idx=61 pose=547.3,1330.4,172.9 target=341.3,1294.5 speed/servo=446.2/-19.9 tof_used=0,0 cs=701 correction=0.0,0.0
+[LATER_TRACK] t=200007 lap=2 idx=63 pose=446.3,1343.5,186.9 target=255.2,1244.7 speed/servo=421.3/-22.8 tof_used=0,0 cs=710 correction=0.0,0.0
+[LATER_TRACK] t=200257 lap=2 idx=65 pose=352.3,1337.6,202.5 target=183.9,1195.6 speed/servo=446.2/-19.6 tof_used=0,0 cs=718 correction=0.0,0.0
+[LATER_TRACK] t=200510 lap=2 idx=66 pose=263.6,1308.2,218.4 target=120.1,1151.6 speed/servo=467.8/-10.9 tof_used=0,0 cs=726 correction=0.0,0.0
+[LATER_TRACK] t=200760 lap=2 idx=68 pose=184.6,1232.2,227.1 target=-49.7,1034.6 speed/servo=466.8/5.9 tof_used=0,0 cs=726 correction=0.0,0.0
+[LATER_TRACK] t=201010 lap=2 idx=70 pose=108.6,1152.0,225.7 target=-151.4,1000.0 speed/servo=447.4/12.9 tof_used=0,0 cs=726 correction=0.0,0.0
+[SLIP] deviation=-87.2%, angle=18, expected_arc=3.6, actual_arc=0.5, radius=398.7 mm
+[LATER_TRACK] t=201263 lap=2 idx=72 pose=28.6,1078.7,217.2 target=-258.8,1000.0 speed/servo=447.4/17.9 tof_used=0,0 cs=726 correction=0.0,0.0
+[LATER_TRACK] t=201513 lap=2 idx=73 pose=-59.6,1024.8,205.6 target=-361.4,1000.0 speed/servo=447.4/17.0 tof_used=0,0 cs=726 correction=0.0,0.0
+[LATER_TRACK] t=201763 lap=2 idx=75 pose=-159.1,988.6,194.2 target=-464.1,1000.0 speed/servo=360.2/13.5 tof_used=0,0 cs=726 correction=0.0,0.0
+[LATER_TRACK] t=202013 lap=2 idx=77 pose=-250.5,939.7,184.2 target=-555.4,996.7 speed/servo=314.4/12.1 tof_used=0,0 cs=735 correction=0.0,0.0
+[LATER_TRACK] t=202264 lap=2 idx=79 pose=-327.0,925.2,176.4 target=-630.4,982.1 speed/servo=465.4/5.9 tof_used=0,0 cs=744 correction=0.0,0.0
+[LATER_TRACK] t=202516 lap=2 idx=80 pose=-397.9,929.3,172.2 target=-604.1,988.8 speed/servo=445.6/9.9 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=202766 lap=2 idx=81 pose=-473.3,942.4,168.6 target=-676.3,967.3 speed/servo=425.0/-5.5 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=203016 lap=2 idx=83 pose=-556.1,958.4,171.3 target=-755.9,928.8 speed/servo=390.4/-20.7 tof_used=0,0 cs=746 correction=0.0,0.0
+[SLIP] deviation=-86.4%, angle=-25, expected_arc=2.6, actual_arc=0.3, radius=277.8 mm
+[LATER_TRACK] t=203266 lap=2 idx=85 pose=-638.3,963.1,183.5 target=-818.7,876.2 speed/servo=386.7/-26.1 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=203516 lap=2 idx=87 pose=-719.5,947.5,199.0 target=-856.8,802.7 speed/servo=352.2/-31.0 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=203766 lap=2 idx=88 pose=-788.2,911.3,216.5 target=-872.8,727.4 speed/servo=347.8/-31.6 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=204016 lap=2 idx=90 pose=-842.1,856.6,234.5 target=-874.3,651.6 speed/servo=365.0/-29.2 tof_used=0,0 cs=746 correction=0.0,0.0
+[SLIP] deviation=-88.7%, angle=-27, expected_arc=3.1, actual_arc=0.3, radius=254.2 mm
+[LATER_TRACK] t=204269 lap=2 idx=92 pose=-877.5,785.3,253.2 target=-864.4,576.1 speed/servo=416.3/-23.3 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=204519 lap=2 idx=94 pose=-889.3,691.9,272.0 target=-851.4,486.3 speed/servo=459.8/-10.3 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=204769 lap=2 idx=96 pose=-876.3,591.9,280.2 target=-851.4,387.9 speed/servo=496.1/4.1 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=205019 lap=2 idx=98 pose=-856.6,486.4,279.6 target=-851.4,279.4 speed/servo=520.0/10.1 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=205274 lap=2 idx=100 pose=-842.4,376.1,274.5 target=-851.3,169.1 speed/servo=520.0/8.7 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=205525 lap=2 idx=103 pose=-838.5,257.5,269.2 target=-851.3,50.5 speed/servo=520.0/0.0 tof_used=0,0 cs=746 correction=0.0,0.0
+[LATER_TRACK] t=205775 lap=2 idx=105 pose=-860.8,138.3,266.1 target=-851.1,-166.7 speed/servo=520.0/-4.8 tof_used=0,0 cs=752 correction=0.0,0.0
+[LATER_TRACK] t=206025 lap=2 idx=108 pose=-870.2,16.4,266.5 target=-851.1,-288.6 speed/servo=520.0/-6.0 tof_used=0,0 cs=761 correction=0.0,0.0
+[LATER_TRACK] t=206275 lap=2 idx=110 pose=-873.3,-107.9,267.8 target=-851.0,-412.9 speed/servo=520.0/-5.4 tof_used=0,0 cs=770 correction=0.0,0.0
+[LATER_TRACK] t=206526 lap=2 idx=113 pose=-874.7,-227.6,269.0 target=-852.7,-532.6 speed/servo=508.0/-4.3 tof_used=0,0 cs=778 correction=0.0,0.0
+[LATER_TRACK] t=206776 lap=2 idx=115 pose=-873.8,-344.9,270.2 target=-869.4,-648.4 speed/servo=471.2/0.0 tof_used=0,0 cs=787 correction=0.0,0.0
+[LATER_TRACK] t=207026 lap=2 idx=117 pose=-872.0,-452.0,270.6 target=-869.6,-657.5 speed/servo=431.3/0.0 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=207276 lap=2 idx=119 pose=-870.6,-550.9,271.1 target=-862.2,-759.4 speed/servo=388.3/0.0 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=207529 lap=2 idx=121 pose=-868.5,-644.8,271.6 target=-834.3,-846.5 speed/servo=385.6/-10.0 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=207779 lap=2 idx=123 pose=-862.5,-736.6,277.2 target=-775.1,-916.3 speed/servo=385.6/-22.6 tof_used=0,0 cs=790 correction=0.0,0.0
+[SLIP] deviation=-90.9%, angle=-25, expected_arc=2.5, actual_arc=0.2, radius=277.8 mm
+[LATER_TRACK] t=208029 lap=2 idx=125 pose=-840.9,-822.8,291.9 target=-696.1,-959.4 speed/servo=369.2/-28.6 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=208279 lap=2 idx=127 pose=-796.8,-897.3,309.0 target=-612.7,-986.5 speed/servo=372.0/-28.3 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=208530 lap=2 idx=129 pose=-732.9,-955.1,326.5 target=-528.9,-999.0 speed/servo=405.7/-24.3 tof_used=0,0 cs=790 correction=0.0,0.0
+[LATER_TRACK] t=208780 lap=2 idx=131 pose=-647.5,-993.9,344.2 target=-437.6,-1000.0 speed/servo=469.7/-16.7 tof_used=0,0 cs=790 correction=0.0,0.0
+[SLIP] deviation=-92.5%, angle=-15, expected_arc=6.1, actual_arc=0.5, radius=483.4 mm
+[LATER_TRACK] t=209030 lap=2 idx=133 pose=-541.9,-1020.6,0.4 target=-332.3,-1000.0 speed/servo=479.6/-6.4 tof_used=0,0 cs=798 correction=0.0,0.0
+[LATER_TRACK] t=209280 lap=2 idx=135 pose=-433.2,-1023.1,6.7 target=-226.2,-1000.0 speed/servo=446.4/0.0 tof_used=0,0 cs=807 correction=0.0,0.0
+[LATER_TRACK] t=209530 lap=2 idx=137 pose=-332.6,-1010.3,8.9 target=-125.6,-1000.0 speed/servo=404.0/7.5 tof_used=0,1 cs=816 correction=0.0,0.7
+[LATER_TRACK] t=209780 lap=2 idx=139 pose=-235.1,-991.5,6.1 target=-28.1,-1000.0 speed/servo=385.6/10.4 tof_used=0,0 cs=824 correction=0.0,0.0
+[LATER_TRACK] t=210030 lap=2 idx=141 pose=-142.6,-973.9,4.7 target=126.8,-898.6 speed/servo=385.6/-9.9 tof_used=0,0 cs=841 correction=0.0,0.0
+[LATER_TRACK] t=210283 lap=2 idx=143 pose=-53.0,-960.9,9.3 target=196.8,-842.6 speed/servo=275.4/-14.5 tof_used=1,0 cs=852 correction=0.0,-0.1
+[RUN_LAP] v=1 t=210377 lap=2 elapsed_ms=74364 lap_ms=19655
+[PATH] Completed lap 2
+[LAPS] stage=LAP_3_RECORDED_MAP
+[LATER_TRACK] t=210533 lap=3 idx=1 pose=22.3,-943.0,14.4 target=273.5,-769.4 speed/servo=414.4/-16.4 tof_used=0,0 cs=860 correction=0.0,0.0
+[LATER_TRACK] t=210783 lap=3 idx=2 pose=86.2,-922.8,20.4 target=319.5,-727.4 speed/servo=413.0/-15.9 tof_used=0,0 cs=869 correction=0.0,0.0
+[LATER_TRACK] t=211033 lap=3 idx=3 pose=144.4,-895.4,25.8 target=373.4,-697.6 speed/servo=403.6/-12.5 tof_used=0,0 cs=876 correction=0.0,0.0
+[LATER_TRACK] t=211286 lap=3 idx=4 pose=211.1,-858.7,31.8 target=447.4,-690.0 speed/servo=403.6/0.0 tof_used=0,0 cs=876 correction=0.0,0.0
+[LATER_TRACK] t=211536 lap=3 idx=5 pose=287.6,-807.8,34.6 target=534.5,-686.9 speed/servo=403.6/8.0 tof_used=0,0 cs=876 correction=0.0,0.0
+[LATER_TRACK] t=211790 lap=3 idx=7 pose=368.3,-761.3,31.1 target=632.5,-677.8 speed/servo=403.6/12.4 tof_used=0,0 cs=878 correction=0.0,0.0
+[LATER_TRACK] t=212040 lap=3 idx=9 pose=456.4,-716.6,24.9 target=662.2,-679.4 speed/servo=408.2/17.4 tof_used=0,0 cs=880 correction=0.0,0.0
+[SLIP] deviation=-88.5%, angle=21, expected_arc=3.0, actual_arc=0.3, radius=337.5 mm
+[LATER_TRACK] t=212290 lap=3 idx=11 pose=546.6,-684.2,14.3 target=750.8,-698.6 speed/servo=432.9/21.7 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=212540 lap=3 idx=13 pose=641.8,-671.8,1.1 target=845.8,-707.9 speed/servo=414.4/13.6 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=212791 lap=3 idx=15 pose=735.3,-679.3,351.6 target=936.7,-703.9 speed/servo=375.8/0.0 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=213041 lap=3 idx=17 pose=825.3,-693.9,351.5 target=1027.1,-679.4 speed/servo=368.5/-15.6 tof_used=0,0 cs=880 correction=0.0,0.0
+[SLIP] deviation=-90.3%, angle=-26, expected_arc=2.4, actual_arc=0.2, radius=265.6 mm
+[LATER_TRACK] t=213291 lap=3 idx=19 pose=911.0,-700.9,0.6 target=1091.1,-622.0 speed/servo=368.5/-27.3 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=213541 lap=3 idx=21 pose=993.1,-688.1,17.1 target=1134.4,-549.5 speed/servo=352.1/-31.0 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=213792 lap=3 idx=22 pose=1065.1,-652.9,35.2 target=1147.7,-469.6 speed/servo=337.5/-33.2 tof_used=0,0 cs=880 correction=0.0,0.0
+[LATER_TRACK] t=214042 lap=3 idx=24 pose=1120.5,-598.3,54.1 target=1147.7,-393.2 speed/servo=354.2/-30.7 tof_used=0,0 cs=880 correction=0.0,0.0
+[SLIP] deviation=-88.8%, angle=-24, expected_arc=4.1, actual_arc=0.5, radius=291.0 mm
+[LATER_TRACK] t=214292 lap=3 idx=25 pose=1151.5,-522.8,74.3 target=1147.7,-314.6 speed/servo=410.7/-19.7 tof_used=0,0 cs=882 correction=0.0,0.0
+[LATER_TRACK] t=214542 lap=3 idx=27 pose=1164.9,-428.3,89.8 target=1147.6,-221.3 speed/servo=448.8/-6.1 tof_used=0,0 cs=891 correction=0.0,0.0
+[LATER_TRACK] t=214793 lap=3 idx=29 pose=1168.4,-326.1,95.6 target=1147.6,-119.1 speed/servo=487.3/0.0 tof_used=0,1 cs=900 correction=0.7,0.0
+[LATER_TRACK] t=215043 lap=3 idx=32 pose=1156.1,-213.9,98.0 target=1147.5,91.1 speed/servo=520.0/5.4 tof_used=0,0 cs=908 correction=0.0,0.0
+[LATER_TRACK] t=215293 lap=3 idx=34 pose=1133.6,-95.9,96.3 target=1147.4,209.1 speed/servo=520.0/7.5 tof_used=0,0 cs=917 correction=0.0,0.0
+[LATER_TRACK] t=215543 lap=3 idx=36 pose=1111.5,22.1,93.1 target=1147.4,327.1 speed/servo=465.4/8.2 tof_used=0,0 cs=926 correction=0.0,0.0
+[LATER_TRACK] t=215794 lap=3 idx=39 pose=1100.5,129.1,89.7 target=1147.3,434.2 speed/servo=520.0/7.0 tof_used=0,1 cs=935 correction=-1.2,0.0
+[LATER_TRACK] t=216046 lap=3 idx=41 pose=1100.6,242.8,86.3 target=1146.3,547.9 speed/servo=520.0/4.0 tof_used=0,0 cs=943 correction=0.0,0.0
+[LATER_TRACK] t=216296 lap=3 idx=43 pose=1106.9,362.3,84.0 target=1136.9,666.8 speed/servo=520.0/0.0 tof_used=0,0 cs=952 correction=0.0,0.0
+[LATER_TRACK] t=216548 lap=3 idx=46 pose=1114.1,480.5,81.4 target=1134.3,686.9 speed/servo=520.0/-3.7 tof_used=0,0 cs=961 correction=0.0,0.0
+[LATER_TRACK] t=216798 lap=3 idx=48 pose=1122.5,601.9,83.6 target=1108.2,806.9 speed/servo=520.0/-12.8 tof_used=0,0 cs=970 correction=0.0,0.0
+[LATER_TRACK] t=217054 lap=3 idx=49 pose=1125.9,725.6,93.4 target=1065.1,922.7 speed/servo=499.8/-16.6 tof_used=0,1 cs=979 correction=0.7,0.0
+[SLIP] deviation=-83.5%, angle=-18, expected_arc=3.5, actual_arc=0.6, radius=398.7 mm
+[LATER_TRACK] t=217304 lap=3 idx=51 pose=1123.7,841.1,105.9 target=1012.1,1019.1 speed/servo=465.1/-19.0 tof_used=0,0 cs=987 correction=0.0,0.0
+[LATER_TRACK] t=217554 lap=3 idx=52 pose=1113.9,940.2,119.7 target=956.6,1092.1 speed/servo=473.5/-18.4 tof_used=0,0 cs=995 correction=0.0,0.0
+[LATER_TRACK] t=217804 lap=3 idx=54 pose=1048.4,1028.2,133.2 target=881.9,1164.7 speed/servo=520.0/-8.8 tof_used=0,0 cs=995 correction=0.0,0.0
+[LATER_TRACK] t=218057 lap=3 idx=55 pose=959.5,1106.0,142.3 target=791.9,1228.9 speed/servo=520.0/0.0 tof_used=0,0 cs=995 correction=0.0,0.0
+[LATER_TRACK] t=218310 lap=3 idx=57 pose=861.8,1177.4,145.8 target=682.8,1277.6 speed/servo=516.8/-6.2 tof_used=0,0 cs=995 correction=0.0,0.0
+[LATER_TRACK] t=218560 lap=3 idx=58 pose=763.1,1250.3,150.5 target=563.8,1305.5 speed/servo=488.5/-16.9 tof_used=0,0 cs=999 correction=0.0,0.0
+[SLIP] deviation=-90.4%, angle=-18, expected_arc=3.6, actual_arc=0.3, radius=398.7 mm
+[LATER_TRACK] t=218810 lap=3 idx=60 pose=664.3,1300.6,162.1 target=454.8,1310.0 speed/servo=446.2/-18.1 tof_used=0,0 cs=1008 correction=0.0,0.0
+[LATER_TRACK] t=219060 lap=3 idx=61 pose=561.9,1330.5,174.5 target=352.0,1299.0 speed/servo=446.2/-16.5 tof_used=0,0 cs=1017 correction=0.0,0.0
+[LATER_TRACK] t=219310 lap=3 idx=63 pose=456.7,1337.5,187.3 target=263.6,1250.5 speed/servo=446.2/-19.7 tof_used=0,0 cs=1025 correction=0.0,0.0
+[LATER_TRACK] t=219560 lap=3 idx=65 pose=355.7,1328.3,201.0 target=184.9,1196.2 speed/servo=446.2/-19.0 tof_used=0,0 cs=1034 correction=0.0,0.0
+[SLIP] deviation=-94.7%, angle=-15, expected_arc=4.4, actual_arc=0.2, radius=483.4 mm
+[LATER_TRACK] t=219810 lap=3 idx=66 pose=263.6,1297.8,215.1 target=115.3,1148.3 speed/servo=467.8/-12.2 tof_used=0,0 cs=1043 correction=0.0,0.0
+[LATER_TRACK] t=220063 lap=3 idx=68 pose=181.6,1229.1,224.6 target=-53.5,1032.8 speed/servo=466.8/4.0 tof_used=0,0 cs=1044 correction=0.0,0.0
+[LATER_TRACK] t=220315 lap=3 idx=70 pose=103.1,1149.9,225.2 target=-157.1,1000.0 speed/servo=447.4/12.8 tof_used=0,0 cs=1044 correction=0.0,0.0
+[LATER_TRACK] t=220565 lap=3 idx=72 pose=19.1,1075.7,216.1 target=-268.3,1000.0 speed/servo=447.4/17.6 tof_used=0,0 cs=1044 correction=0.0,0.0
+[LATER_TRACK] t=220815 lap=3 idx=73 pose=-70.5,1022.9,205.1 target=-372.1,1000.0 speed/servo=447.4/16.9 tof_used=0,0 cs=1044 correction=0.0,0.0
+[LATER_TRACK] t=221065 lap=3 idx=75 pose=-167.6,988.3,194.1 target=-472.6,1000.0 speed/servo=361.2/13.4 tof_used=0,0 cs=1044 correction=0.0,0.0
+[LATER_TRACK] t=221316 lap=3 idx=77 pose=-258.4,935.2,184.3 target=-563.2,995.5 speed/servo=299.2/12.6 tof_used=0,0 cs=1052 correction=0.0,0.0
+[LATER_TRACK] t=221566 lap=3 idx=79 pose=-337.6,915.3,176.4 target=-640.7,979.5 speed/servo=465.4/6.9 tof_used=0,0 cs=1061 correction=0.0,0.0
+[LATER_TRACK] t=221816 lap=3 idx=80 pose=-407.4,921.4,171.3 target=-613.3,986.5 speed/servo=445.6/10.5 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=222069 lap=3 idx=82 pose=-479.6,935.5,167.0 target=-682.2,965.1 speed/servo=406.6/-5.9 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=222319 lap=3 idx=83 pose=-563.7,953.8,170.5 target=-763.0,924.5 speed/servo=390.4/-21.5 tof_used=0,0 cs=1062 correction=0.0,0.0
+[SLIP] deviation=-72.8%, angle=-25, expected_arc=2.6, actual_arc=0.7, radius=277.8 mm
+[LATER_TRACK] t=222569 lap=3 idx=85 pose=-646.5,959.2,182.9 target=-824.9,867.6 speed/servo=374.8/-27.9 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=222819 lap=3 idx=87 pose=-726.7,943.4,199.7 target=-858.9,794.8 speed/servo=345.2/-32.0 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=223071 lap=3 idx=88 pose=-792.4,908.0,217.2 target=-873.2,722.2 speed/servo=345.2/-32.0 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=223321 lap=3 idx=90 pose=-845.9,851.8,235.9 target=-874.0,645.4 speed/servo=367.2/-28.9 tof_used=0,0 cs=1062 correction=0.0,0.0
+[SLIP] deviation=-89.1%, angle=-27, expected_arc=3.2, actual_arc=0.3, radius=254.2 mm
+[LATER_TRACK] t=223571 lap=3 idx=92 pose=-880.4,776.2,255.0 target=-862.0,566.9 speed/servo=419.9/-22.9 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=223821 lap=3 idx=94 pose=-888.8,685.5,273.5 target=-851.4,480.0 speed/servo=459.8/-8.4 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=224071 lap=3 idx=96 pose=-874.8,585.1,280.4 target=-851.4,380.9 speed/servo=496.1/4.8 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=224321 lap=3 idx=98 pose=-855.2,479.5,279.4 target=-851.4,272.5 speed/servo=520.0/10.2 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=224571 lap=3 idx=101 pose=-841.1,363.0,274.1 target=-851.3,156.0 speed/servo=520.0/8.5 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=224821 lap=3 idx=103 pose=-838.4,246.4,268.6 target=-851.2,39.4 speed/servo=531.8/0.0 tof_used=0,0 cs=1062 correction=0.0,0.0
+[LATER_TRACK] t=225071 lap=3 idx=105 pose=-854.1,130.8,265.7 target=-851.1,-174.2 speed/servo=520.0/-4.1 tof_used=0,0 cs=1069 correction=0.0,0.0
+[LATER_TRACK] t=225321 lap=3 idx=108 pose=-856.9,17.1,265.4 target=-851.1,-287.9 speed/servo=520.0/-4.8 tof_used=0,0 cs=1078 correction=0.0,0.0
+[LATER_TRACK] t=225571 lap=3 idx=110 pose=-861.3,-99.2,266.2 target=-851.0,-404.2 speed/servo=403.3/-4.8 tof_used=0,0 cs=1087 correction=0.0,0.0
+[LATER_TRACK] t=225824 lap=3 idx=112 pose=-862.7,-201.8,267.2 target=-851.4,-506.8 speed/servo=355.8/-4.2 tof_used=1,0 cs=1096 correction=0.7,0.0
+[LATER_TRACK] t=226074 lap=3 idx=114 pose=-863.0,-294.1,267.8 target=-863.7,-597.9 speed/servo=301.0/0.0 tof_used=0,0 cs=1104 correction=0.0,0.0
+[LATER_TRACK] t=226324 lap=3 idx=115 pose=-860.4,-372.6,268.3 target=-869.8,-676.2 speed/servo=269.5/0.0 tof_used=0,0 cs=1113 correction=0.0,0.0
+[LATER_TRACK] t=226574 lap=3 idx=117 pose=-862.3,-441.1,268.6 target=-869.3,-646.7 speed/servo=205.0/0.0 tof_used=0,0 cs=1113 correction=0.0,0.0
+[LATER_TRACK] t=226827 lap=3 idx=118 pose=-863.5,-497.6,268.8 target=-869.3,-703.1 speed/servo=205.0/0.0 tof_used=0,0 cs=1113 correction=0.0,0.0
+[LATER_TRACK] t=227077 lap=3 idx=119 pose=-864.6,-552.6,269.0 target=-862.2,-759.8 speed/servo=205.0/0.0 tof_used=0,0 cs=1113 correction=0.0,0.0
+[LATER_TRACK] t=227327 lap=3 idx=120 pose=-865.3,-604.4,269.3 target=-849.4,-808.9 speed/servo=205.0/-6.4 tof_used=0,0 cs=1113 correction=0.0,0.0
+[FINAL PARK CORNER] Preflight rejected us=24088
+[LATER_TRACK] t=227577 lap=3 idx=121 pose=-865.6,-655.0,270.5 target=-830.2,-855.8 speed/servo=205.0/-11.9 tof_used=0,0 cs=1113 correction=0.0,0.0
+[FINAL PARK CORNER] Preflight rejected us=24288
+[FINAL PARK CORNER] Preflight rejected us=24299
+[SLIP] deviation=25.5%, angle=-17, expected_arc=4.0, actual_arc=5.0, radius=423.7 mm
+[LATER_TRACK] t=227827 lap=3 idx=122 pose=-863.9,-705.4,273.9 target=-798.3,-895.3 speed/servo=205.0/-18.7 tof_used=0,0 cs=1113 correction=0.0,0.0
+[SLIP] deviation=-86.7%, angle=-24, expected_arc=3.5, actual_arc=0.5, radius=291.0 mm
+[FINAL PARK] revision=20261209_local_rail_capture
+[FINAL PARK] Rolling straight merge to wall
+[FINAL_PARK_TRACE] t=229636 state/phase=27/0 xyh=-517.3/-1028.9/3.7 steering=-5 distance/speed=22613.0/213.6 loop_ms=1.3 tof_seq/age/raw/expected=7899/25/437.0/439.7 selected_raw=437.0 cs=0 wall_correction=0.0
+[SLIP] deviation=-67.1%, angle=42, expected_arc=1.4, actual_arc=0.5, radius=143.9 mm
+[FINAL_PARK_TRACE] t=229841 state/phase=27/0 xyh=-470.9/-1026.0/358.2 steering=42 distance/speed=22655.5/175.7 loop_ms=5.8 tof_seq/age/raw/expected=7907/0/451.0/438.0 selected_raw=451.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=230043 state/phase=27/0 xyh=-434.8/-1031.0/345.6 steering=42 distance/speed=22692.9/143.1 loop_ms=2.3 tof_seq/age/raw/expected=7914/2/445.0/439.0 selected_raw=445.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=230244 state/phase=27/0 xyh=-400.8/-1043.6/333.7 steering=38 distance/speed=22727.5/130.0 loop_ms=1.8 tof_seq/age/raw/expected=7921/4/441.0/454.4 selected_raw=441.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=230444 state/phase=27/0 xyh=-373.9/-1060.5/322.6 steering=29 distance/speed=22759.5/130.0 loop_ms=1.7 tof_seq/age/raw/expected=7928/3/-1.0/487.4 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=230644 state/phase=27/0 xyh=-354.9/-1077.2/315.4 steering=19 distance/speed=22784.6/137.6 loop_ms=9.8 tof_seq/age/raw/expected=7935/2/-1.0/519.3 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=230844 state/phase=27/0 xyh=-334.8/-1099.2/309.9 steering=6 distance/speed=22816.3/155.0 loop_ms=2.1 tof_seq/age/raw/expected=7942/2/-1.0/542.1 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=231044 state/phase=27/0 xyh=-309.7/-1130.6/308.1 steering=-13 distance/speed=22854.8/155.0 loop_ms=9.8 tof_seq/age/raw/expected=7949/2/-1.0/512.6 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=231245 state/phase=27/0 xyh=-290.7/-1153.8/311.4 steering=-29 distance/speed=22884.8/146.3 loop_ms=9.6 tof_seq/age/raw/expected=7956/2/-1.0/443.0 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=231446 state/phase=27/0 xyh=-272.2/-1172.7/317.8 steering=-39 distance/speed=22911.1/130.0 loop_ms=9.5 tof_seq/age/raw/expected=7963/2/-1.0/370.3 selected_raw=-1.0 cs=0 wall_correction=0.0
+[SLIP] deviation=-82.1%, angle=-42, expected_arc=1.3, actual_arc=0.2, radius=143.9 mm
+[FINAL_PARK_TRACE] t=231646 state/phase=27/0 xyh=-251.4/-1188.8/326.8 steering=-42 distance/speed=22937.4/130.0 loop_ms=9.6 tof_seq/age/raw/expected=7970/2/-1.0/310.9 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=231846 state/phase=27/0 xyh=-226.3/-1202.0/338.0 steering=-42 distance/speed=22967.0/130.0 loop_ms=1.6 tof_seq/age/raw/expected=7977/0/-1.0/270.3 selected_raw=-1.0 cs=0 wall_correction=0.0
+[FINAL_PARK_TRACE] t=232048 state/phase=27/0 xyh=-200.1/-1210.2/347.5 steering=-42 distance/speed=22994.7/130.0 loop_ms=2.0 tof_seq/age/raw/expected=7984/3/295.0/252.9 selected_raw=295.0 cs=0 wall_correction=0.0
+[RUN_LAP] v=1 t=232087 lap=3 elapsed_ms=96074 lap_ms=21710
+[PATH] Completed lap 3
+[LAPS] stage=FINISH; complete vehicle clear of last corner; direct parking
+[FINAL PARK WALL] initial_y_correction_mm=38.7
+[FINAL_PARK_TRACE] t=232249 state/phase=27/0 xyh=-174.2/-1175.3/355.2 steering=42 distance/speed=23019.6/130.0 loop_ms=9.9 tof_seq/age/raw/expected=7991/3/282.0/287.5 selected_raw=282.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=232450 state/phase=27/0 xyh=-143.4/-1180.0/346.3 steering=27 distance/speed=23050.9/130.0 loop_ms=5.8 tof_seq/age/raw/expected=7998/8/277.0/284.7 selected_raw=277.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=232651 state/phase=27/0 xyh=-115.4/-1188.9/340.5 steering=-11 distance/speed=23080.2/149.0 loop_ms=5.8 tof_seq/age/raw/expected=8005/8/273.0/280.9 selected_raw=273.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=232855 state/phase=27/0 xyh=-83.5/-1199.6/343.7 steering=-29 distance/speed=23114.4/144.8 loop_ms=6.3 tof_seq/age/raw/expected=8012/12/273.0/266.4 selected_raw=273.0 cs=1 wall_correction=38.7
+[SLIP] deviation=-79.5%, angle=-31, expected_arc=2.8, actual_arc=0.6, radius=215.6 mm
+[FINAL_PARK_TRACE] t=233060 state/phase=27/0 xyh=-51.8/-1206.7/351.3 steering=-26 distance/speed=23146.4/130.0 loop_ms=10.1 tof_seq/age/raw/expected=8019/17/261.0/255.6 selected_raw=261.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=233265 state/phase=27/0 xyh=-24.0/-1209.4/357.3 steering=-14 distance/speed=23174.5/145.2 loop_ms=7.8 tof_seq/age/raw/expected=8026/16/253.0/254.0 selected_raw=253.0 cs=1 wall_correction=38.7
+[FINAL PARK] Dual-marker scan armed
+[FINAL_PARK_TRACE] t=233466 state/phase=5/1 xyh=8.7/-1209.6/1.0 steering=-2 distance/speed=23207.0/156.1 loop_ms=7.0 tof_seq/age/raw/expected=8033/16/255.0/256.2 selected_raw=255.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=233666 state/phase=5/1 xyh=43.9/-1208.5/2.3 steering=14 distance/speed=23242.5/135.1 loop_ms=7.1 tof_seq/age/raw/expected=8040/17/261.0/258.3 selected_raw=261.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=233875 state/phase=5/1 xyh=75.1/-1207.5/0.8 steering=14 distance/speed=23273.9/109.3 loop_ms=6.6 tof_seq/age/raw/expected=8048/0/268.0/258.1 selected_raw=268.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=234076 state/phase=5/1 xyh=93.9/-1207.5/359.1 steering=14 distance/speed=23292.6/87.2 loop_ms=4.7 tof_seq/age/raw/expected=8055/1/266.0/256.9 selected_raw=266.0 cs=1 wall_correction=38.7
+[MOTOR LOAD COMP] target/profile/measured_mm_s=84/84.0/62.8 deficit_mm_s=21.2 compensation_dc=0.6 output_dc=90.9
+[FINAL_PARK_TRACE] t=234281 state/phase=5/1 xyh=108.7/-1207.9/358.1 steering=6 distance/speed=23307.3/84.0 loop_ms=8.1 tof_seq/age/raw/expected=8062/8/260.0/256.0 selected_raw=260.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=234482 state/phase=5/2 xyh=126.0/-1208.6/357.0 steering=3 distance/speed=23324.7/84.0 loop_ms=10.4 tof_seq/age/raw/expected=8069/10/83.0/254.7 selected_raw=83.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=234684 state/phase=5/2 xyh=140.7/-1209.4/356.6 steering=-8 distance/speed=23339.1/84.0 loop_ms=8.5 tof_seq/age/raw/expected=8076/9/71.0/253.7 selected_raw=71.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=234887 state/phase=5/2 xyh=151.9/-1210.1/356.9 steering=-8 distance/speed=23350.3/84.0 loop_ms=11.9 tof_seq/age/raw/expected=8083/4/70.0/253.2 selected_raw=70.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=235087 state/phase=5/2 xyh=166.4/-1210.8/357.2 steering=-8 distance/speed=23364.8/84.0 loop_ms=12.2 tof_seq/age/raw/expected=8090/4/224.0/252.6 selected_raw=224.0 cs=1 wall_correction=38.7
+[FINAL PARK EDGE] moving_x/raw_mm=186.3/146.0
+[FINAL_PARK_TRACE] t=235288 state/phase=5/3 xyh=177.8/-1211.3/357.6 steering=3 distance/speed=23376.4/84.0 loop_ms=4.4 tof_seq/age/raw/expected=8097/2/263.0/252.3 selected_raw=263.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=235491 state/phase=5/3 xyh=197.0/-1212.1/357.7 steering=14 distance/speed=23395.5/84.0 loop_ms=12.5 tof_seq/age/raw/expected=8104/4/264.0/251.6 selected_raw=264.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=235694 state/phase=5/3 xyh=220.1/-1213.2/356.2 steering=11 distance/speed=23418.7/84.0 loop_ms=13.2 tof_seq/age/raw/expected=8111/5/265.0/249.7 selected_raw=265.0 cs=1 wall_correction=38.7
+[FINAL_PARK_TRACE] t=235895 state/phase=5/3 xyh=239.9/-1210.8/354.7 steering=11 distance/speed=23438.5/84.0 loop_ms=4.4 tof_seq/age/raw/expected=8118/9/263.0/251.7 selected_raw=263.0 cs=5 wall_correction=1.0
+[FINAL_PARK_TRACE] t=236097 state/phase=5/3 xyh=252.2/-1205.1/353.9 steering=0 distance/speed=23450.7/84.0 loop_ms=3.5 tof_seq/age/raw/expected=8125/15/263.0/257.3 selected_raw=263.0 cs=12 wall_correction=1.0
+[FINAL_PARK_TRACE] t=236297 state/phase=5/3 xyh=267.1/-1202.5/353.4 steering=0 distance/speed=23465.9/84.0 loop_ms=3.4 tof_seq/age/raw/expected=8132/10/261.0/259.8 selected_raw=261.0 cs=19 wall_correction=0.3
+[FINAL_PARK_TRACE] t=236498 state/phase=5/3 xyh=275.8/-1202.2/353.3 steering=-2 distance/speed=23474.5/84.0 loop_ms=4.0 tof_seq/age/raw/expected=8139/16/260.0/260.1 selected_raw=260.0 cs=26 wall_correction=-0.1
+[FINAL_PARK_TRACE] t=236701 state/phase=5/3 xyh=291.6/-1202.7/352.8 steering=-2 distance/speed=23490.7/84.0 loop_ms=4.0 tof_seq/age/raw/expected=8146/13/262.0/259.6 selected_raw=262.0 cs=33 wall_correction=0.5
+[FINAL_PARK_TRACE] t=236901 state/phase=5/3 xyh=310.5/-1204.6/352.4 steering=3 distance/speed=23509.6/84.0 loop_ms=5.8 tof_seq/age/raw/expected=8153/19/257.0/257.7 selected_raw=257.0 cs=40 wall_correction=-0.2
+[FINAL_PARK_TRACE] t=237103 state/phase=5/3 xyh=330.5/-1205.8/352.2 steering=-11 distance/speed=23529.7/84.0 loop_ms=4.8 tof_seq/age/raw/expected=8160/14/259.0/256.5 selected_raw=259.0 cs=47 wall_correction=0.6
+[FINAL_PARK_TRACE] t=237304 state/phase=5/3 xyh=342.3/-1206.5/352.9 steering=-12 distance/speed=23541.6/84.0 loop_ms=4.0 tof_seq/age/raw/expected=8167/20/255.0/255.8 selected_raw=255.0 cs=54 wall_correction=-0.2
+[FINAL_PARK_TRACE] t=237506 state/phase=5/3 xyh=357.5/-1206.7/353.5 steering=8 distance/speed=23556.8/78.9 loop_ms=4.0 tof_seq/age/raw/expected=8174/21/258.0/255.6 selected_raw=258.0 cs=59 wall_correction=0.6
+[MOTOR LOAD COMP] target/profile/measured_mm_s=84/84.0/47.5 deficit_mm_s=36.5 compensation_dc=8.3 output_dc=99.8
+[FINAL_PARK_TRACE] t=237713 state/phase=5/3 xyh=367.9/-1207.9/353.2 steering=7 distance/speed=23567.3/84.0 loop_ms=4.4 tof_seq/age/raw/expected=8182/2/255.0/254.4 selected_raw=255.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=237913 state/phase=5/3 xyh=375.8/-1208.9/353.0 steering=-12 distance/speed=23575.4/84.0 loop_ms=4.4 tof_seq/age/raw/expected=8189/1/255.0/253.4 selected_raw=255.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=238113 state/phase=5/3 xyh=391.2/-1210.6/354.0 steering=-13 distance/speed=23591.2/84.0 loop_ms=4.4 tof_seq/age/raw/expected=8196/0/252.0/251.8 selected_raw=252.0 cs=59 wall_correction=0.6
+[FINAL PARK EDGE] fixed_x/raw_mm=437.6/109.0
+[FINAL_PARK_TRACE] t=238315 state/phase=5/4 xyh=408.7/-1212.3/355.4 steering=-14 distance/speed=23608.5/74.3 loop_ms=4.7 tof_seq/age/raw/expected=8203/0/53.0/250.4 selected_raw=53.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=238524 state/phase=5/4 xyh=418.3/-1213.0/356.2 steering=-8 distance/speed=23619.0/66.0 loop_ms=3.7 tof_seq/age/raw/expected=8210/2/52.0/250.0 selected_raw=52.0 cs=59 wall_correction=0.6
+[MOTOR LOAD COMP] target/profile/measured_mm_s=66/66.0/44.8 deficit_mm_s=21.2 compensation_dc=0.6 output_dc=86.0
+[FINAL_PARK_TRACE] t=238724 state/phase=5/4 xyh=430.5/-1213.7/356.9 steering=-8 distance/speed=23630.8/66.0 loop_ms=3.7 tof_seq/age/raw/expected=8217/1/56.0/249.5 selected_raw=56.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=238924 state/phase=6/5 xyh=436.9/-1214.1/357.5 steering=-6 distance/speed=23636.7/66.0 loop_ms=8.6 tof_seq/age/raw/expected=8224/1/249.0/249.5 selected_raw=249.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=239124 state/phase=6/5 xyh=436.9/-1214.1/357.5 steering=-6 distance/speed=23636.7/66.0 loop_ms=0.5 tof_seq/age/raw/expected=8231/0/249.0/249.5 selected_raw=249.0 cs=59 wall_correction=0.6
+[FINAL PARK WALL] clear_gap_range_mm=259.0
+[FINAL PARK EDGE] CCW fixed edge refinement_mm=-8.5
+[FINAL PARK SCAN] fixed/moving/gap_mm=429.2/186.3/242.9 correction_x_y_mm=38.8/2.5 valid=yes
+[FINAL PARK] Registered capture: direct alignment swept preflight PASS
+[FINAL_PARK_TRACE] t=239326 state/phase=7/5 xyh=475.8/-1211.5/357.5 steering=0 distance/speed=23636.7/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8238/2/246.0/252.0 selected_raw=246.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=239526 state/phase=7/5 xyh=475.8/-1211.5/357.5 steering=0 distance/speed=23636.7/0.0 loop_ms=8.8 tof_seq/age/raw/expected=8245/1/246.0/252.0 selected_raw=246.0 cs=59 wall_correction=0.6
+[FINAL PARK] Capture target x=503.00
+[FINAL_PARK_TRACE] t=239727 state/phase=8/5 xyh=477.5/-1211.6/357.6 steering=-13 distance/speed=23638.4/14.4 loop_ms=3.7 tof_seq/age/raw/expected=8252/0/249.0/252.0 selected_raw=249.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=239929 state/phase=8/5 xyh=484.2/-1211.8/358.2 steering=-12 distance/speed=23645.1/40.2 loop_ms=7.4 tof_seq/age/raw/expected=8259/7/249.0/252.1 selected_raw=249.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=240132 state/phase=8/5 xyh=492.4/-1212.0/359.0 steering=-10 distance/speed=23653.4/65.9 loop_ms=7.4 tof_seq/age/raw/expected=8266/11/254.0/252.3 selected_raw=254.0 cs=59 wall_correction=0.6
+[MOTOR LOAD COMP] target/profile/measured_mm_s=81/81.0/44.8 deficit_mm_s=36.2 compensation_dc=8.1 output_dc=92.4
+[FINAL_PARK_TRACE] t=240332 state/phase=9/5 xyh=502.2/-1212.1/359.7 steering=-9 distance/speed=23663.1/81.0 loop_ms=0.5 tof_seq/age/raw/expected=8273/10/258.0/252.6 selected_raw=258.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] Capture accepted; heading error_deg=-0.2
+[FINAL_PARK_TRACE] t=240532 state/phase=23/5 xyh=502.2/-1212.1/359.8 steering=50 distance/speed=23663.1/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8280/11/258.0/252.7 selected_raw=258.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=240732 state/phase=23/5 xyh=502.2/-1212.1/359.8 steering=50 distance/speed=23663.1/0.0 loop_ms=0.7 tof_seq/age/raw/expected=8287/10/259.0/252.7 selected_raw=259.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] start step=1 steering=50 target_deg/mm=47.0/0.0
+[FINAL_PARK_TRACE] t=240932 state/phase=24/5 xyh=502.1/-1212.1/359.8 steering=50 distance/speed=23663.0/-2.6 loop_ms=1.2 tof_seq/age/raw/expected=8294/10/259.0/252.7 selected_raw=259.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=241132 state/phase=24/5 xyh=495.3/-1212.2/1.4 steering=50 distance/speed=23656.2/-27.4 loop_ms=0.7 tof_seq/age/raw/expected=8301/10/257.0/253.9 selected_raw=257.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=241332 state/phase=24/5 xyh=488.6/-1212.5/4.4 steering=50 distance/speed=23649.5/-44.5 loop_ms=0.5 tof_seq/age/raw/expected=8308/10/263.0/256.4 selected_raw=263.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=241532 state/phase=24/5 xyh=478.1/-1213.7/8.7 steering=50 distance/speed=23638.7/-45.0 loop_ms=0.8 tof_seq/age/raw/expected=8315/10/265.0/260.7 selected_raw=265.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=241732 state/phase=24/5 xyh=469.4/-1215.3/12.7 steering=50 distance/speed=23630.1/-45.0 loop_ms=1.2 tof_seq/age/raw/expected=8322/10/274.0/265.9 selected_raw=274.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=241932 state/phase=24/5 xyh=463.7/-1216.7/15.0 steering=50 distance/speed=23624.2/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8329/9/271.0/268.9 selected_raw=271.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=242132 state/phase=24/5 xyh=455.9/-1219.1/18.3 steering=50 distance/speed=23616.0/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8336/7/287.0/274.2 selected_raw=287.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=242332 state/phase=24/5 xyh=445.2/-1223.2/23.7 steering=50 distance/speed=23604.6/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8343/9/282.0/285.0 selected_raw=282.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=242532 state/phase=24/5 xyh=436.1/-1227.6/28.0 steering=50 distance/speed=23594.4/-45.0 loop_ms=4.8 tof_seq/age/raw/expected=8350/9/302.0/294.9 selected_raw=302.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=242732 state/phase=24/5 xyh=423.9/-1235.0/34.1 steering=50 distance/speed=23580.2/-45.0 loop_ms=4.5 tof_seq/age/raw/expected=8357/9/-1.0/311.9 selected_raw=-1.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=242933 state/phase=24/5 xyh=413.0/-1243.3/41.0 steering=50 distance/speed=23566.0/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8364/10/230.0/339.7 selected_raw=230.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=243133 state/phase=24/5 xyh=405.7/-1250.2/45.1 steering=50 distance/speed=23556.3/-35.0 loop_ms=4.5 tof_seq/age/raw/expected=8371/9/117.0/358.9 selected_raw=117.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=243333 state/phase=25/5 xyh=403.7/-1252.3/47.8 steering=50 distance/speed=23553.6/-35.0 loop_ms=0.5 tof_seq/age/raw/expected=8378/10/101.0/378.0 selected_raw=101.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] end step=1 heading/travel_mm=47.8/109.5
+[FINAL_PARK_TRACE] t=243534 state/phase=23/5 xyh=403.7/-1252.3/47.5 steering=0 distance/speed=23553.6/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8385/11/99.0/375.1 selected_raw=99.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=243734 state/phase=23/5 xyh=403.7/-1252.3/47.5 steering=0 distance/speed=23553.6/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8392/11/101.0/375.6 selected_raw=101.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] start step=2 steering=0 target_deg/mm=47.0/125.0
+[FINAL_PARK_TRACE] t=243934 state/phase=24/5 xyh=402.5/-1253.5/47.6 steering=0 distance/speed=23551.7/-12.3 loop_ms=0.5 tof_seq/age/raw/expected=8399/10/98.0/373.9 selected_raw=98.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=244135 state/phase=24/5 xyh=397.9/-1258.6/47.6 steering=0 distance/speed=23544.9/-36.6 loop_ms=1.1 tof_seq/age/raw/expected=8406/10/84.0/366.5 selected_raw=84.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=244336 state/phase=24/5 xyh=393.7/-1263.3/47.6 steering=0 distance/speed=23538.3/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8413/9/74.0/360.3 selected_raw=74.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=244536 state/phase=24/5 xyh=389.1/-1268.3/47.7 steering=0 distance/speed=23531.9/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8420/6/65.0/353.6 selected_raw=65.0 cs=59 wall_correction=0.6
+[MOTOR LOAD COMP] target/profile/measured_mm_s=-45/-45.0/-23.7 deficit_mm_s=21.3 compensation_dc=-0.6 output_dc=-76.4
+[FINAL_PARK_TRACE] t=244738 state/phase=24/5 xyh=385.9/-1271.8/47.8 steering=0 distance/speed=23527.1/-45.0 loop_ms=4.8 tof_seq/age/raw/expected=8427/5/58.0/348.7 selected_raw=58.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=244941 state/phase=24/5 xyh=380.5/-1277.8/47.8 steering=0 distance/speed=23518.6/-45.0 loop_ms=4.9 tof_seq/age/raw/expected=8434/5/56.0/340.2 selected_raw=56.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=245144 state/phase=24/5 xyh=374.1/-1284.8/47.9 steering=0 distance/speed=23509.2/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8441/2/59.0/330.3 selected_raw=59.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=245344 state/phase=24/5 xyh=364.8/-1295.1/48.0 steering=0 distance/speed=23495.7/-45.0 loop_ms=8.6 tof_seq/age/raw/expected=8448/2/68.0/315.5 selected_raw=68.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=245544 state/phase=24/5 xyh=354.5/-1306.6/48.2 steering=0 distance/speed=23480.0/-45.0 loop_ms=4.5 tof_seq/age/raw/expected=8455/0/77.0/299.9 selected_raw=77.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=245748 state/phase=24/5 xyh=345.5/-1316.7/48.3 steering=0 distance/speed=23466.4/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8462/1/90.0/285.5 selected_raw=90.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=245951 state/phase=24/5 xyh=340.5/-1322.4/48.4 steering=0 distance/speed=23458.8/-45.0 loop_ms=2.6 tof_seq/age/raw/expected=8469/0/99.0/277.7 selected_raw=99.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=246153 state/phase=24/5 xyh=334.4/-1329.2/48.5 steering=0 distance/speed=23449.7/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8476/0/108.0/267.9 selected_raw=108.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=246357 state/phase=24/5 xyh=329.5/-1334.7/48.5 steering=0 distance/speed=23442.8/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8483/1/113.0/259.9 selected_raw=113.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=246560 state/phase=24/5 xyh=325.5/-1339.3/48.6 steering=0 distance/speed=23436.4/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8490/1/119.0/253.1 selected_raw=119.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=246762 state/phase=24/5 xyh=322.1/-1343.1/48.6 steering=0 distance/speed=23431.5/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8497/0/124.0/247.6 selected_raw=124.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=246965 state/phase=25/5 xyh=319.8/-1345.7/48.7 steering=0 distance/speed=23428.0/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8504/0/128.0/244.3 selected_raw=128.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] end step=2 heading/travel_mm=48.7/125.6
+[FINAL_PARK_TRACE] t=247168 state/phase=23/5 xyh=319.8/-1345.7/48.9 steering=-50 distance/speed=23428.0/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8511/1/131.0/245.4 selected_raw=131.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=247371 state/phase=23/5 xyh=319.8/-1345.7/48.9 steering=-50 distance/speed=23428.0/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8518/1/131.0/245.3 selected_raw=131.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] start step=3 steering=-50 target_deg/mm=22.5/0.0
+[FINAL_PARK_TRACE] t=247578 state/phase=24/5 xyh=317.8/-1348.0/48.4 steering=-50 distance/speed=23424.9/-16.5 loop_ms=0.5 tof_seq/age/raw/expected=8525/1/129.0/238.9 selected_raw=129.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=247779 state/phase=24/5 xyh=313.6/-1352.5/45.6 steering=-50 distance/speed=23418.2/-39.8 loop_ms=0.5 tof_seq/age/raw/expected=8532/0/135.0/216.6 selected_raw=135.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=247980 state/phase=24/5 xyh=307.5/-1358.3/41.4 steering=-50 distance/speed=23410.2/-45.0 loop_ms=4.9 tof_seq/age/raw/expected=8539/0/146.0/189.0 selected_raw=146.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=248182 state/phase=24/5 xyh=299.5/-1364.8/36.9 steering=-50 distance/speed=23400.0/-45.0 loop_ms=0.5 tof_seq/age/raw/expected=8546/1/158.0/164.1 selected_raw=158.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=248382 state/phase=24/5 xyh=289.8/-1371.4/30.6 steering=-50 distance/speed=23388.0/-45.0 loop_ms=2.4 tof_seq/age/raw/expected=8553/0/164.0/138.2 selected_raw=164.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=248583 state/phase=24/5 xyh=281.9/-1375.7/26.2 steering=-50 distance/speed=23379.2/-38.3 loop_ms=0.5 tof_seq/age/raw/expected=8560/1/147.0/123.3 selected_raw=147.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=248783 state/phase=24/5 xyh=275.1/-1378.8/23.1 steering=-50 distance/speed=23371.8/-35.0 loop_ms=8.9 tof_seq/age/raw/expected=8567/2/124.0/113.7 selected_raw=124.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] end step=3 heading/travel_mm=21.8/56.4
+[FINAL_PARK_TRACE] t=248983 state/phase=23/5 xyh=274.9/-1378.9/21.8 steering=50 distance/speed=23371.6/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8574/0/111.0/111.4 selected_raw=111.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=249186 state/phase=23/5 xyh=274.9/-1378.9/21.8 steering=50 distance/speed=23371.6/0.0 loop_ms=0.5 tof_seq/age/raw/expected=8581/4/109.0/111.4 selected_raw=109.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] start step=4 steering=50 target_deg/mm=0.0/0.0
+[FINAL_PARK_TRACE] t=249386 state/phase=24/5 xyh=274.9/-1378.9/21.8 steering=50 distance/speed=23371.6/0.2 loop_ms=0.5 tof_seq/age/raw/expected=8588/2/109.0/111.4 selected_raw=109.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=249586 state/phase=24/5 xyh=281.1/-1376.5/20.3 steering=50 distance/speed=23378.3/23.1 loop_ms=0.7 tof_seq/age/raw/expected=8595/2/106.0/111.5 selected_raw=106.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=249786 state/phase=24/5 xyh=288.5/-1373.9/17.4 steering=50 distance/speed=23386.1/42.8 loop_ms=8.6 tof_seq/age/raw/expected=8602/1/106.0/109.7 selected_raw=106.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=249986 state/phase=24/5 xyh=299.2/-1371.0/13.2 steering=50 distance/speed=23397.2/45.0 loop_ms=0.7 tof_seq/age/raw/expected=8609/2/105.0/106.9 selected_raw=105.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=250186 state/phase=24/5 xyh=315.1/-1368.3/6.0 steering=50 distance/speed=23413.6/45.0 loop_ms=0.5 tof_seq/age/raw/expected=8616/1/100.0/101.6 selected_raw=100.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=250387 state/phase=25/5 xyh=327.8/-1367.6/359.5 steering=50 distance/speed=23426.0/35.0 loop_ms=0.5 tof_seq/age/raw/expected=8623/1/95.0/97.0 selected_raw=95.0 cs=59 wall_correction=0.6
+[FINAL PARK FIXED] end step=4 heading/travel_mm=-1.4/54.5
+[FINAL_PARK_TRACE] t=250589 state/phase=13/5 xyh=327.8/-1367.6/358.6 steering=0 distance/speed=23426.0/35.0 loop_ms=0.5 tof_seq/age/raw/expected=8630/0/90.0/96.4 selected_raw=90.0 cs=59 wall_correction=0.6
+[FINAL_PARK_TRACE] t=250792 state/phase=13/5 xyh=327.8/-1367.6/358.5 steering=0 distance/speed=23426.0/35.0 loop_ms=0.5 tof_seq/age/raw/expected=8637/1/88.0/96.4 selected_raw=88.0 cs=59 wall_correction=0.6
+[FINAL PARK RESULT] contained=yes stopped=yes pose_x_y_heading=327.8/-1367.6/358.5 travel_mm=813.0
+[FINAL PARK] Complete; motor hold active
+[RUN_END] v=1 t=250943 elapsed_ms=114930 outcome=completed reason=final_parking_stop truncated=0 sample_bytes=0 route_bytes=0 event_bytes=246
+Mode OBSTACLE_CHALLENGE completed.
+Paused. Pending mode: OBSTACLE_CHALLENGE
+SYSTEM DISABLED

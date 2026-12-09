@@ -22,7 +22,7 @@ def without_includes(source):
     return re.sub(r'^\s*#(?:include[^\n]*|pragma once)', '', source, flags=re.MULTILINE)
 
 
-def main(extra_checks=None):
+def main(extra_checks=None, run_legacy=True):
     OUT.mkdir(parents=True, exist_ok=True)
     motor = (ROOT / 'src/motor_control.cpp').read_text()
     sensors = (ROOT / 'src/sensors.cpp').read_text()
@@ -49,6 +49,7 @@ def main(extra_checks=None):
 constexpr int A0=0,A1=1,A2=2;
 constexpr float PI=3.14159265358979323846f;
 #include "config.h"
+#include "drive_profile.h"
 #include "runtime_safety.h"
 template<class T> T constrain(T v,T lo,T hi){return v<lo?lo:(v>hi?hi:v);}
 struct TwoWire{};
@@ -57,10 +58,13 @@ using VL53L4CX_DistanceModes=int;
     prefix += without_includes((ROOT / 'include/navigation_controller.h').read_text())
     prefix += without_includes((ROOT / 'include/sensors.h').read_text())
     prefix += actuator
+    prefix += '\nint servo_last_command=0; uint32_t servo_last_command_ms=0; uint32_t millis();\n'
     prefix += '\nvoid stop(bool hold=false);\n'
     prefix += '\n'.join(block(motor, motor.index(s)) for s in (
         'void steer(int angle)', 'void set_steering(int angle)',
         'void set_speed(int speed)', 'void stop(bool hold)'))
+    prefix += '\nfloat acc=DEFAULT_ACCELERATION;\n'
+    prefix += '\n' + block(motor, motor.index('void set_acceleration(int acceleration)'))
     prefix += r'''
 uint32_t nowMs=0; uint32_t millis(){return nowMs;}
 unsigned long current_time=0;
@@ -139,6 +143,7 @@ int main(){
    assert(nav_state==NAV_FOLLOWING&&fabs(nav_gyro_target-90*corner*sign)<.01f);
    angle=nav_gyro_target;
   }
+  current_speed=measured_speed=300;
   current_distance=nav_start_distance+501;knownFrames(sign,300);tick();
   assert(nav_state==NAV_STOPPED&&!navigation_is_complete());
   current_speed=measured_speed=300;tick();assert(target_speed==0&&!navigation_is_complete());
@@ -154,26 +159,26 @@ int main(){
  std::cout<<"PASS actual motor/servo commands restore steering after a gyro stop in both Open moving states\n";
  reset();navigation_set_speed(OBSTACLE_CRUISE_SPEED);navigation_disable();
  startOpen();
- assert(target_speed==OBSTACLE_CRUISE_SPEED);
- std::cout<<"FINDING switching from Obstacle retains navigation speed="<<target_speed<<" instead of startup 300\n";
+ assert(nav_normal_speed==OPEN_STRAIGHT_SPEED_MM_S&&target_speed==OPEN_SCAN_SPEED_MM_S);
+ std::cout<<"PASS switching from Obstacle resets Open sprint speed; discovery remains at caution pace\n";
  for(int sign:{-1,1}){
   reset();selectSide(sign);nav_turn_count=12;nav_completed_rounds=3;
   current_distance=501;knownFrames(sign,9999);tick();
-  assert(nav_state==NAV_FOLLOWING&&target_speed==300&&!navigation_is_complete());
+  assert(nav_state==NAV_STOPPED&&target_speed==0);
   for(int n=0;n<2;++n){knownFrames(sign,9999);tick(30);}
-  assert(nav_state==NAV_TURNING&&nav_turn_count==13&&!navigation_is_complete());
+  assert(nav_state==NAV_STOPPED&&nav_turn_count==12);
   reset();selectSide(sign);nav_turn_count=12;nav_completed_rounds=3;
   current_distance=1000;tick(); // all side frames unavailable
-  assert(nav_state==NAV_FOLLOWING&&target_speed==300&&!navigation_is_complete());
+  assert(nav_state==NAV_STOPPED&&target_speed==0);
  }
- std::cout<<"FINDING missing wall at finish permits thirteenth turn instead of stopping (CW/CCW)\n";
+ std::cout<<"PASS finish overrides gaps and missing walls without a thirteenth turn (CW/CCW)\n";
  reset();selectSide(1);nav_state=NAV_TURNING;nav_turn_angle=90;
  for(int i=0;i<1000;++i){current_distance+=3;tick();}
  assert(nav_state==NAV_TURNING&&target_speed==300);
  std::cout<<"FINDING fresh but unchanging gyro: still turning after simulated 10s/3000mm; no turn limit\n";
  reset();frames(300,300);tick();assert(actualBudget==300000);
- navigation_disable();assert(actualBudget==300000);
- std::cout<<"FINDING disabling during discovery leaves side sensors at 300000us budget\n";
+ navigation_disable();assert(actualBudget==TOF_TIMING_BUDGET_US);
+ std::cout<<"PASS disabling discovery restores the normal sensor budget\n";
 }
 '''
     compiler = shutil.which('g++') or shutil.which('clang++')
@@ -195,8 +200,9 @@ int main(){
         if result.returncode:
             raise SystemExit(result.returncode)
 
-    run('open_challenge', prefix + without_includes(nav) +
-        '\nvoid startOpen(){' + open_start + '\n}\n' + driver)
+    if run_legacy:
+        run('open_challenge', prefix + without_includes(nav) +
+            '\nvoid startOpen(){' + open_start + '\n}\n' + driver)
     # Frozen parent of the fresh-frame change: demonstrate the timing regression
     # and distinguish existing finish behavior from a newly introduced defect.
     historical = subprocess.check_output(['git', 'show',
@@ -214,7 +220,8 @@ int main(){
  std::cout<<"REFERENCE 861ed8e missing-wall finish defect already present\n";
 }
 '''
-    run('historical_open', prefix + without_includes(historical) + historical_driver)
+    if run_legacy:
+        run('historical_open', prefix + without_includes(historical) + historical_driver)
     if extra_checks is not None:
         helpers = driver[driver.index('void frame('):driver.index('int main(){')]
         extra_checks(prefix, nav, historical, helpers)
