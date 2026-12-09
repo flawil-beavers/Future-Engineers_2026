@@ -7,6 +7,7 @@
 #include "runtime_safety.h"
 #include "config.h"
 #include <Wire.h>
+#include <mbed.h>
 #include "logger.h"
 #include "motor_control.h"
 #include "final_parking.h"
@@ -28,6 +29,124 @@ static float current_degree = 0;
 static float current_heading = 0;
 static bool gyro_stream_healthy = false;
 static uint32_t gyro_last_valid_report_ms = 0;
+
+// Supplied by the M7 build middleware in the Adafruit SPI implementation.
+uint32_t bno085_spi_wait_reset_count();
+uint32_t bno085_spi_stream_timeout_count();
+void bno085_set_bounded_spi_read(bool enabled);
+
+#if GYRO_DEDICATED_SERVICE
+struct GyroSample {
+  float angle = 0;
+  float heading = 0;
+  uint32_t report_ms = 0;
+  bool healthy = false;
+};
+
+// The worker owns SPI and the running yaw accumulator. The control loop latches
+// one coherent sample and is the only context that can authorize motor recovery.
+static GyroSample gyro_published;
+static GyroSample gyro_control_sample;
+static uint32_t gyro_fault_ms = 0;
+static bool gyro_fault_pending = false;
+static bool gyro_fault_notified = false;
+static uint32_t gyro_authorized_stable_ms = 200;
+struct GyroRecoveryResult {
+  char diagnostic[320];
+  bool restarted;
+};
+static GyroRecoveryResult gyro_recovery_result;
+static bool gyro_result_pending = false;
+static bool gyro_stable_pending = false;
+
+constexpr uint32_t GYRO_READY_EVENT = 1U;
+constexpr uint32_t GYRO_RESTART_EVENT = 2U;
+alignas(8) static unsigned char gyro_worker_stack[4096];
+static rtos::Thread gyro_worker(osPriorityAboveNormal, sizeof(gyro_worker_stack),
+                               gyro_worker_stack, "BNO085");
+static rtos::EventFlags gyro_events;
+#endif
+
+static volatile uint32_t gyro_int_edges = 0;
+static volatile uint32_t gyro_last_int_us = 0;
+
+static void record_gyro_ready_edge()
+{
+  gyro_last_int_us = micros();
+  ++gyro_int_edges;
+#if GYRO_DEDICATED_SERVICE
+  gyro_events.set(GYRO_READY_EVENT);
+#endif
+}
+
+struct GyroReportDiagnostics {
+  uint32_t poll_max_ms = 0;
+  uint32_t spi_max_us = 0;
+  uint32_t ready_max_us = 0;
+  uint32_t empty = 0;
+  uint32_t other = 0;
+  uint32_t invalid = 0;
+  uint32_t first_edge = 0;
+  uint32_t first_driver_reset = 0;
+  uint32_t first_spi_timeout = 0;
+  uint32_t serviced_edge = 0;
+
+  void clear()
+  {
+    const uint32_t last_serviced_edge = serviced_edge;
+    *this = {};
+    serviced_edge = last_serviced_edge;
+    first_edge = gyro_int_edges;
+    first_driver_reset = bno085_spi_wait_reset_count();
+    first_spi_timeout = bno085_spi_stream_timeout_count();
+  }
+
+  void notePoll(uint32_t gap_ms) { if (gap_ms > poll_max_ms) poll_max_ms = gap_ms; }
+
+  void noteSpi(uint32_t call_us, bool has_event, bool expected_event)
+  {
+    if (call_us > spi_max_us) spi_max_us = call_us;
+    if (!has_event) ++empty;
+    else if (!expected_event) ++other;
+  }
+
+  void noteReady()
+  {
+    uint32_t edge_count;
+    uint32_t edge_us;
+    {
+      mbed::CriticalSectionLock lock;
+      edge_count = gyro_int_edges;
+      edge_us = gyro_last_int_us;
+    }
+    if (edge_count == serviced_edge) return;
+    serviced_edge = edge_count;
+    const uint32_t age_us = uint32_t(micros() - edge_us);
+    if (age_us > ready_max_us) ready_max_us = age_us;
+  }
+
+  void formatFault(char (&line)[320], bool notified, uint32_t at_ms,
+                   uint32_t recovery_ms, uint32_t edge_count,
+                   uint32_t driver_resets, bool int_high) const
+  {
+    snprintf(line, sizeof(line),
+        "[GYRO FAULT] v=1 t=%lu cause=%s age_ms=%lu poll_max_ms=%lu int_high=%u"
+        " edges=%lu latest_edge_service_max_us=%lu spi_max_us=%lu"
+        " empty/other/invalid=%lu/%lu/%lu driver_resets_before/during=%lu/%lu"
+        " spi_wait_timeouts=%lu recovery_ms=%lu",
+        (unsigned long)at_ms, notified ? "sh2_reset" : "timeout",
+        (unsigned long)(at_ms - gyro_last_valid_report_ms), (unsigned long)poll_max_ms,
+        unsigned(int_high), (unsigned long)(edge_count - first_edge),
+        (unsigned long)ready_max_us, (unsigned long)spi_max_us,
+        (unsigned long)empty, (unsigned long)other, (unsigned long)invalid,
+        (unsigned long)(driver_resets - first_driver_reset),
+        (unsigned long)(bno085_spi_wait_reset_count() - driver_resets),
+        (unsigned long)(bno085_spi_stream_timeout_count() - first_spi_timeout),
+        (unsigned long)recovery_ms);
+  }
+};
+
+static GyroReportDiagnostics gyro_diagnostics;
 
 /**
  * @brief The timing budget (refresh rate) of ToF sensors captured at startup.
@@ -56,18 +175,19 @@ static bool tof_value_fresh(TofSensor sensor)
       millis(), d.sampled_ms, d.sequence != 0, d.timing_budget_us, 250U);
 }
 
-static bool restart_gyro_stream()
+static void hold_gyro_drive()
 {
-  // A standalone reset does not reliably return this BNO085/SPI combination
-  // to a state where sh2_setSensorConfig() can be written. Repeat the same
-  // transport and SH2 initialization sequence that is proven at startup.
-  // Never retain a drive command during the blocking hardware/transport
-  // restart. The main loop also stays suspended until a fresh quaternion.
   stop(false);
-  gyro_stream_healthy = false;
   // Preserve the existing bounded parking fault evidence without changing the active mode.
   final_parking_sensor_hold();
   obstacle_path_sensor_hold();
+}
+
+static bool restart_gyro_stream()
+{
+  // The drive owner has already inhibited motion. A standalone reset does not
+  // reliably restore the SPI/SH2 stream, so repeat the startup handshake.
+  gyro_stream_healthy = false;
   // Preserve controller, route and accumulated angle across recovery.
   // The first valid raw yaw seeds a new baseline without adding sensor-zero
   // changes to current_degree. Fresh reports resume the same active mode.
@@ -86,11 +206,37 @@ static bool restart_gyro_stream()
   return true;
 }
 
+static uint32_t gyro_recovery_delay(uint32_t failure_ms)
+{
+  static bool restarted_before = false;
+  static uint32_t last_restart_ms = 0;
+  const bool repeated_in_final_scan = obstacle_path_cw_final_scan_active() &&
+      restarted_before && uint32_t(failure_ms - last_restart_ms) <= 6000U;
+  restarted_before = true;
+  last_restart_ms = failure_ms;
+  if (repeated_in_final_scan)
+    Serial.println("[GYRO] Repeated loss at final scan; waiting for 700 ms of reports.");
+  return repeated_in_final_scan ? 700U : 200U;
+}
+
+static void print_gyro_failure(bool notified)
+{
+  Serial.println(notified ? "BNO085 was reset! Restarting SPI/SH2..."
+                          : "[GYRO] Sensor report timeout; restarting SPI/SH2...");
+}
+
+static void print_gyro_recovery_result(bool restarted, const char *diagnostic)
+{
+  Serial.println(diagnostic);
+  Serial.println(restarted ? "[GYRO] SPI/SH2 stream restarted."
+                           : "[GYRO] SPI/SH2 restart failed.");
+}
+
 // ==========================================
 // SENSOR UPDATE FUNCTIONS
 // ==========================================
 
-void update_gyro()
+static void service_gyro()
 {
   static uint32_t observation_start_ms = 0;
   static uint32_t last_poll_ms = 0;
@@ -100,40 +246,79 @@ void update_gyro()
   static bool reset_recovery_pending = false;
   static uint32_t recovery_streak_start_ms = 0;
   static bool recovery_streak_started = false;
-  static bool restarted_before = false;
-  static uint32_t last_restart_ms = 0;
   static uint32_t recovery_stable_ms = 200;
   constexpr uint32_t recovery_sample_gap_ms = 50;
-  const auto recover_stream = [&]() {
+  const auto recover_stream = [&](bool notified) {
     const uint32_t failure_ms = millis();
-    const bool repeated_in_final_scan = obstacle_path_cw_final_scan_active() &&
-        restarted_before && uint32_t(failure_ms - last_restart_ms) <= 6000U;
-    recovery_stable_ms = repeated_in_final_scan ? 700U : 200U;
-    restarted_before = true;
-    last_restart_ms = failure_ms;
+    const uint32_t edges = gyro_int_edges;
+    const uint32_t driver_resets = bno085_spi_wait_reset_count();
+    const bool int_high = digitalRead(BNO085_INT) == HIGH;
+    gyro_stream_healthy = false;
+#if GYRO_DEDICATED_SERVICE
+    {
+      mbed::CriticalSectionLock lock;
+      gyro_published.healthy = false;
+      gyro_fault_ms = failure_ms;
+      gyro_fault_notified = notified;
+      gyro_fault_pending = true;
+    }
+    // The control loop acknowledges only after the drive has been stopped.
+    for (;;) {
+      const uint32_t flags = gyro_events.wait_any(GYRO_RESTART_EVENT);
+      if ((flags & (osFlagsError | GYRO_RESTART_EVENT)) == GYRO_RESTART_EVENT) break;
+      rtos::ThisThread::sleep_for(std::chrono::milliseconds(1));
+    }
+    {
+      mbed::CriticalSectionLock lock;
+      recovery_stable_ms = gyro_authorized_stable_ms;
+    }
+#else
+    hold_gyro_drive();
+    print_gyro_failure(notified);
+    recovery_stable_ms = gyro_recovery_delay(failure_ms);
+#endif
+    const uint32_t recovery_start_ms = millis();
     const bool restarted = restart_gyro_stream();
-    Serial.println(restarted ? "[GYRO] SPI/SH2 stream restarted."
-                             : "[GYRO] SPI/SH2 restart failed.");
-    if (repeated_in_final_scan)
-      Serial.println("[GYRO] Repeated loss at final scan; waiting for 700 ms of reports.");
+    char diagnostic[320];
+    gyro_diagnostics.formatFault(diagnostic, notified, failure_ms,
+                                 millis() - recovery_start_ms,
+                                 edges, driver_resets, int_high);
+#if GYRO_DEDICATED_SERVICE
+    {
+      mbed::CriticalSectionLock lock;
+      memcpy(gyro_recovery_result.diagnostic, diagnostic, strlen(diagnostic) + 1);
+      gyro_recovery_result.restarted = restarted;
+      gyro_result_pending = true;
+    }
+#else
+    print_gyro_recovery_result(restarted, diagnostic);
+#endif
+    gyro_diagnostics.clear();
     gyro_initialized = false;
     reset_recovery_pending = true;
     recovery_streak_started = false;
     observation_start_ms = millis();
+#if GYRO_DEDICATED_SERVICE
+    // A deliberate maintenance wait is not a gap in streaming service.
+    last_poll_ms = observation_start_ms;
+#endif
   };
   const uint32_t now = millis();
   const uint32_t poll_gap_ms = polled ? uint32_t(now - last_poll_ms) : 0;
   if (!polled) observation_start_ms = now;
   polled = true;
   last_poll_ms = now;
+  gyro_diagnostics.notePoll(poll_gap_ms);
   if (poll_gap_ms > GYRO_REPORT_TIMEOUT_MS) {
     // A loop pause is not a sensor failure. Defer transport recovery, but do
     // not renew the age of the last actual measurement or permit stale driving.
     gyro_stream_healthy = false;
     observation_start_ms = now;
+#if !GYRO_DEDICATED_SERVICE
     Serial.print("[GYRO] Main loop did not poll gyro for ");
     Serial.print(poll_gap_ms);
     Serial.println("ms; deferring sensor timeout check.");
+#endif
   }
 
   // SH2 services one transport packet per call. After a stopped preflight,
@@ -142,13 +327,19 @@ void update_gyro()
   const uint32_t service_start_ms = millis();
   for (uint8_t packet = 0; packet < 4 && digitalRead(BNO085_INT) == LOW &&
        uint32_t(millis()-service_start_ms) < 3U; ++packet) {
+    gyro_diagnostics.noteReady();
+    const uint32_t spi_start_us = micros();
+    bno085_set_bounded_spi_read(true);
     const bool has_event = bno.getSensorEvent(&sensor_value);
+    bno085_set_bounded_spi_read(false);
+    const bool expected_event = has_event && sensor_value.sensorId == SH2_GAME_ROTATION_VECTOR;
+    const uint32_t call_us = micros() - spi_start_us;
+    gyro_diagnostics.noteSpi(call_us, has_event, expected_event);
     if (bno.wasReset()) {
-      Serial.println("BNO085 was reset! Restarting SPI/SH2...");
-      recover_stream();
+      recover_stream(true);
       return;
     }
-    if (has_event && sensor_value.sensorId == SH2_GAME_ROTATION_VECTOR) {
+    if (expected_event) {
       const auto &q = sensor_value.un.gameRotationVector;
       float yaw_deg = 0;
       if (RuntimeSafety::quaternionYaw(q.real, q.i, q.j, q.k, yaw_deg)) {
@@ -172,17 +363,24 @@ void update_gyro()
           // One report after an SPI restart is insufficient to resume motion.
           if (report_ms - recovery_streak_start_ms >= recovery_stable_ms) {
             reset_recovery_pending = false;
+#if GYRO_DEDICATED_SERVICE
+            mbed::CriticalSectionLock lock;
+            gyro_stable_pending = true;
+#else
             Serial.println("[GYRO] Stable reports after restart; drive can resume.");
+#endif
           }
         }
         gyro_last_valid_report_ms = report_ms;
-        observation_start_ms = gyro_last_valid_report_ms;
+        observation_start_ms = report_ms;
         gyro_stream_healthy = !reset_recovery_pending;
+        gyro_diagnostics.clear();
         return;
       }
       // Never publish NaN/zero quaternions or mark them as healthy.
       gyro_stream_healthy = false;
       recovery_streak_started = false;
+      ++gyro_diagnostics.invalid;
     }
   }
 
@@ -193,9 +391,64 @@ void update_gyro()
       ? GYRO_RESET_RECOVERY_TIMEOUT_MS : GYRO_REPORT_TIMEOUT_MS;
   // This also covers INT stuck LOW, empty events and unrelated event types.
   if (uint32_t(checked_ms - observation_start_ms) > timeout_ms) {
-    Serial.println("[GYRO] Sensor report timeout; restarting SPI/SH2...");
-    recover_stream();
+    recover_stream(false);
   }
+}
+
+#if GYRO_DEDICATED_SERVICE
+static void publish_gyro_sample()
+{
+  mbed::CriticalSectionLock lock;
+  gyro_published.angle = current_degree;
+  gyro_published.heading = current_heading;
+  gyro_published.report_ms = gyro_last_valid_report_ms;
+  gyro_published.healthy = gyro_stream_healthy;
+}
+
+static void gyro_worker_loop()
+{
+  for (;;) {
+    service_gyro();
+    publish_gyro_sample();
+    gyro_events.wait_any_for(GYRO_READY_EVENT, std::chrono::milliseconds(1));
+  }
+}
+#endif
+
+void update_gyro()
+{
+#if GYRO_DEDICATED_SERVICE
+  GyroRecoveryResult result;
+  bool has_result, stable, fault, notified;
+  uint32_t fault_ms;
+  {
+    mbed::CriticalSectionLock lock;
+    gyro_control_sample = gyro_published;
+    has_result = gyro_result_pending;
+    if (has_result) result = gyro_recovery_result;
+    gyro_result_pending = false;
+    stable = gyro_stable_pending;
+    gyro_stable_pending = false;
+    fault = gyro_fault_pending;
+    notified = gyro_fault_notified;
+    fault_ms = gyro_fault_ms;
+    gyro_fault_pending = false;
+  }
+  if (fault) hold_gyro_drive();
+  if (has_result) print_gyro_recovery_result(result.restarted, result.diagnostic);
+  if (stable) Serial.println("[GYRO] Stable reports after restart; drive can resume.");
+  if (fault) {
+    print_gyro_failure(notified);
+    const uint32_t stable_ms = gyro_recovery_delay(fault_ms);
+    {
+      mbed::CriticalSectionLock lock;
+      gyro_authorized_stable_ms = stable_ms;
+    }
+    gyro_events.set(GYRO_RESTART_EVENT);
+  }
+#else
+  service_gyro();
+#endif
 }
 
 // ==========================================
@@ -577,18 +830,36 @@ bool get_tof_diagnostic_snapshot(TofSensor sensor,
 
 float get_angle()
 {
+#if GYRO_DEDICATED_SERVICE
+  return gyro_control_sample.angle;
+#else
   return current_degree;
+#endif
 }
 
 float get_heading()
 {
+#if GYRO_DEDICATED_SERVICE
+  return gyro_control_sample.heading;
+#else
   return current_heading;
+#endif
 }
 
 bool gyro_is_healthy()
 {
+#if GYRO_DEDICATED_SERVICE
+  bool published_healthy;
+  {
+    mbed::CriticalSectionLock lock;
+    published_healthy = gyro_published.healthy;
+  }
+  return published_healthy && gyro_control_sample.healthy &&
+      uint32_t(millis() - gyro_control_sample.report_ms) <= GYRO_REPORT_TIMEOUT_MS;
+#else
   return gyro_stream_healthy &&
       uint32_t(millis() - gyro_last_valid_report_ms) <= GYRO_REPORT_TIMEOUT_MS;
+#endif
 }
 
 void reset_VL53L4CX_via_I2C(TwoWire &wire)
@@ -667,10 +938,19 @@ void sensors_setup()
   bno.getSensorEvent(&sensor_value);
   bno.wasReset();
 
+  static mbed::InterruptIn gyro_ready_irq(digitalPinToPinName(BNO085_INT), PullUp);
+  gyro_ready_irq.fall(record_gyro_ready_edge);
+  gyro_diagnostics.clear();
+
   Serial.println("===== SENSORS INITIALIZED =====");
 
   Serial.println("Starting M4 rear ToF service...");
   Serial.println(rear_tof_rpc_setup()
                      ? "M4 rear ToF RPC connected."
                      : "WARNING: M4 rear ToF RPC unavailable.");
+
+#if GYRO_DEDICATED_SERVICE
+  if (gyro_worker.start(gyro_worker_loop) != osOK)
+    Serial.println("ERROR: BNO085 worker failed to start; drive inhibited.");
+#endif
 }
