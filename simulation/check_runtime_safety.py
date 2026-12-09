@@ -71,7 +71,8 @@ int main(){
 ''')
 
 gyro_source = (ROOT/'src/sensors.cpp').read_text()
-gyro_shared = common+r'''
+gyro_metrics = gyro_source.split('struct GyroRunMetrics', 1)[1].split('#if', 1)[0]
+gyro_shared = common+'\nstruct GyroRunMetrics'+gyro_metrics+r'''
 namespace mbed { struct CriticalSectionLock { ~CriticalSectionLock(){} }; }
 namespace rtos { namespace ThisThread { template<class T> void sleep_for(T){} } }
 #include <chrono>
@@ -85,6 +86,9 @@ uint32_t gyro_int_edges=0, driver_resets=0;
 uint32_t bno085_spi_wait_reset_count(){return driver_resets;}
 uint32_t bno085_spi_stream_timeout_count(){return 0;}
 bool bounded=false;
+#if !GYRO_DEDICATED_SERVICE
+bool gyro_bench_legacy_spi_wait=false;
+#endif
 void bno085_set_bounded_spi_read(bool enabled){bounded=enabled;}
 struct GyroProbe {
  unsigned invalid=0, faults=0, ready_max_us=0; bool notified=false;
@@ -98,8 +102,8 @@ struct GyroProbe {
 } gyro_diagnostics;
 struct Quaternion {float real=1,i=0,j=0,k=0;};
 struct Event {int sensorId=7;struct {Quaternion gameRotationVector;} un;} sensor_value;
-struct Bno {bool event=true,reset=false;int pendingNotifications=0, reports=0;
- bool getSensorEvent(Event*){assert(bounded);if(pendingNotifications){--pendingNotifications;return false;}if(event)++reports;return event;}
+struct Bno {bool event=true,reset=false;int pendingNotifications=0;
+ bool getSensorEvent(Event*){assert(bounded);if(pendingNotifications){--pendingNotifications;return false;}return event;}
  bool wasReset(){bool r=reset;reset=false;return r;}} bno;
 float current_degree=0,current_heading=0;bool gyro_stream_healthy=false;
 uint32_t gyro_last_valid_report_ms=0;
@@ -194,7 +198,7 @@ int main(){
  workerTick();update_gyro();assert(gyro_is_healthy());
  for(unsigned i=1;i<=400;++i){pin=i%10?HIGH:LOW;workerTick();}
  // Background service continues while the controller snapshot ages.
- assert(bno.reports==41&&restarts==0&&!gyro_is_healthy());
+ assert(gyro_run_metrics.reports==41&&restarts==0&&!gyro_is_healthy());
  update_gyro();assert(gyro_is_healthy());
  pin=HIGH;
  for(unsigned i=0;i<201;++i)workerTick();

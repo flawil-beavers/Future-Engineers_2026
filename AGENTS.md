@@ -1,5 +1,14 @@
 # Workspace Instructions
 
+## Metered connection
+
+- Minimize network data use. Prefer local files, Git history, and existing
+  caches. When network access is needed, fetch only the specific information
+  or files required and reuse downloads already available locally.
+- Ask before optional large downloads or uploads, bulk syncs, or dependency
+  upgrades that would use substantial data. Existing authorizations for
+  required downloads still apply.
+
 ## Agent handoffs
 
 - When a test-log USB stick is connected, copy the newest complete original

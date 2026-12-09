@@ -60,6 +60,18 @@ struct TofDiagnosticSnapshot {
  */
 void update_gyro();
 
+/** Reset the timing counters at the start of an obstacle run. */
+void gyro_begin_run_metrics();
+
+/** Write a bounded timing summary before the obstacle run footer. */
+void gyro_log_run_metrics();
+
+/** Age of the latest valid report in the SPI service context. */
+uint32_t gyro_service_report_age_ms();
+
+/** Select the historical SPI wait for the drive-disabled main-loop bench only. */
+bool gyro_set_bench_legacy_spi_wait(bool enabled);
+
 /**
  * @brief Update ToF distance sensor readings
  * Reads the left and right sensors and imports the newest M4 rear-sensor frame.

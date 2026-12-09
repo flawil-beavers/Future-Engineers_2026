@@ -35,6 +35,23 @@ uint32_t bno085_spi_wait_reset_count();
 uint32_t bno085_spi_stream_timeout_count();
 void bno085_set_bounded_spi_read(bool enabled);
 
+struct GyroRunMetrics {
+  uint32_t reports = 0;
+  uint32_t recoveries = 0;
+  uint32_t report_gap_max_ms = 0;
+  uint32_t poll_max_ms = 0;
+  uint32_t spi_max_us = 0;
+  uint32_t ready_max_us = 0;
+  uint32_t spi_timeouts = 0;
+  uint32_t driver_resets = 0;
+};
+
+static GyroRunMetrics gyro_run_metrics;
+
+#if !GYRO_DEDICATED_SERVICE
+static bool gyro_bench_legacy_spi_wait = false;
+#endif
+
 #if GYRO_DEDICATED_SERVICE
 struct GyroSample {
   float angle = 0;
@@ -254,14 +271,17 @@ static void service_gyro()
     const uint32_t driver_resets = bno085_spi_wait_reset_count();
     const bool int_high = digitalRead(BNO085_INT) == HIGH;
     gyro_stream_healthy = false;
-#if GYRO_DEDICATED_SERVICE
     {
       mbed::CriticalSectionLock lock;
+      ++gyro_run_metrics.recoveries;
+#if GYRO_DEDICATED_SERVICE
       gyro_published.healthy = false;
       gyro_fault_ms = failure_ms;
       gyro_fault_notified = notified;
       gyro_fault_pending = true;
+#endif
     }
+#if GYRO_DEDICATED_SERVICE
     // The control loop acknowledges only after the drive has been stopped.
     for (;;) {
       const uint32_t flags = gyro_events.wait_any(GYRO_RESTART_EVENT);
@@ -309,6 +329,11 @@ static void service_gyro()
   polled = true;
   last_poll_ms = now;
   gyro_diagnostics.notePoll(poll_gap_ms);
+  {
+    mbed::CriticalSectionLock lock;
+    if (poll_gap_ms > gyro_run_metrics.poll_max_ms)
+      gyro_run_metrics.poll_max_ms = poll_gap_ms;
+  }
   if (poll_gap_ms > GYRO_REPORT_TIMEOUT_MS) {
     // A loop pause is not a sensor failure. Defer transport recovery, but do
     // not renew the age of the last actual measurement or permit stale driving.
@@ -329,12 +354,26 @@ static void service_gyro()
        uint32_t(millis()-service_start_ms) < 3U; ++packet) {
     gyro_diagnostics.noteReady();
     const uint32_t spi_start_us = micros();
+    const uint32_t old_timeouts = bno085_spi_stream_timeout_count();
+    const uint32_t old_driver_resets = bno085_spi_wait_reset_count();
+#if GYRO_DEDICATED_SERVICE
     bno085_set_bounded_spi_read(true);
+#else
+    bno085_set_bounded_spi_read(!gyro_bench_legacy_spi_wait);
+#endif
     const bool has_event = bno.getSensorEvent(&sensor_value);
     bno085_set_bounded_spi_read(false);
     const bool expected_event = has_event && sensor_value.sensorId == SH2_GAME_ROTATION_VECTOR;
     const uint32_t call_us = micros() - spi_start_us;
     gyro_diagnostics.noteSpi(call_us, has_event, expected_event);
+    {
+      mbed::CriticalSectionLock lock;
+      if (call_us > gyro_run_metrics.spi_max_us) gyro_run_metrics.spi_max_us = call_us;
+      if (gyro_diagnostics.ready_max_us > gyro_run_metrics.ready_max_us)
+        gyro_run_metrics.ready_max_us = gyro_diagnostics.ready_max_us;
+      gyro_run_metrics.spi_timeouts += bno085_spi_stream_timeout_count() - old_timeouts;
+      gyro_run_metrics.driver_resets += bno085_spi_wait_reset_count() - old_driver_resets;
+    }
     if (bno.wasReset()) {
       recover_stream(true);
       return;
@@ -370,6 +409,13 @@ static void service_gyro()
             Serial.println("[GYRO] Stable reports after restart; drive can resume.");
 #endif
           }
+        }
+        {
+          mbed::CriticalSectionLock lock;
+          const uint32_t report_gap_ms = report_ms - gyro_last_valid_report_ms;
+          if (gyro_run_metrics.reports && report_gap_ms > gyro_run_metrics.report_gap_max_ms)
+            gyro_run_metrics.report_gap_max_ms = report_gap_ms;
+          ++gyro_run_metrics.reports;
         }
         gyro_last_valid_report_ms = report_ms;
         observation_start_ms = report_ms;
@@ -448,6 +494,55 @@ void update_gyro()
   }
 #else
   service_gyro();
+#endif
+}
+
+void gyro_begin_run_metrics()
+{
+  mbed::CriticalSectionLock lock;
+  gyro_run_metrics = {};
+}
+
+void gyro_log_run_metrics()
+{
+  GyroRunMetrics metrics;
+  {
+    mbed::CriticalSectionLock lock;
+    metrics = gyro_run_metrics;
+  }
+  char line[256];
+  snprintf(line, sizeof(line),
+      "[GYRO RUN] v=1 service=%s reports=%lu recoveries=%lu report_gap_max_ms=%lu poll_max_ms=%lu"
+      " latest_edge_service_max_us=%lu spi_max_us=%lu spi_wait_timeouts=%lu driver_resets=%lu",
+      GYRO_DEDICATED_SERVICE ? "worker" : "loop", (unsigned long)metrics.reports,
+      (unsigned long)metrics.recoveries, (unsigned long)metrics.report_gap_max_ms,
+      (unsigned long)metrics.poll_max_ms,
+      (unsigned long)metrics.ready_max_us, (unsigned long)metrics.spi_max_us,
+      (unsigned long)metrics.spi_timeouts, (unsigned long)metrics.driver_resets);
+  Serial.println(line);
+}
+
+uint32_t gyro_service_report_age_ms()
+{
+#if GYRO_DEDICATED_SERVICE
+  uint32_t report_ms;
+  {
+    mbed::CriticalSectionLock lock;
+    report_ms = gyro_published.report_ms;
+  }
+  return uint32_t(millis() - report_ms);
+#else
+  return uint32_t(millis() - gyro_last_valid_report_ms);
+#endif
+}
+
+bool gyro_set_bench_legacy_spi_wait(bool enabled)
+{
+#if GYRO_DEDICATED_SERVICE
+  return !enabled;
+#else
+  gyro_bench_legacy_spi_wait = enabled;
+  return true;
 #endif
 }
 

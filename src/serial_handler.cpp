@@ -356,6 +356,8 @@ static void print_serial_command_info()
   Serial.println("u<distance>: Set navigation wall distance in mm");
   Serial.println("f / o      : General debug ON / OFF");
   Serial.println("n / g / v  : Print encoder / gyro / ToF data");
+  Serial.println("gyrobench  : Compare gyro timing under stationary CPU load; enable LOW");
+  Serial.println("gyrobench sweep / gyrobench legacy : Stationary poll-spacing comparison");
   Serial.println("tof help   : Stationary black/white ToF diagnostic test");
   Serial.println("tofpose help : Motor-locked production pose-correction test");
   Serial.println("t          : Print estimated position");
@@ -446,11 +448,84 @@ void processMessage()
     robot_logger.protect_from_terminal_disconnect();
 }
 
+static bool gyro_bench_drive_inhibited()
+{
+  return digitalRead(ENABLE_SWITCH_PIN) == LOW && !system_enabled &&
+         current_mode == MODE_NONE && dc_state == DC_DISABLED;
+}
+
+static bool gyro_bench_window(const char *name, uint32_t duration_ms, uint32_t poll_interval_ms)
+{
+  gyro_begin_run_metrics();
+  const uint32_t started_ms = millis();
+  uint32_t last_poll_ms = started_ms;
+  volatile uint32_t workload = 1;
+  while (uint32_t(millis() - started_ms) < duration_ms) {
+    if (!gyro_bench_drive_inhibited()) {
+      Serial.println("[GYRO BENCH] aborted=enable_or_drive_state");
+      return false;
+    }
+    for (unsigned i = 0; i < 128; ++i)
+      workload = workload * 1664525U + 1013904223U;
+    const uint32_t now_ms = millis();
+    if (poll_interval_ms && uint32_t(now_ms - last_poll_ms) >= poll_interval_ms) {
+      last_poll_ms = now_ms;
+      update_gyro();
+    }
+  }
+  const uint32_t age_ms = gyro_service_report_age_ms();
+  char line[128];
+  snprintf(line, sizeof(line), "[GYRO BENCH] phase=%s elapsed_ms=%lu last_report_age_ms=%lu",
+           name, (unsigned long)(millis() - started_ms), (unsigned long)age_ms);
+  Serial.println(line);
+  gyro_log_run_metrics();
+  return true;
+}
+
+static void run_gyro_bench(bool sweep, bool legacy_wait)
+{
+  if (!gyro_bench_drive_inhibited()) {
+    Serial.println("[GYRO BENCH] refused; disable drive and stop the active mode first.");
+    return;
+  }
+  // Clear any startup/manual/save-resume request before blocking the loop.
+  mode_stop_all();
+  if (!gyro_set_bench_legacy_spi_wait(legacy_wait)) {
+    Serial.println("[GYRO BENCH] refused; legacy wait needs the main-loop build.");
+    return;
+  }
+  Serial.println(legacy_wait ? "[GYRO BENCH] transport=legacy" : "[GYRO BENCH] transport=bounded");
+  bool complete;
+  if (sweep) {
+    complete = gyro_bench_window("poll_7ms", 1000, 7) &&
+        gyro_bench_window("poll_13ms", 1000, 13) &&
+        gyro_bench_window("poll_26ms", 1000, 26) &&
+        gyro_bench_window("poll_73ms", 1000, 73) &&
+        gyro_bench_window("poll_180ms", 1600, 180) &&
+        gyro_bench_window("after_sweep", 500, 1);
+  } else {
+    complete = gyro_bench_window("frequent_poll", 380, 1) &&
+      gyro_bench_window("blocked", 380, 0) &&
+      gyro_bench_window("after_block", 380, 1) &&
+      gyro_bench_window("repeated_load", 500, 25);
+  }
+  gyro_set_bench_legacy_spi_wait(false);
+  if (complete) {
+    Serial.println("[GYRO BENCH] complete; drive remains disabled.");
+  }
+}
+
 void parseMessage(char *msg)
 {
   if (!msg) return;
   while (isspace(static_cast<unsigned char>(*msg))) ++msg;
   if (!*msg) return;
+  const bool gyro_sweep = strcmp(msg, "gyrobench sweep") == 0;
+  const bool gyro_legacy = strcmp(msg, "gyrobench legacy") == 0;
+  if (gyro_sweep || gyro_legacy || strcmp(msg, "gyrobench") == 0) {
+    run_gyro_bench(gyro_sweep || gyro_legacy, gyro_legacy);
+    return;
+  }
   if (strcmp(msg, "camshot") == 0) {
     camera_snapshot_export();
     return;

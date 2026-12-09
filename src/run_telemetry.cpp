@@ -54,6 +54,7 @@ uint32_t hashPointAt(const void *data,size_t stride,unsigned index) {
 }
 bool run_telemetry_pose_capture_active(){return active && poseCapture;}
 void run_telemetry_start() {
+    gyro_begin_run_metrics();
     poseCapture=RUN_TELEMETRY_POSE_ONCE && !poseCaptureConsumed;
     firstDriveLogged=false;
     if(poseCapture)poseCaptureConsumed=true;
@@ -160,6 +161,7 @@ void run_telemetry_route(const char *kind,const void *data,unsigned count,size_t
 }
 void run_telemetry_finish(const char *outcome,const char *reason) {
     if(!active)return;
+    gyro_log_run_metrics();
     lastSample=millis()-1000;run_telemetry_tick();const uint32_t now=millis();char line[260];
     snprintf(line,sizeof(line),"[RUN_END] v=1 t=%lu elapsed_ms=%lu outcome=%s reason=%s truncated=%u sample_bytes=%u route_bytes=%u event_bytes=%u\r\n",(unsigned long)now,(unsigned long)(now-started),outcome,reason,truncated?1:0,(unsigned)sampleBytes,(unsigned)routeBytes,(unsigned)eventBytes);
     robot_logger.reserve_tail(0);robot_logger.write(reinterpret_cast<const uint8_t *>(line),strlen(line));active=false;
