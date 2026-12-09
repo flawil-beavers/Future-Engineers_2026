@@ -1,0 +1,158 @@
+Änderungen Parken
+Stand: 9. Dezember 2026 | M7-Parkrevision: 20261209_capture_pose_retry
+
+Alle Pfade sind relativ zum Projektordner. Die Namen in Backticks findest
+du in VS Code mit Strg+Umschalt+F. Zeilennummern gelten für diesen Stand.
+
+Der Ablauf in einer Zeile
+Runde 3 → passende Zufahrt → parallel zur Bande einspuren → rosa Schranken
+und Wand mit dem ToF einmessen → Heck an die Innenkante stellen → vier Züge.
+
+1. FALSCHE ZUFAHRT ODER ZU WEITER BOGEN IN DIE ECKE
+
+   src/obstacle_path.cpp, ca. Zeile 8908, `obstacle_path_parking_approach()`
+   legt anhand der bestätigten Blockkarte fest, welche Zufahrt die Firmware
+   am Ende von Runde 3 nimmt. Sie verwendet die fürs Umfahren gespeicherte
+   Farbe, also auch die korrigierte Farbe eines erkannten Sonderblocks.
+
+   CW fährt direkt aus der letzten Ecke (`CwCorner`), bei Rot auf der
+   ersten Startposition die Zufahrt mit Rückwärts-Einmessen (`CwAfterRed`).
+   CCW fährt direkt aus der Ecke (`CcwCorner`), spurt nach Grün auf Position 1
+   ein (`CcwAfterFirstGreen`) oder richtet sich bei Grün in der Mitte auf
+   der anderen Seite aus und setzt zurück (`CcwAfterMiddleGreen`).
+
+   Im Log nach `Bound approach=` suchen. Steht dort die passende Variante,
+   aber der Kurvenbogen passt nicht, in src/final_parking.cpp bei
+   `cornerWallSteering()` (ca. 1155) schauen. `turnRadius` steht dort auf
+   255 mm für die direkte CW-Eckzufahrt und sonst auf 220 mm in diesem
+   Bogen. Ein grösserer Radius macht den Sollbogen flacher, braucht aber
+   mehr Platz. `cornerNeedsScanLead` betrifft die spezielle CW-Anfahrt aus
+   der inneren Linie, bei der der Roboter länger nach aussen geführt wird.
+
+   Die Einspurposition ungefähr 30 cm vor der ersten Schranke ist ein
+   Längsmass ab dem nächstgelegenen Ende des Roboters. Für das Einmessen
+   von rechts steht `railStartGapMm = 300.0f` in `parkingScanStartX()`
+   (ca. 240). Für die linke CW-Zufahrt steht das Gegenstück `300.0f` in
+   `leftWallReady()` (ca. 1388). Eine Erhöhung verlangt früheres Einspuren
+   weiter vor der ersten Schranke. Die `95.0f` bei
+   `CORNER_SCAN_MIN_LEAD_MM` sind dagegen ein Mindestvorlauf für den Sensor.
+
+2. ABSTAND ZUR BANDE UND GERADEAUSFAHRT AN DEN SCHRANKEN
+
+   src/final_parking.cpp, ca. Zeile 117, `FIXED_ENTRY_RAIL_CLEARANCE_MM`.
+   Der Sollabstand von der Roboterseite zu den rosa Schrankenspitzen ist
+   30 mm. Mit
+   200 mm Schrankentiefe sind es seitlich 230 mm bis zur Aussenbande. Von
+   der Mitte der Hinterachse aus sind es 291,5 mm, weil noch die halbe
+   Fahrzeugbreite von 61,5 mm dazukommt. `parkingScanLineY()` (ca. 204)
+   berechnet daraus die gemeinsame Spur und die seitliche Übergabeposition.
+
+   Eine Änderung von 30 auf 35 mm legt die Sollspur 5 mm weiter von der Aussenbande
+   weg. Das wirkt auf beide Richtungen und auch auf die seitliche Position
+   vor dem ersten Rückwärtszug. Wenn nur die linke CW-Zufahrt am ersten
+   rosa Stück extra Abstand braucht, steht der örtliche Zusatz von 14 mm
+   in `leftWallPreflight()` (ca. 1400). Er wird nur verwendet, wenn die
+   geprüfte Spur frei ist. `markerScanLineY()` führt ihn vor dem Einparken
+   wieder auf die gemeinsame Spur zurück.
+
+   Es kann vorkommen, dass die Linie vorher stimmt und er erst beim rosa
+   Stück weglenkt. Dafür zuerst in `measuredParkingWallSteering()`
+   (ca. 778) und `FP_SCAN_DRIVE` (ca. 2982) schauen. Dort bleibt ein kurzes
+   Schranken-Echo für die Kantenerkennung verfügbar. Als Wandmessung wird
+   ein längeres, gültiges Echo ab 190 mm verwendet, wenn es zu den letzten
+   Messungen oder zur freien Sicht auf die Wand passt. Fällt dieses Echo
+   aus, bleibt es höchstens 180 ms für die Lenkung gültig. Danach führt
+   die bereits eingemessene Linie. `updateOuterWallReference()` (ca. 404)
+   korrigiert mit plausiblen ToF-Daten zusätzlich die geschätzte Seitenlage.
+   Der Gyro liefert dabei den Winkel für die Sensorgeometrie.
+
+   Falls die Lenkung mit einem klaren Wandecho zu nervös reagiert, schau in
+   `measuredParkingWallSteering()` auf `0.6f*error + 85.0f*wallTrack.rangeSlope`.
+   Der erste Term korrigiert den Abstand,
+   der zweite bremst das Wegdriften anhand der Änderung pro Fahrstrecke.
+   Bei zu heftiger Reaktion auf kleine Abstandsfehler kannst du zum
+   Vergleich 0,6 auf 0,5 ändern und dieselbe Aufstellung fahren.
+   Bei einem Sprung genau an der Schranke zuerst die Messwerte im
+   Log prüfen. Die Schwellen für Schranke (bis 180 mm) und Wand (ab 190 mm)
+   stehen in include/config.h bei `OBSTACLE_FINAL_PARKING_MARKER_MAX_MM`
+   und `OBSTACLE_FINAL_PARKING_WALL_MIN_MM` (ca. 931).
+
+   Das Feldmass `OBSTACLE_PARKING_LIMIT_THICKNESS_MM = 32.0f` steht in
+   include/config.h (ca. 1117). Das ist die Dicke in Fahrtrichtung. Die
+   200 mm sind die Tiefe von der Wand ins Feld. Das Innenmass zwischen
+   den rosa Innenflächen ist ein eigenes Mass und wird beim Lauf gemessen.
+
+3. ZU LANGSAM ODER ZU SPÄT GEBREMST
+
+   In src/final_parking.cpp stehen ab ca. Zeile 119 diese Werte in mm/s.
+   `FREE_PARK_APPROACH_SPEED = 205`   freie Zufahrt zur Parkspur
+   `FREE_NORMAL_SCAN_APPROACH_SPEED = 155`   freie Spur mit Wandecho
+   `FREE_SCAN_APPROACH_SPEED = 145`   freie Spur ohne bestätigtes Wandecho
+   `FIXED_ENTRY_SCAN_SPEED = 66`      langsamer Scan (60 × 1,10)
+   `FRESH_MARKER_SCAN_SPEED = 84`     Scan mit rasch eintreffenden Messungen
+   `CW_CORNER_SCAN_SPEED = 94`        schneller CW-Eckscan bei freier Linie
+   `FREE_CAPTURE_SPEED = 145`         kurze freie Fahrt zur Übergabeposition
+
+   Ist der freie Anfahrtsbogen zu langsam, zuerst nur den 205er-Wert
+   betrachten. Ist er auf der bereits parallelen Geraden zu langsam,
+   zuerst den 155er-Wert betrachten. Beim Scannen vor den rosa Schranken
+   wird bewusst verzögert. Der konkrete Übergang steht im Zustand
+   `FP_SCAN_DRIVE` bei `DriveProfile::approachSpeed()` (ca. 3027). Überfährt
+   er ausgerechnet die Halteposition, kommt es darauf an, ob noch der
+   direkte CW-Scan mit `stopX` aktiv ist (ca. 3034) oder bereits
+   `driveCaptureLine()` (ca. 1586), das auf den letzten 45 mm weiter bremst.
+
+4. HECK STEHT ZU FRÜH ODER ZU SPÄT AN DER INNENKANTE
+
+   Die Hinterkante soll längs genau auf Höhe der Innenseite der
+   Einfahrschranke stehen. Für die Position der Hinterachse rechnet
+   `captureRearAxleLocalX()` (ca. 251) 35 mm Überhang dazu. Dieser Wert
+   `OBSTACLE_FINAL_PARKING_REAR_OVERHANG_MM` in include/config.h (ca. 851)
+   ist ein Fahrzeugmass. Ändere ihn bei einem neuen Messwert am Fahrzeug.
+
+   Ist der Überhang korrekt und du willst die Halteposition gezielt um
+   einige Millimeter versetzen, verwende einen eigenen Längsversatz fürs
+   Einparken. Prüfe das Ziel `captureTargetX` über
+   `captureRearAxleLocalX()` (ca. 251 und 2028) und den direkten CW-
+   Scan-Stopp `cwCornerCaptureScanX()` (ca. 1928). Für 5 mm weiter nach
+   hinten ziehst du 5 mm von der lokalen Zielposition in
+   `captureRearAxleLocalX()` ab und addierst beim CW-Scan-Stopp 5 mm zum
+   Feld-X addieren. In CW zeigt die Fahrzeugfront zu kleinerem Feld-X.
+   So passen die beiden Stoppziele zusammen. Der Einparkablauf selbst
+   startet dadurch von der verschobenen Position.
+
+   `fixedEntryCaptureReady()` (ca. 1638) entscheidet, ob er anfangen darf.
+   In registriertem CW gilt längs ±5 mm, sonst ±12 mm. Bei direktem CW
+   gelten seitlich ±6 mm und 3° zur parallelen Richtung, sonst ±10 mm und
+   10°. Die Toleranz bestimmt, was der Code akzeptiert. Das Soll änderst du
+   bei `captureTargetX` bzw. der Spur. `retryRegisteredCapture()` (ca. 1688)
+   versucht einmal einen auf Freiraum geprüften Korrekturweg. In dieser
+   Phase kann er bei fehlendem Freiraum weiterhin abbrechen.
+
+5. AB DER KANTE – DIE FESTE FOLGE
+
+   `FIXED_ENTRY_MOVES` in src/final_parking.cpp (ca. 2391) fährt rückwärts mit
+   Volleinschlag bis 47°, gerade 125 mm zurück, rückwärts mit Gegenlenken
+   bis 22,5° Restwinkel, vorwärts mit Volleinschlag bis parallel. Im dritten
+   Zug kommen in CW 5 mm per Encoder gemessener Rückwärtsweg mit eingelenkten
+   Rädern dazu. Der Gyro begrenzt die Winkel, der Encoder die Wegstücke.
+   Für Änderungen an Zufahrt, Ausrichtung oder Halteposition bleibst du
+   in den Abschnitten 1 bis 4 dieses Blatts.
+
+SCHNELL IM LOG NACHSCHAUEN
+
+   `Bound approach=`               Welche Zufahrt wurde ausgewählt?
+   `Rail scan from left/right`      Von welcher Seite wurde eingemessen?
+   `FINAL_PARK_TRACE`               Pose, Lenkung und ToF raw/expected.
+   `FINAL PARK SCAN`                Kanten, gemessene Lücke und valid=yes/no.
+   `Capture pose missed`            Geprüfte Korrektur wurde gestartet.
+   `Capture accepted`               Feste Zugfolge beginnt.
+   `FINAL PARK ABORT`               Grund und Phase des Abbruchs suchen.
+   `FINAL PARK RESULT`              Stillstand und geschätzte Endlage.
+
+Zum Vergleichen jeweils denselben Aufbau und nur einen geänderten Wert
+verwenden. Notiere Richtung, Lognummer, Abstand vor der ersten Schranke,
+Abstand neben der Schranke und Längsfehler am Heck vor dem ersten Zug.
+Für Änderungen in src/final_parking.cpp genügt in PlatformIO der Build
+`giga_r1_m7`. Die Einstellungen oben beschreiben den aktuellen Code.
+Die jüngste Korrektur ist im Modell geprüft, der Feldtest steht aus.

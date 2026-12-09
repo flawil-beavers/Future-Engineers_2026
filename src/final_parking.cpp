@@ -109,6 +109,7 @@ float captureLineY = 0.0f;
 bool captureTipSteeringLimited = false;
 int8_t captureFieldMotionSign = 1;
 bool captureAlignPending = false;
+bool captureRetryUsed = false;
 bool completed = false;
 bool aborted = false;
 bool practiceMode = false;
@@ -124,7 +125,7 @@ constexpr int FREE_NORMAL_SCAN_APPROACH_SPEED = 155;
 constexpr int FRESH_MARKER_SCAN_SPEED = 84;
 constexpr int FREE_CAPTURE_SPEED = 145;
 constexpr int CW_CORNER_SCAN_SPEED = 94;
-constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261208_tof_wall_steering";
+constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261209_capture_pose_retry";
 uint32_t fixedProgressMs = 0;
 float fixedProgress = 0.0f;
 float fixedStepStartHeading = 0.0f;
@@ -1684,6 +1685,22 @@ bool chooseRegisteredCapture(const PositionEstimate &pose)
     return captureAlignmentPreflight(pose);
 }
 
+bool retryRegisteredCapture(const PositionEstimate &pose)
+{
+    if (practiceMode || !captureRegistered || captureRetryUsed) return false;
+    captureFieldMotionSign=pose.x_mm<captureTargetX ? 1 : -1;
+    captureAlignPending=!captureDirectPreflight(pose);
+    if (captureAlignPending && !captureAlignmentPreflight(pose)) return false;
+    captureRetryUsed=true;
+    servo_disabled=false;
+    set_steering(0);
+    steer(0);
+    stateStartMs=millis();
+    state=FP_CAPTURE_SETTLE;
+    Serial.println("[FINAL PARK] Capture pose missed; checked retry");
+    return true;
+}
+
 int scanAlignmentTravel(PositionEstimate pose, int sign)
 {
     int turns=0;
@@ -2252,6 +2269,7 @@ void final_parking_reset()
     captureTipSteeringLimited = false;
     captureFieldMotionSign = 1;
     captureAlignPending = false;
+    captureRetryUsed = false;
     completed = false;
     aborted = false;
     practiceMode = false;
@@ -3164,8 +3182,12 @@ bool final_parking_update(int8_t turn_sign)
     {
         if (!parkingEntryBrakeReady()) return true;
         stop(false);
-        if (!linePoseReady(get_position_struct(),captureLineY))
-        { abortParking("capture_alignment_pose"); return true; }
+        const PositionEstimate stopped=get_position_struct();
+        if (!linePoseReady(stopped,captureLineY))
+        {
+            if (!retryRegisteredCapture(stopped)) abortParking("capture_alignment_pose");
+            return true;
+        }
         captureAlignPending=false;
         captureFieldMotionSign=-1;
         servo_disabled=false;set_steering(0);steer(0);
@@ -3204,7 +3226,7 @@ bool final_parking_update(int8_t turn_sign)
         stop(false);
         pose=get_position_struct();
         if (fixedEntryCaptureReady(pose)) beginFixedEntry(pose);
-        else abortParking("fixed_capture_not_aligned");
+        else if (!retryRegisteredCapture(pose)) abortParking("fixed_capture_not_aligned");
         return true;
     }
 

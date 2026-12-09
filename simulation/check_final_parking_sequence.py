@@ -786,21 +786,20 @@ bool checkRailFaces(){
 
 bool checkMeasuredWallSteering(){
  namespace park=parking_module;
- for(int dir:{-1,1})for(int fieldSign:{-1,1}){
+ for(int dir:{-1,1})for(int fieldSign:{-1,1})for(float offset:{-26.f,26.f}){
   startCapture(dir,247.5f,0);
   park::scanWallRegistered=true;park::state=park::FP_SCAN_DRIVE;
   framePeriod=100;
   const float line=park::parkingScanLineY();
   const float heading=park::baseHeadingDeg();
-  // The estimator thinks it is on the desired line. The side range sees
-  // the 26 mm shortage logged before the CCW parking approach stalled.
-  truePose={fieldSign<0?1050.f:-450.f,line-26.f,heading};
+  // Test the log 7 shortage and the mirrored drift away from the wall.
+  truePose={fieldSign<0?1050.f:-450.f,line+offset,heading};
   hostPose={truePose.x_mm,line,heading+5.f};
   for(int tick=0;tick<48;++tick){
    hostTime+=100;
    int steer=0;
    if(!park::measuredParkingWallSteering(hostPose,fieldSign,line,steer))return false;
-   if(tick==0&&steer*dir>=0)return false;
+   if(tick==0&&steer*dir*offset<=0)return false;
    const float ds=8.4f*park::motorDirectionForFieldMotion(fieldSign);
    park::advanceParkingPose(truePose,steer,ds);
    hostPose.x_mm=truePose.x_mm;hostPose.heading_deg=truePose.heading_deg+5.0f;
@@ -817,11 +816,46 @@ bool checkMeasuredWallSteering(){
  return true;
 }
 
+bool checkCaptureRetry(int dir, bool lateralDrift){
+ namespace park=parking_module;
+ startCapture(dir,247.5f,lateralDrift?12.f:0.f,lateralDrift?26.f:0.f);
+ park::captureRegistered=true;
+ park::final_parking_bind_approach(dir<0?ParkingApproach::CwCorner:ParkingApproach::CcwCorner);
+ if(!lateralDrift)hostPose.x_mm+=22.f;
+ truePose=hostPose;
+ if(park::fixedEntryCaptureReady(hostPose))return false;
+ for(int tick=0;tick<1400&&!park::final_parking_aborted()&&park::state!=park::FP_FIXED_SETTLE;++tick){
+  hostTime+=20;
+  park::final_parking_update(dir);steer(set_degree);
+  if(dc_state==DC_ENABLED){
+   const float ds=command*.02f;encoder+=ds;
+   park::advanceParkingPose(hostPose,steeringCommand,ds);
+   truePose=hostPose;
+   if(!park::parkingEntryPoseSafe(truePose,steeringCommand,0))return false;
+  }
+ }
+ if(park::state!=park::FP_FIXED_SETTLE||!park::captureRetryUsed||!park::fixedEntryCaptureReady(truePose))return false;
+ // If a later physical disturbance repeats the same miss, the bounded
+ // retry is spent and the robot cannot enter from the bad pose.
+ hostPose.x_mm+=22.f;
+ park::state=park::FP_CAPTURE_BRAKE;park::stateStartMs=hostTime;stop(true);
+ hostTime+=OBSTACLE_FINAL_PARKING_HOLD_BRAKE_MS;
+ park::final_parking_update(dir);
+ return park::final_parking_aborted()&&dc_state==DC_DISABLED;
+}
+
 int main(){int total=0,bad=0,captured=0,safeRejected=0;
+ float maxRearError=0,maxLateralError=0,maxHeadingError=0;
  if(!checkRailFaces()){std::cout<<"RAIL FACES FAIL\n";return 1;}
  std::cout<<"RAIL FACES PASS\n";
  if(!checkMeasuredWallSteering()){std::cout<<"MEASURED WALL STEERING FAIL\n";return 1;}
  std::cout<<"MEASURED WALL STEERING PASS\n";
+ for(int dir:{-1,1})for(bool lateralDrift:{false,true}){
+  if(!checkCaptureRetry(dir,lateralDrift)){
+   std::cout<<"CAPTURE RETRY FAIL "<<dir<<"/"<<lateralDrift<<"\n"<<robot_logger.lines.str();return 1;
+  }
+ }
+ std::cout<<"CAPTURE RETRY PASS CW/CCW, overshoot and off-line heading\n";
  for(int dir:{-1,1})for(int fault=0;fault<8;++fault)if(!checkFixedTurnSlip(dir,fault)){
   ++bad;std::cout<<"FIXED TURN SLIP FAIL "<<dir<<"/"<<fault<<"\n"<<robot_logger.lines.str();
  }
@@ -883,13 +917,28 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
    }
    hostTime+=20;
   }
-  bool completedSafely=parking_module::state==parking_module::FP_FIXED_SETTLE&&
-   parking_module::fixedEntryCaptureReady(hostPose)&&!frozenServo&&!physicalCollision&&robot_logger.writes==0;
+  namespace park=parking_module;
+  const float heading=truePose.heading_deg*PI/180.0f;
+  const float rearX=truePose.x_mm-OBSTACLE_FINAL_PARKING_REAR_OVERHANG_MM*cosf(heading);
+  const float entryFace=dir>0?OBSTACLE_PARKING_FIXED_INNER_FACE_X_MM:
+   OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM;
+  const float rearError=fabsf(rearX-entryFace);
+  const float lateralError=fabsf(truePose.y_mm-park::parkingScanLineY());
+  const float headingError=fabsf(park::wrap180(truePose.heading_deg-park::baseHeadingDeg()));
+  bool completedSafely=park::state==park::FP_FIXED_SETTLE&&
+   park::fixedEntryCaptureReady(hostPose)&&!frozenServo&&!physicalCollision&&robot_logger.writes==0&&
+   rearError<=10.f&&lateralError<=10.f&&headingError<=5.f;
+  if(completedSafely){
+   maxRearError=fmaxf(maxRearError,rearError);
+   maxLateralError=fmaxf(maxLateralError,lateralError);
+   maxHeadingError=fmaxf(maxHeadingError,headingError);
+  }
   bool rejectedSafely=xBias!=0&&parking_module::final_parking_aborted()&&!frozenServo&&!physicalCollision&&dc_state!=DC_ENABLED;
   captured+=completedSafely;safeRejected+=rejectedSafely;
   bool ok=completedSafely||rejectedSafely;
   ++total;if(!ok){++bad;std::cout<<"SEQUENCE FAIL "<<dir<<" "<<layout<<" period "<<period<<" bias "<<poseBias<<" xbias "<<xBias<<" collision "<<physicalCollision<<" capture_ready "<<parking_module::fixedEntryCaptureReady(hostPose)<<" frozen "<<frozenServo<<" true_xyh="<<truePose.x_mm<<"/"<<truePose.y_mm<<"/"<<truePose.heading_deg<<" estimated="<<hostPose.x_mm<<"/"<<hostPose.y_mm<<"/"<<hostPose.heading_deg<<"\n"<<robot_logger.lines.str();}
  }
+ std::cout<<"FINAL SEQUENCE measured-model rear/y/yaw max "<<maxRearError<<"/"<<maxLateralError<<"/"<<maxHeadingError<<"\n";
  std::cout<<"FINAL SEQUENCE "<<total<<" CAPTURED "<<captured<<" SAFE_REJECTED "<<safeRejected<<" FAILED "<<bad<<"\n";return bad?1:0;
 }
 '''
@@ -903,7 +952,7 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
     cpp=destination/'check.cpp';exe=destination/'check.exe';cpp.write_text(fixture)
     subprocess.run([shutil.which('g++'),'-std=c++17','-O2','-I',str(ROOT/'include'),'-I',str(ROOT/'local_workspace/later-laps'),str(cpp),'-o',str(exe)],check=True)
     r=subprocess.run([str(exe)],capture_output=True,text=True);(destination/'output.txt').write_text(r.stdout)
-    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('RAIL FACES','MEASURED WALL STEERING','REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOG90','LOG91/92','LOG95/96','LOG97','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
+    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('RAIL FACES','MEASURED WALL STEERING','CAPTURE RETRY','REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOG90','LOG91/92','LOG95/96','LOG97','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
     raise SystemExit(r.returncode)
 
 if __name__=='__main__':main()
