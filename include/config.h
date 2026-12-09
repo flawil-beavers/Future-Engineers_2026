@@ -538,7 +538,7 @@ constexpr unsigned long OBSTACLE_PARKING_START_WALL_MAX_AGE_MS = 250UL;
 // A short side-ToF return after alignment is expected to be the exact 200 mm
 // open end of the adjacent magenta parking piece, not the more distant outer
 // field wall. Both mirrored exits have validated this geometry. Apply it only
-// when the estimated sensor beam lies over the expected 20 mm magenta piece;
+// when the estimated sensor beam lies over the expected magenta piece;
 // the tolerance matches the measured parking-piece placement accuracy.
 constexpr auto OBSTACLE_PARKING_EXIT_TOF_REFERENCE_MAX_MM = 180.0f;
 static_assert(
@@ -1114,7 +1114,7 @@ constexpr auto OBSTACLE_CENTERLINE_HALF_EXTENT_MM =
 // starting section as the south section, so that dotted boundary is x=+500.
 constexpr auto OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM =
     OBSTACLE_STRAIGHT_LENGTH_MM * 0.5f;
-constexpr auto OBSTACLE_PARKING_LIMIT_THICKNESS_MM = 20.0f;
+constexpr auto OBSTACLE_PARKING_LIMIT_THICKNESS_MM = 32.0f;
 constexpr auto OBSTACLE_PARKING_FIXED_INNER_FACE_X_MM =
     OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM -
     OBSTACLE_PARKING_LIMIT_THICKNESS_MM;
@@ -1125,6 +1125,13 @@ constexpr auto OBSTACLE_PARKING_OPEN_END_FIELD_Y_MM =
 constexpr auto OBSTACLE_SOUTH_OUTER_WALL_Y_MM =
     -OBSTACLE_CENTERLINE_HALF_EXTENT_MM -
     OBSTACLE_CORRIDOR_HALF_WIDTH_MM;
+constexpr auto OBSTACLE_PARKING_RAIL_CENTER_Y_MM =
+    OBSTACLE_SOUTH_OUTER_WALL_Y_MM + OBSTACLE_PARKING_WIDTH_MM * 0.5f;
+constexpr auto OBSTACLE_PARKING_FIXED_RAIL_CENTER_X_MM =
+    OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM - OBSTACLE_PARKING_LIMIT_THICKNESS_MM * 0.5f;
+constexpr auto OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM =
+    OBSTACLE_PARKING_FIXED_INNER_FACE_X_MM - OBSTACLE_FINAL_PARKING_GAP_MM;
+constexpr auto OBSTACLE_PARKING_MOVING_RAIL_POSITION_RESERVE_MM = 5.0f;
 
 // If the parking exit is disabled, the code cannot infer which way around
 // the field the car was placed. Set +1 for left/CCW corners or -1 for

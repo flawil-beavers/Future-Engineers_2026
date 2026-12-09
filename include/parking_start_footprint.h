@@ -1,6 +1,7 @@
 #pragma once
 
 #include <math.h>
+#include "config.h"
 
 // Physical chassis, centre protrusions and four wheels, in the same rear-axle
 // frame as simulation/parking_exit_swept_search.py. This intentionally avoids
@@ -10,6 +11,7 @@ struct Point { float x, y; };
 struct Quad { Point p[4]; };
 
 constexpr float CHASSIS_HALF_WIDTH_MM = 50.0f;
+constexpr float RAIL_FACE_RESERVE_MM = 5.0f;
 
 // Half of the convex hull of robotQuads at zero yaw with both full steering
 // locks and its default racing dimensions. A linear projection reaches its
@@ -119,32 +121,34 @@ inline void robotQuads(float x, float y, float headingDeg, int wheelSign,
     }
 }
 
-// Fixed field coordinates; parking piece is x=480..500, y=-1500..-1300.
-// Piece faces include 5 mm reserve. Gap is checked at both measured extremes.
+// Include the placement reserve and cover the full range of moving rail positions.
 inline bool safe(float x, float y, float headingDeg, int wheelSign,
                  bool keepBehindNearSeat, float bodyMargin=0.0f,
                  bool keepAheadMiddleSeat=false, float outsideWidth=125.0f,
                  float rearOverhang=40.0f, float frontAxle=100.0f,
-                 float frontTip=125.0f, float steeredFrontTip=0.0f) {
+                 float frontTip=125.0f, float steeredFrontTip=0.0f,
+                 float fixedRailReserve=RAIL_FACE_RESERVE_MM) {
     if (!isfinite(x) || !isfinite(y) || !isfinite(headingDeg)) return false;
     Quad bodies[6];
     robotQuads(x,y,headingDeg,wheelSign,bodyMargin,bodies,
                outsideWidth,rearOverhang,frontAxle,frontTip,steeredFrontTip);
-    const Quad fixed=rectangle(490,-1400,15,100,0);
-    const Quad moved[2] = {rectangle(480-242.5f-10,-1400,15,100,0),
-                          rectangle(480-252.5f-10,-1400,15,100,0)};
+    constexpr float halfThickness=OBSTACLE_PARKING_LIMIT_THICKNESS_MM*0.5f;
+    constexpr float halfDepth=OBSTACLE_PARKING_WIDTH_MM*0.5f;
+    const Quad fixed=rectangle(OBSTACLE_PARKING_FIXED_RAIL_CENTER_X_MM,
+        OBSTACLE_PARKING_RAIL_CENTER_Y_MM,halfThickness+fixedRailReserve,halfDepth,0);
+    const Quad moving=rectangle(OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM-halfThickness,
+        OBSTACLE_PARKING_RAIL_CENTER_Y_MM,
+        halfThickness+RAIL_FACE_RESERVE_MM+OBSTACLE_PARKING_MOVING_RAIL_POSITION_RESERVE_MM,halfDepth,0);
     for (Quad &q : bodies) {
         float minimumY = INFINITY;
         for (Point &p : q.p) {
-            if (p.y <= -1495 || (keepBehindNearSeat && p.x >= 500) ||
+            if (p.y <= OBSTACLE_SOUTH_OUTER_WALL_Y_MM+RAIL_FACE_RESERVE_MM ||
+                (keepBehindNearSeat && p.x >= OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM) ||
                 (keepAheadMiddleSeat && p.x <= 0)) return false;
             minimumY = fminf(minimumY,p.y);
         }
-        // Every parking piece ends at y=-1300. A polygon entirely north of
-        // that plane cannot overlap one; all wall/half-plane checks above
-        // still apply. Avoid repeated SAT tests during a moving connector.
-        if (minimumY > -1300.0f) continue;
-        if (overlaps(q,fixed) || overlaps(q,moved[0]) || overlaps(q,moved[1]))
+        if (minimumY > OBSTACLE_PARKING_OPEN_END_FIELD_Y_MM) continue;
+        if (overlaps(q,fixed) || overlaps(q,moving))
             return false;
     }
     return true;

@@ -24,6 +24,8 @@ constexpr int COURSE_SEATS_PER_STATION=2;
 struct PositionEstimate{float x_mm=0,y_mm=0,heading_deg=0;};
 struct DiscoveryStation{uint8_t clearFrames[2]={};bool seatObservedClear[2]={};};
 DiscoveryStation discoveryStations[12];
+struct ViewSeat{float headingDeg=0;} seats[24];
+int routeTurnSign=1;
 ''' + path[path.index('enum CornerViewPhase :'):path.index('PathPoint\nfindLookahead',path.index('enum CornerViewPhase :'))] + r'''
 uint32_t now=1000;float encoder=0;PositionEstimate pose;
 float measured_speed=0;

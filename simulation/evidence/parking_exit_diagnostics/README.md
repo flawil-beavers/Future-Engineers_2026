@@ -39,6 +39,26 @@ complete source cannot be obtained.
 
 ## Received runs
 
+### New venue CW follow-up (2026-12-08)
+
+The four original files are complete as saved. All report CW and the diagnostic module build `Dec__8_2026_12_44_50`. Logs 3 and 6 also include distinct path revisions. Logs 4 and 5 end before the path module reports its revision.
+
+| Original | Outcome | SHA-256 |
+| --- | --- | --- |
+| [Log 3](20261208_log_003_cw.txt) | Encoder stall in lap 3, then `mode_pause`. | `e21587d84eb427f6966ba9bae7b504f1e9c31142169f8a5d1e0300a45ce88651` |
+| [Log 4](20261208_log_004_cw.txt) | Rear positioning `stationary_verification_failed`, then pause. | `6c766b1b848cc021aaceee77f39b0ef62464090a810f4557e839cd0c307d8bca` |
+| [Log 5](20261208_log_005_cw.txt) | `exit_steering_footprint_abort` before the second exit segment, then pause. | `a802a73d8e16da6007857277400b55972de2dbb402c05602e88022cfbd46b349` |
+| [Log 6](20261208_log_006_cw.txt) | `selected_direct_approach_clearance` before fixed entry. | `2906e8de86a691b1228ed8b1f300a542fcbacf4500ab3262a8f0210cfb58cfe8` |
+
+### New venue and 32 mm rails (2026-12-08)
+
+Both originals report CCW exit and the `Dec__8_2026_12_44_50` parking diagnostic build. The driver reported two missed sightings of the 100 mm pillar after the start, one missed red pillar in the third section, a clean first park and a stop on the second park approach.
+
+| Original | Outcome | SHA-256 |
+| --- | --- | --- |
+| [Log 1](20261208_log_001_ccw.txt) | Four fixed strokes completed and final containment reported. | `f3eeca0f7869b12d1570a06ab784248d7a69542bc830ec6e54a9ff38e957d80b` |
+| [Log 2](20261208_log_002_ccw.txt) | `selected_direct_approach_clearance` before fixed entry. | `53fb18a9be979decc7e91cd111330555d4ea2822b0e59c0f8d80a50872163e05` |
+
 ### Revised-exit reanalysis (2026-10-06)
 
 All 75 archived-file metadata hashes (72 complete sources plus three excerpts)

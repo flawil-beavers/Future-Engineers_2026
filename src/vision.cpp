@@ -472,14 +472,15 @@ ColorType Vision::classifyColor(const HSV &hsv) const
         return ColorType::ORANGE;
     }
 
-    // GREEN
+    // The venue's green pillars reach V=113 on the illuminated face.
+    // Require enough saturation to keep the dark grey wall out of the blob.
 
     if (
         hsv.h >= 45 &&
         hsv.h <= 180 &&
-        hsv.s >= 30 &&
+        hsv.s >= 80 &&
         hsv.v >= 20 &&
-        hsv.v <= 100)
+        hsv.v <= 128)
     {
         return ColorType::GREEN;
     }

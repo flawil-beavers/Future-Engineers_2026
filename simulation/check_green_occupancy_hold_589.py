@@ -182,6 +182,19 @@ int main(){
  for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,&background);}
  if(discoveryStations[0].clearFrames[1])return 25;
  std::cout<<"LOG86 EMPTY PASS: distant stripe admits direct evidence, near colour still vetoes\n";
+
+ for(auto &seat:seats)seat={};
+ cornerViewStation=9;cornerViewPhase=CORNER_VIEW_OBSERVE;
+ discoveryStations[9]={};discoveryStations[9].seatObservedClear[0]=true;
+ seats[19].headingDeg=270;observation={};
+ visibleSeat=19;visibleRange=308.6f;visibleBearing=9.6f;
+ pose={-810.3f,923.0f,251.2f};
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,nullptr);}
+ if(discoveryStations[9].clearFrames[1]||stationDirectlyResolved(9))return 26;
+ pose.heading_deg=258.0f;
+ for(int i=0;i<4;++i){clockMs+=80;updateDiscoveryCoverage(observation,pose,nullptr);}
+ if(!stationDirectlyResolved(9))return 27;
+ std::cout<<"VENUE LOG2 RED CLEAR PASS: oblique view withheld, aligned empty view accepted\n";
 }
 '''
     out = ROOT / "local_workspace" / "green-occupancy-hold-589"

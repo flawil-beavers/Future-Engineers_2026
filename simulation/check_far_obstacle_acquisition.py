@@ -43,7 +43,8 @@ PositionEstimate get_position_struct(){return hostPose;}
 float distanceSquared(float x,float y,float a,float b){return (x-a)*(x-a)+(y-b)*(y-b);}
 int stationIndexForSeat(uint8_t seat){return seat/2;}
 bool obstacle_blob_valid_for_acquisition(const Blob *b){return obstacle_blob_shape_valid(b);}
-bool mappedParkingSeatFootMatches(uint8_t,const PositionEstimate &,int,bool){return true;}
+bool hostParkingFootMatches=true;
+bool mappedParkingSeatFootMatches(uint8_t,const PositionEstimate &,int,bool){return hostParkingFootMatches;}
 void logRedSeatProjection(const ObstacleObservationResult &,const char *,bool=false){}
 void finalizeConfirmedSeat(ObstacleObservationResult &r){
  r.status=OBSTACLE_OBSERVATION_CONFIRMED;seats[r.seatId].injected=true;++injectionCount;
@@ -59,12 +60,13 @@ void finalizeConfirmedSeat(ObstacleObservationResult &r){
         code+=path[path.index('enum SurpriseOrder :'):path.index('SurpriseOrder surpriseOrderForSeat(')]
         code+=block(path,path.index('SurpriseOrder surpriseOrderForSeat('))+'\n'
         code+=block(path,path.index('void rememberModifiedSign('))+'\n'
-    for signature in ('int nearestSeatIndex(', 'bool recordSeatVote(',
+    for signature in ('float wrap180(', 'int nearestSeatIndex(', 'bool recordSeatVote(',
                       'bool recordObservedSeatVote(',
                       'void prepareConsecutiveVote(', 'void expirePendingVotes(',
                       'float cyclicDistanceForward(', 'bool distantSeatSideAmbiguous(',
                       'int resolveSeatRowByBearing(', 'bool officialMiddleConflictsWithEnd(',
                       'int resolveCcwReturnRedByBearing(', 'bool ccwReturnGreenSeatPlausible(',
+                      'bool ccwStartCloseRedMatches(',
                       'ObstacleObservationResult obstacle_path_observe('):
         code += block(path, path.index(signature)) + '\n'
     return code
@@ -87,6 +89,24 @@ Blob pillar(ColorType color,int foot){
  return b;
 }
 int main(){int checks=0;
+ // Replay the recorded CCW exit geometry with a full-height RED bounding
+ // box. The logs give the visible box, not the full-height probe result.
+ for(int run:{1,2}){
+  reset(400,0);seats[6].x=seats[7].x=9000;
+  seats[5].x=500;seats[5].y=-900;
+  seats[4].x=500;seats[4].y=-1100;
+  hostPose=run==1 ? PositionEstimate{187.6f,-1172.8f,34.8f} : PositionEstimate{189.f,-1191.3f,33.4f};
+  parkingCcwShortStart=parkingEntryObserving=true;hostParkingFootMatches=false;
+  Blob b=pillar(ColorType::RED,run==1?194:190);
+  b.centerX=run==1?85:75;b.minX=b.centerX-34;b.maxX=b.centerX+34;
+  b.minY=82;b.area=5600;b.heightTopMeasured=true;b.heightTopY=82;
+  auto normal=obstacle_path_observe(&b);++checks;
+  if(normal.seatId!=5||normal.status!=OBSTACLE_OBSERVATION_VOTE)return 10;
+  clockMs+=80;b.heightTopY=27;
+  auto tall=obstacle_path_observe(&b);++checks;
+  if(tall.seatId!=-1||tall.confirmed)return 11;
+  parkingCcwShortStart=parkingEntryObserving=false;hostParkingFootMatches=true;
+ }
  for(auto color:{ColorType::RED,ColorType::GREEN})for(int row:{0,1}){
   // Keep the historical synthetic projections outside the absence window.
   for(int foot:{104,100}){

@@ -100,7 +100,8 @@ static int parkingExitSegmentSpeed(uint8_t index, float remaining)
 }
 
 static bool parkingExitMotionSafe(PositionEstimate pose, int steering,
-                                   int direction, float travelMm)
+                                   int direction, float travelMm,
+                                   float fixedRailReserve=parking_start_footprint::RAIL_FACE_RESERVE_MM)
 {
     if (!isfinite(travelMm) || travelMm < 0.0f ||
         !isfinite(pose.x_mm) || !isfinite(pose.y_mm) || !isfinite(pose.heading_deg)) return false;
@@ -108,7 +109,8 @@ static bool parkingExitMotionSafe(PositionEstimate pose, int steering,
     for (float travel=0.0f;travel<=travelMm;travel+=1.0f)
     {
         if (!parking_start_footprint::safe(pose.x_mm,pose.y_mm,
-                pose.heading_deg,(steering>0)-(steering<0),false,0.0f))
+                pose.heading_deg,(steering>0)-(steering<0),false,0.0f,false,
+                125.0f,40.0f,100.0f,125.0f,0.0f,fixedRailReserve))
             return false;
         const float h=pose.heading_deg*PI/180.0f;
         const float next=h+k*direction;
@@ -171,6 +173,24 @@ static uint32_t oc_parking_start_wait_logged_ms = 0;
 static uint32_t oc_parking_exit_brake_start_ms = 0;
 static uint32_t oc_parking_exit_settle_start_ms = 0;
 static uint8_t oc_parking_exit_segment = 0;
+static bool oc_parking_exit_close_rail_logged = false;
+
+static bool parkingExitSegmentFootprintSafe(const PositionEstimate &pose, int steering, int direction)
+{
+    if (parkingExitMotionSafe(pose,steering,direction,0.0f)) return true;
+    // On the second CW stroke the car drives away from the fixed rail.
+    // Log 5 was just inside the 5 mm allowance while already clear of the rail.
+    if (oc_parking_exit_segment!=1 || direction!=1 ||
+        cosf(pose.heading_deg*PI/180.0f)>-0.8f ||
+        !parkingExitMotionSafe(pose,steering,direction,12.0f,3.0f)) return false;
+    if (!oc_parking_exit_close_rail_logged)
+    {
+        oc_parking_exit_close_rail_logged=true;
+        Serial.println("[PARK EXIT] Close fixed rail; checked forward departure continues");
+    }
+    return true;
+}
+
 static bool oc_parking_field_pose_initialized = false;
 static float oc_parking_rear_start_distance = 0.0f;
 static float oc_parking_rear_start_range = -1.0f;
@@ -319,6 +339,7 @@ static void resetParkingExit()
     oc_parking_exit_brake_start_ms = 0;
     oc_parking_exit_settle_start_ms = 0;
     oc_parking_exit_segment = 0;
+    oc_parking_exit_close_rail_logged = false;
     oc_parking_field_pose_initialized = false;
     oc_parking_rear_start_distance = get_distance();
     oc_parking_rear_start_range = -1.0f;
@@ -1975,7 +1996,7 @@ static bool updateParkingExit()
         if (dc_state != DC_DISABLED)
             stop(false);
         if (oc_parking_exit_steering > 0 &&
-            !parkingExitMotionSafe(get_position_struct(),segmentSteering,0,0))
+            !parkingExitSegmentFootprintSafe(get_position_struct(),segmentSteering,segment.direction))
         {
             parking_exit_diagnostics_finish("exit_steering_footprint_abort");
             oc_parking_exit_state=PARKING_EXIT_TEST_HOLD;
@@ -2020,8 +2041,7 @@ static bool updateParkingExit()
     }
 
     if (oc_parking_exit_steering > 0 &&
-        !parkingExitMotionSafe(get_position_struct(),segmentSteering,
-            segment.direction,0.0f))
+        !parkingExitSegmentFootprintSafe(get_position_struct(),segmentSteering,segment.direction))
     {
         stop(false);
         parking_exit_diagnostics_finish("exit_swept_footprint_abort");

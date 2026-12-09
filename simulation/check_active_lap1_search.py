@@ -118,7 +118,9 @@ constexpr float OBSTACLE_DISCOVERY_VIEW_MIN_MM=230,OBSTACLE_DISCOVERY_CLEAR_MAX_
 struct PositionEstimate{float x_mm=0,y_mm=0,heading_deg=0;};
 struct DiscoveryStation{bool seatObservedClear[2]={};};
 DiscoveryStation discoveryStations[12];
-struct CandidateSeat{};CandidateSeat seats[24];
+struct CandidateSeat{float headingDeg=0;};CandidateSeat seats[24];
+int routeTurnSign=1;
+float wrap180(float a){return remainderf(a,360.0f);}
 enum Phase{CORNER_VIEW_IDLE,CORNER_VIEW_EXTRA_SETTLE};
 Phase cornerViewPhase=CORNER_VIEW_IDLE;
 uint8_t cornerViewStation=6,cornerViewExtraTriedMask=0;

@@ -140,6 +140,32 @@ int main(){
 tracking = obstacle[obstacle.index('struct ParkingExitYawProgress'):
                     obstacle.index('// Steering is expressed relative')]
 sweep = block(obstacle, obstacle.index('static bool parkingExitMotionSafe('))
+reserve = block(obstacle, obstacle.index('static bool parkingExitSegmentFootprintSafe('))
+run('exit-log5-rail-reserve', r'''
+#include <cassert>
+#include <cstdint>
+#include <iostream>
+constexpr int A0=0,A1=1,A2=2;
+constexpr float PI=3.14159265358979323846f;
+#include "parking_start_footprint.h"
+#include "ackermann_kinematics.h"
+struct PositionEstimate {float x_mm,y_mm,heading_deg;};
+struct Log {int warnings=0;void println(const char *){++warnings;}} Serial;
+uint8_t oc_parking_exit_segment=1;
+bool oc_parking_exit_close_rail_logged=false;
+'''+sweep+reserve+r'''
+int main(){
+ const PositionEstimate log5{416.7f,-1365.5f,165.39f};
+ assert(!parkingExitMotionSafe(log5,50,0,0));
+ assert(parkingExitSegmentFootprintSafe(log5,50,1));
+ assert(parkingExitSegmentFootprintSafe(log5,50,1)&&Serial.warnings==1);
+ assert(!parkingExitSegmentFootprintSafe(log5,50,-1));
+ assert(!parkingExitSegmentFootprintSafe({421.0f,-1365.5f,165.39f},50,1));
+ oc_parking_exit_segment=2;
+ assert(!parkingExitSegmentFootprintSafe(log5,50,1));
+ std::cout<<"VENUE LOG5 exit continues with checked clearance; contact and other strokes still rejected\n";
+}
+''')
 update = obstacle[obstacle.index('    const float stateDistance =\n',
                                  obstacle.index('    const ParkingExitSegment &segment =\n',
                                                 obstacle.index('static bool updateParkingExit()'))):

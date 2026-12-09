@@ -5638,9 +5638,14 @@ void updateDiscoveryCoverage(
             // view, while accepting a correctly matched colour at full range.
             const bool firstCcwMiddleClearReady = routeTurnSign <= 0 || station != 4 ||
                 seatRangeMm <= 350.0f || fabsf(seatBearingDeg) <= 17.0f;
+            // On a CCW corner exit, a centred ray can still be an oblique
+            // view along the sign's side. Require a more parallel view before
+            // clearing the first station on the last straight (venue log 2).
+            const bool ccwLastStraightClearReady = routeTurnSign <= 0 || station != 9 ||
+                fabsf(wrap180(pose.heading_deg-seat.headingDeg)) <= 15.0f;
             const bool clearEvidence =
                 !deferParkingTargetClear && comfortablyVisible && !recentSeatVote &&
-                firstCcwMiddleClearReady &&
+                firstCcwMiddleClearReady && ccwLastStraightClearReady &&
                 // Log20: clearing both views at 504–567 mm let discovery
                 // accelerate before getting a closer look at the middle slot.
                 // Keep distant colour votes, revisit distant EMPTY.
@@ -6195,7 +6200,8 @@ float cornerViewReverseDistance(const PositionEstimate &pose, uint8_t station,
     const bool needFirst=!discoveryStations[station].seatObservedClear[0];
     const bool needSecond=!discoveryStations[station].seatObservedClear[1];
     const float h=pose.heading_deg*PI/180.0f;
-    const float preferred = needFirst && needSecond ? 180.0f : 120.0f;
+    const bool ccwLastStraight = routeTurnSign>0 && station==9;
+    const float preferred = (needFirst && needSecond) || ccwLastStraight ? 180.0f : 120.0f;
     const auto viewUsable = [&](float distance, bool &preferredView)
     {
         PositionEstimate view=pose;
@@ -6203,8 +6209,9 @@ float cornerViewReverseDistance(const PositionEstimate &pose, uint8_t station,
         float bearing0=0,range0=0,bearing1=0,range1=0;
         seatCameraGeometry(first,view,bearing0,range0);
         seatCameraGeometry(first+1,view,bearing1,range1);
-        preferredView=(!needFirst || (range0>=300.0f && fabsf(bearing0)<=22.0f)) &&
-                      (!needSecond || (range1>=300.0f && fabsf(bearing1)<=22.0f));
+        const float preferredRange=ccwLastStraight ? 350.0f : 300.0f;
+        preferredView=(!needFirst || (range0>=preferredRange && fabsf(bearing0)<=22.0f)) &&
+                      (!needSecond || (range1>=preferredRange && fabsf(bearing1)<=22.0f));
         return (!needFirst || seatComfortablyVisible(first,view)) &&
             (!needSecond || seatComfortablyVisible(first+1,view)) &&
             (!needFirst || range0 >= minimumViewRangeMm) &&
@@ -6619,6 +6626,8 @@ bool beginCornerViewExtra(const PositionEstimate &pose)
             seatCameraGeometry(seat,view,bearing,range);
             cost += (seatComfortablyVisible(seat,view) ? 0.0f : 40.0f) +
                 0.7f*fabsf(bearing) + 0.09f*fabsf(range-365.0f);
+            if (routeTurnSign>0 && cornerViewStation==9)
+                cost += fmaxf(0.0f,fabsf(wrap180(view.heading_deg-seats[seat].headingDeg))-15.0f);
         }
         return cost;
     };
@@ -8201,16 +8210,20 @@ bool laterLapWallReference(float sx, float sy, float rx, float ry,
     }
     // Both extreme measured bay gaps, including their thickness. Treat any
     // piece intersecting the sensor cone as an ambiguous wall reference.
-    const float pieceX[] = {490.0f, 227.5f, 237.5f};
+    constexpr float halfThickness=OBSTACLE_PARKING_LIMIT_THICKNESS_MM*0.5f;
+    constexpr float pieceX[] = {OBSTACLE_PARKING_FIXED_RAIL_CENTER_X_MM,
+        OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM-halfThickness};
+    constexpr float coneReserve=halfThickness+OBSTACLE_PARKING_MOVING_RAIL_POSITION_RESERVE_MM+10.0f;
     for (float px : pieceX)
     {
-        for (float py = -1500.0f; py <= -1300.0f; py += 20.0f)
+        for (float py=OBSTACLE_SOUTH_OUTER_WALL_Y_MM;
+             py<=OBSTACLE_PARKING_OPEN_END_FIELD_Y_MM;py+=20.0f)
         {
             const float dx = px - sx, dy = py - sy;
             const float along = dx * rx + dy * ry;
             const float across = fabsf(dx * ry - dy * rx);
-            if (along > -25.0f && along < distance + 25.0f &&
-                across < 25.0f + fmaxf(0.0f, along) * 0.268f)
+            if (along > -coneReserve && along < distance + coneReserve &&
+                across < coneReserve + fmaxf(0.0f, along) * 0.268f)
                 return false;
         }
     }
@@ -8243,7 +8256,14 @@ float cwStartMeasuredWallGap(float heading, float rangeMm)
 // The route must already provide clearance; rejection never selects a detour.
 bool parkingReturnMotionSafe(const PositionEstimate &pose, int servo)
 {
-    if (pose.y_mm > -1000.0f || pose.x_mm < 50.0f || pose.x_mm > 800.0f)
+    constexpr float previewMm=50.0f;
+    constexpr float marginMm=5.0f;
+    constexpr float reach=ROBOT_FRONT_FROM_REAR_AXLE_MM+
+        OBSTACLE_MAX_WHEEL_HALF_WIDTH_MM+previewMm+marginMm;
+    constexpr float movingOuter=OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM-
+        OBSTACLE_PARKING_LIMIT_THICKNESS_MM-OBSTACLE_PARKING_MOVING_RAIL_POSITION_RESERVE_MM-marginMm;
+    if (pose.y_mm>OBSTACLE_PARKING_OPEN_END_FIELD_Y_MM+reach ||
+        pose.x_mm<movingOuter-reach || pose.x_mm>OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM+reach+marginMm)
         return true;
     float x = pose.x_mm, y = pose.y_mm;
     float heading = pose.heading_deg * PI / 180.0f;
@@ -8252,9 +8272,9 @@ bool parkingReturnMotionSafe(const PositionEstimate &pose, int servo)
     for (uint8_t step = 0; step <= 5; ++step)
     {
         if (!parking_start_footprint::safe(x, y, heading * 180.0f / PI,
-                -1, false, 5.0f) ||
+                -1, false, marginMm) ||
             !parking_start_footprint::safe(x, y, heading * 180.0f / PI,
-                1, false, 5.0f)) return false;
+                1, false, marginMm)) return false;
         const float next = heading + curvature * 10.0f;
         if (fabsf(curvature) > 1.0e-6f)
         {
@@ -8850,7 +8870,7 @@ void obstacle_path_start(
     recomputeSpeedProfile(livePath);
     running = pathLength > 2;
 
-    Serial.print("[PATH] control_revision=20261130_cw_corner_park_line discovery_mm_s=");
+    Serial.print("[PATH] control_revision=20261208_ccw_red_observation discovery_mm_s=");
     Serial.print(OBSTACLE_DISCOVERY_SPEED_MM_S,0);
     Serial.print(" confirmed_pass_mm_s=");
     Serial.println(OBSTACLE_LAP1_CONFIRMED_PASS_SPEED_MM_S,0);
@@ -10290,6 +10310,24 @@ bool ccwReturnGreenSeatPlausible(uint8_t seat, float snapErrorMm)
         (isfinite(snapErrorMm) && snapErrorMm<=65.0f);
 }
 
+bool ccwStartCloseRedMatches(const Blob &blob, const ObstacleObservationResult &view)
+{
+    // A full normal RED on the CCW exit view was rejected by 19–25 pixels
+    // at both stops. Bound the exception in field geometry and keep the
+    // full-height check so pink rails and modified signs use the old gate.
+    if (!parkingCcwShortStart || !parkingEntryObserving || lapCountingArmed ||
+        view.seatId!=5 || blob.color!=ColorType::RED || view.snapErrorMm>82.0f ||
+        view.rangeMm<205.0f || view.rangeMm>285.0f)
+        return false;
+    const float dx=seats[5].x-view.cameraXmm,dy=seats[5].y-view.cameraYmm;
+    const float expectedRange=hypotf(dx,dy);
+    const float angle=atan2f(dy,dx)*180.0f/PI-view.robotHeadingDeg;
+    return expectedRange>=260.0f && expectedRange<=340.0f &&
+        expectedRange>=view.rangeMm && expectedRange-view.rangeMm<=75.0f &&
+        fabsf(wrap180(angle-view.bearingDeg))<=12.0f &&
+        obstacle_sign_height::classify(blob)==obstacle_sign_height::NORMAL;
+}
+
 ObstacleObservationResult obstacle_path_observe(const Blob *blob)
 {
     ObstacleObservationResult result;
@@ -10398,7 +10436,8 @@ ObstacleObservationResult obstacle_path_observe(const Blob *blob)
 
     if (!returnBearingResolved &&
         !mappedParkingSeatFootMatches(static_cast<uint8_t>(result.seatId), pose,
-            result.bottom, result.color == ColorType::GREEN))
+            result.bottom, result.color == ColorType::GREEN) &&
+        !ccwStartCloseRedMatches(*blob,result))
     {
         expirePendingVotes();
         result.status = OBSTACLE_OBSERVATION_NO_SEAT;
@@ -10729,6 +10768,12 @@ void processGreenSeatCandidates(
         const float sightingY =
             cameraY + measuredRangeMm * sinf(globalBearing);
         float snapErrorMm = -1.0f;
+        const bool redConflict=normalObservation.productionValid &&
+            normalObservation.color==ColorType::RED &&
+            (normalObservation.seatId==seatIndex ||
+             (parkingCcwShortStart && parkingEntryObserving && !lapCountingArmed &&
+              seatIndex==5 && normalObservation.rangeMm>=205.0f && normalObservation.rangeMm<=285.0f &&
+              nearestSeatIndex(normalObservation.sightingXmm,normalObservation.sightingYmm,nullptr)==seatIndex));
         if (!isfinite(measuredRangeMm) || measuredRangeMm <= 0.0f ||
             fabsf(measuredRangeMm - expectedRangeMm) >
                 OBSTACLE_GREEN_SEAT_RANGE_TOLERANCE_MM ||
@@ -10736,9 +10781,7 @@ void processGreenSeatCandidates(
             !ccwReturnGreenSeatPlausible(seatIndex,snapErrorMm) ||
             distantSeatSideAmbiguous(sightingX, sightingY, measuredRangeMm,
                 seatIndex,cameraX,cameraY) ||
-            (normalObservation.productionValid &&
-             normalObservation.seatId == seatIndex &&
-             normalObservation.color == ColorType::RED))
+            redConflict)
         {
             seat.greenSeatCandidateFrames = 0;
             const char *reason = !isfinite(measuredRangeMm) || measuredRangeMm <= 0
@@ -10746,10 +10789,7 @@ void processGreenSeatCandidates(
                 : (fabsf(measuredRangeMm - expectedRangeMm) >
                        OBSTACLE_GREEN_SEAT_RANGE_TOLERANCE_MM
                    ? "range_mismatch"
-                   : (normalObservation.productionValid &&
-                      normalObservation.seatId == seatIndex &&
-                      normalObservation.color == ColorType::RED
-                      ? "red_conflict" : "wrong_seat_snap"));
+                   : (redConflict ? "red_conflict" : "wrong_seat_snap"));
             logParkingGreenCheck(seatIndex, pose, reason, &candidate);
             continue;
         }
