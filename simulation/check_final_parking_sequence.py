@@ -784,9 +784,44 @@ bool checkRailFaces(){
  return true;
 }
 
+bool checkMeasuredWallSteering(){
+ namespace park=parking_module;
+ for(int dir:{-1,1})for(int fieldSign:{-1,1}){
+  startCapture(dir,247.5f,0);
+  park::scanWallRegistered=true;park::state=park::FP_SCAN_DRIVE;
+  framePeriod=100;
+  const float line=park::parkingScanLineY();
+  const float heading=park::baseHeadingDeg();
+  // The estimator thinks it is on the desired line. The side range sees
+  // the 26 mm shortage logged before the CCW parking approach stalled.
+  truePose={fieldSign<0?1050.f:-450.f,line-26.f,heading};
+  hostPose={truePose.x_mm,line,heading+5.f};
+  for(int tick=0;tick<48;++tick){
+   hostTime+=100;
+   int steer=0;
+   if(!park::measuredParkingWallSteering(hostPose,fieldSign,line,steer))return false;
+   if(tick==0&&steer*dir>=0)return false;
+   const float ds=8.4f*park::motorDirectionForFieldMotion(fieldSign);
+   park::advanceParkingPose(truePose,steer,ds);
+   hostPose.x_mm=truePose.x_mm;hostPose.heading_deg=truePose.heading_deg+5.0f;
+   encoder+=ds;
+  }
+  if(fabsf(truePose.y_mm-line)>8.0f)return false;
+  // A short rail echo alone must never become a wall reference.
+  hostWallRangeOverride=60.0f;
+  hostTime+=300;
+  int steering=8;
+  if(park::measuredParkingWallSteering(hostPose,fieldSign,line,steering)||steering!=8)return false;
+  hostWallRangeOverride=NAN;
+ }
+ return true;
+}
+
 int main(){int total=0,bad=0,captured=0,safeRejected=0;
  if(!checkRailFaces()){std::cout<<"RAIL FACES FAIL\n";return 1;}
  std::cout<<"RAIL FACES PASS\n";
+ if(!checkMeasuredWallSteering()){std::cout<<"MEASURED WALL STEERING FAIL\n";return 1;}
+ std::cout<<"MEASURED WALL STEERING PASS\n";
  for(int dir:{-1,1})for(int fault=0;fault<8;++fault)if(!checkFixedTurnSlip(dir,fault)){
   ++bad;std::cout<<"FIXED TURN SLIP FAIL "<<dir<<"/"<<fault<<"\n"<<robot_logger.lines.str();
  }
@@ -868,7 +903,7 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
     cpp=destination/'check.cpp';exe=destination/'check.exe';cpp.write_text(fixture)
     subprocess.run([shutil.which('g++'),'-std=c++17','-O2','-I',str(ROOT/'include'),'-I',str(ROOT/'local_workspace/later-laps'),str(cpp),'-o',str(exe)],check=True)
     r=subprocess.run([str(exe)],capture_output=True,text=True);(destination/'output.txt').write_text(r.stdout)
-    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('RAIL FACES','REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOG90','LOG91/92','LOG95/96','LOG97','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
+    print('\n'.join(line for line in r.stdout.splitlines() if line.startswith(('RAIL FACES','MEASURED WALL STEERING','REGISTRATION','LOG23','LOG28','LOG40','LOG62','LOG67','LOG70','LOG90','LOG91/92','LOG95/96','LOG97','LOGGED CAPTURE','FIXED FOUR STROKES','FIXED TURN SLIP','COLLISION','SEQUENCE FAIL','FINAL SEQUENCE'))))
     raise SystemExit(r.returncode)
 
 if __name__=='__main__':main()

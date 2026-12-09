@@ -65,6 +65,11 @@ uint8_t classFrames = 0;
 bool scanArmed = false;
 bool scanLineEstablished = false;
 bool scanWallRegistered = false;
+struct ParkingWallTrack {
+    uint32_t sequence=0, sampledMs=0;
+    int direction=0;
+    float rangeMm=NAN, anchorRangeMm=NAN, anchorDistanceMm=0.0f, rangeSlope=0.0f;
+} wallTrack;
 int8_t scanFieldSign = -1;
 float cwLeftRailOffsetMm = 0.0f;
 bool cornerUsesWallArc = false;
@@ -119,7 +124,7 @@ constexpr int FREE_NORMAL_SCAN_APPROACH_SPEED = 155;
 constexpr int FRESH_MARKER_SCAN_SPEED = 84;
 constexpr int FREE_CAPTURE_SPEED = 145;
 constexpr int CW_CORNER_SCAN_SPEED = 94;
-constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261208_cw_park_scan_lead";
+constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261208_tof_wall_steering";
 uint32_t fixedProgressMs = 0;
 float fixedProgress = 0.0f;
 float fixedStepStartHeading = 0.0f;
@@ -492,7 +497,9 @@ bool updateOuterWallReference(bool initial)
         Serial.println(correction,1);
         return true;
     }
-    const float maxResidual = rollingReference ? (routeTurnSign<0 && !earlyCwCornerReference ? 45.0f : 75.0f) :
+    const bool ccwOuterReference = rollingReference && routeTurnSign>0 && state==FP_APPROACH_OUTER;
+    const float maxResidual = rollingReference ? (ccwOuterReference ? 150.0f :
+        routeTurnSign<0 && !earlyCwCornerReference ? 45.0f : 75.0f) :
         (initial ? 150.0f : (trimRollingWall ? 60.0f : (acrossClearGap ? 18.0f : 10.0f)));
     // Rail echoes shorten the range. A larger positive residual can be a
     // real outward drift, but only accept it with a clear fan and stable samples.
@@ -765,6 +772,76 @@ int fieldLineSteering(
         -OBSTACLE_FINAL_PARKING_LINE_MAX_STEERING,
         OBSTACLE_FINAL_PARKING_LINE_MAX_STEERING);
     return static_cast<int>(steering);
+}
+
+bool measuredParkingWallSteering(const PositionEstimate &pose, int fieldSign,
+                                 float targetY, int &steering)
+{
+    if (practiceMode || !scanWallRegistered ||
+        fabsf(wrap180(pose.heading_deg-baseHeadingDeg()))>20.0f) return false;
+    if (wallTrack.direction!=fieldSign)
+    {
+        wallTrack=ParkingWallTrack{};
+        wallTrack.direction=fieldSign;
+    }
+    const float sensorOffset=outerSensor==TOF_LEFT ? OBSTACLE_TOF_LEFT_LOCAL_Y_MM :
+        -OBSTACLE_TOF_RIGHT_LOCAL_Y_MM;
+    const float targetRange=targetY-OBSTACLE_SOUTH_OUTER_WALL_Y_MM-sensorOffset;
+    const uint32_t now=millis();
+    TofDiagnosticSnapshot snapshot{};
+    if (get_tof_diagnostic_snapshot(outerSensor,snapshot) &&
+        now-snapshot.sampled_ms<=120U && snapshot.sequence!=wallTrack.sequence)
+    {
+        wallTrack.sequence=snapshot.sequence;
+        // The nearer echo is still used by the marker scan. Use a separate
+        // longer, continuous return for wall steering through the rail fan.
+        float wallRange=-1.0f;
+        for (uint8_t i=0;i<snapshot.stored_object_count;++i)
+        {
+            const auto &echo=snapshot.objects[i];
+            if (echo.hardware_valid && echo.filter_accepted &&
+                echo.distance_mm>=OBSTACLE_FINAL_PARKING_WALL_MIN_MM && echo.distance_mm<=450)
+                wallRange=fmaxf(wallRange,echo.distance_mm);
+        }
+        if (wallRange>0.0f)
+        {
+            // Compensate only for the side sensor's mounting offset and
+            // look angle. The lateral coordinate still comes from the echo.
+            PositionEstimate onLine=pose;
+            onLine.y_mm=targetY;
+            wallRange+=targetRange-expectedOuterWallRange(outerSensor,onLine);
+        }
+        const bool tracking=isfinite(wallTrack.rangeMm) && now-wallTrack.sampledMs<=220U;
+        const bool continuous=tracking && fabsf(wallRange-wallTrack.rangeMm)<=25.0f;
+        if (wallRange>0.0f && (continuous ||
+            (!tracking && (fabsf(wallRange-targetRange)<=22.0f || earlyWallReferenceClearOfMarkers(pose)))))
+        {
+            const float distance=get_distance();
+            if (!tracking)
+            {
+                wallTrack.rangeMm=wallRange;
+                wallTrack.anchorRangeMm=wallRange;
+                wallTrack.anchorDistanceMm=distance;
+                wallTrack.rangeSlope=0.0f;
+            }
+            else
+            {
+                wallTrack.rangeMm+=0.45f*(wallRange-wallTrack.rangeMm);
+                const float travelled=fabsf(distance-wallTrack.anchorDistanceMm);
+                if (travelled>=25.0f)
+                {
+                    wallTrack.rangeSlope=clampFloat((wallRange-wallTrack.anchorRangeMm)/travelled,-0.25f,0.25f);
+                    wallTrack.anchorRangeMm=wallRange;
+                    wallTrack.anchorDistanceMm=distance;
+                }
+            }
+            wallTrack.sampledMs=snapshot.sampled_ms;
+        }
+    }
+    if (!isfinite(wallTrack.rangeMm) || now-wallTrack.sampledMs>180U) return false;
+    const float error=wallTrack.rangeMm-targetRange;
+    steering=static_cast<int>(lroundf(clampFloat(routeTurnSign*(0.6f*error+85.0f*wallTrack.rangeSlope),-14.0f,14.0f)));
+    return true;
 }
 
 void driveFieldLine(int8_t fieldMotionSign, float targetY, int speed)
@@ -1369,6 +1446,7 @@ bool driveCheckedParkingApproach(const PositionEstimate &pose, bool outer)
     int steering = 0;
     if (!parkingApproachSteering(pose,outer,steering))
         return false;
+    if (outer) measuredParkingWallSteering(pose,+1,parkingScanLineY(),steering);
     const int direction = motorDirectionForFieldMotion(+1);
     int speed = parkingApproachSpeed(pose,OBSTACLE_FINAL_PARKING_APPROACH_SPEED);
     // Keep the longer swept preview at higher speed. For the unregistered
@@ -2150,6 +2228,7 @@ void final_parking_reset()
     scanArmed = false;
     scanLineEstablished = false;
     scanWallRegistered = false;
+    wallTrack=ParkingWallTrack{};
     scanFieldSign = -1;
     cwLeftRailOffsetMm = 0.0f;
     cornerUsesWallArc = cornerUsesWideLine = cornerNeedsScanLead = cornerFinishPending = false;
@@ -2587,9 +2666,11 @@ bool final_parking_update(int8_t turn_sign)
             }
         }
         const int direction=rolling ? 1 : motorDirectionForFieldMotion(-1);
-        const int steering=!rolling ? wallMergeSteering(pose,-1,targetY) : scanLineEstablished
+        int steering=!rolling ? wallMergeSteering(pose,-1,targetY) : scanLineEstablished
             ? fieldLineSteering(pose,routeTurnSign,parkingScanLineY())
             : cornerWallSteering(pose,cornerUsesWallArc,cornerUsesWideLine);
+        if (rolling && scanLineEstablished)
+            measuredParkingWallSteering(pose,routeTurnSign,targetY,steering);
         const int preview=parkingRollingPreviewMm();
         ObstacleSeatInfo lastRed;
         const bool checkPassSide=rolling && cornerUsesWallArc && cwLastOuterRedForArc(lastRed);
@@ -2902,6 +2983,8 @@ bool final_parking_update(int8_t turn_sign)
             steering=cwCornerParkingScan() ? cwCornerRailSteering(pose,stopX)
                 : static_cast<int>(clampFloat(steering,-8.0f,8.0f));
         }
+        if (!reverseAlignment && scanLineEstablished)
+            measuredParkingWallSteering(pose,scanFieldSign,scanY,steering);
         const float freeLead=scanFieldSign<0
             ? pose.x_mm-OBSTACLE_FINAL_PARKING_SCAN_START_X_MM
             : 65.0f-pose.x_mm;

@@ -39,6 +39,10 @@ complete source cannot be obtained.
 
 ## Received runs
 
+### CCW wall approach, log 7 (2026-12-08)
+
+[Complete original](20261208_log_007_ccw.txt), SHA-256 `64de161ee9cf50fa7806364c40a10838cf0f8e92e63f7660c9c1a276921829fe`. Firmware reports `20261208_ccw_approach_retry`. The driver reported the robot was too close to the wall. It completed three laps, took the right-side CCW approach, and stalled during the reverse rail scan before the fixed parking strokes. The initial wall correction was 116.4 mm. The right ToF then dropped from 254 mm when the scan began to 228–231 mm before the stall, while the estimated expected range stayed near 255 mm.
+
 ### New venue CW follow-up (2026-12-08)
 
 The four original files are complete as saved. All report CW and the diagnostic module build `Dec__8_2026_12_44_50`. Logs 3 and 6 also include distinct path revisions. Logs 4 and 5 end before the path module reports its revision.
