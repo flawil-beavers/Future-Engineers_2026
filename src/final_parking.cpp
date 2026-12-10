@@ -47,7 +47,9 @@ enum FinalParkingState : uint8_t
     FP_APPROACH_WALL_CLEAR,
     FP_CORNER_TO_WALL,
     FP_LEFT_TO_WALL,
-    FP_CW_LEFT_REVERSE_MERGE
+    FP_CW_LEFT_REVERSE_MERGE,
+    FP_SCAN_RECOVERY_BRAKE,
+    FP_SCAN_RECOVERY_DRIVE
 };
 
 FinalParkingState state = FP_IDLE;
@@ -91,6 +93,9 @@ int8_t scanAlignSign = 1;
 uint8_t scanAlignTurns = 0;
 uint8_t scanGeometryRetries = 0;
 uint32_t scanAlignStartMs = 0;
+bool scanClearanceRetryUsed = false;
+int8_t scanRecoverySign = 0;
+float scanRecoveryLookahead = 65.0f;
 
 PositionEstimate lastLeadingMarkerPose{};
 float lastLeadingMarkerRange = 0.0f;
@@ -132,7 +137,7 @@ constexpr int FREE_NORMAL_SCAN_APPROACH_SPEED = 155;
 constexpr int FRESH_MARKER_SCAN_SPEED = 84;
 constexpr int FREE_CAPTURE_SPEED = 145;
 constexpr int CW_CORNER_SCAN_SPEED = 94;
-constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261209_park_reverse_scan";
+constexpr char PARKING_APPROACH_REVISION[] = "[FINAL PARK] revision=20261210_scan_clearance_recovery";
 uint32_t fixedProgressMs = 0;
 float fixedProgress = 0.0f;
 float fixedStepStartHeading = 0.0f;
@@ -1905,6 +1910,73 @@ bool ccwReverseWallAlignmentSafe(PositionEstimate pose)
     return false;
 }
 
+// Recover on the start straight, using the same steering and swept checks
+// for preflight and execution. Start a fresh scan with room for the wall fan.
+bool scanRecoveryReady(const PositionEstimate &pose)
+{
+    return scanLeadRemaining(pose)>=120.0f &&
+        linePoseReady(pose,markerScanLineY(pose)) &&
+        fabsf(wrap180(pose.heading_deg-baseHeadingDeg()))<=4.0f;
+}
+
+bool scanRecoveryWithinBounds(const PositionEstimate &pose,int sign)
+{
+    const float startStraightLimit=OBSTACLE_PARKING_FIXED_DOTTED_LINE_X_MM-
+        OBSTACLE_FINAL_PARKING_FRONT_OVERHANG_MM-15.0f;
+    return scanFieldSign*pose.x_mm>=-fminf(startStraightLimit,scanAlignmentFarX()) &&
+        (sign!=scanFieldSign || scanLeadRemaining(pose)>=75.0f);
+}
+
+bool scanRecoveryCommand(const PositionEstimate &pose,int sign,float lookahead,
+                         int preview,int &steering)
+{
+    const int direction=motorDirectionForFieldMotion(sign);
+    steering=wallMergeSteering(pose,sign,markerScanLineY(pose),lookahead);
+    if (scanCommandSafe(pose,direction,steering,preview)) return true;
+    if (sign==scanFieldSign) return false;
+    // A front wheel can swing into the first rail even when the car can
+    // back straight away from it. Establish space before reapplying steering.
+    steering=0;
+    return scanCommandSafe(pose,direction,steering,preview);
+}
+
+bool planScanClearanceRecovery(const PositionEstimate &start)
+{
+    for (const int8_t sign : {static_cast<int8_t>(-scanFieldSign),scanFieldSign})
+    for (const float lookahead : {65.0f,40.0f,90.0f})
+    {
+        PositionEstimate pose=start;
+        const int direction=motorDirectionForFieldMotion(sign);
+        for (int travel=0;travel<=400;travel+=2)
+        {
+            serviceEntryPlanner();
+            int steering=0;
+            if (!scanRecoveryWithinBounds(pose,sign)) break;
+            if (scanRecoveryReady(pose) &&
+                scanCommandSafe(pose,motorDirectionForFieldMotion(scanFieldSign),0,25))
+            {
+                scanRecoverySign=sign;
+                scanRecoveryLookahead=lookahead;
+                return true;
+            }
+            if (!scanRecoveryCommand(pose,sign,lookahead,17,steering)) break;
+            advanceParkingPose(pose,steering,2.0f*direction);
+        }
+    }
+    return false;
+}
+
+bool beginScanClearanceRecovery()
+{
+    if (practiceMode || cornerFinishPending || scanClearanceRetryUsed) return false;
+    scanClearanceRetryUsed=true;
+    stop(true);
+    stateStartMs=millis();
+    state=FP_SCAN_RECOVERY_BRAKE;
+    Serial.println("[FINAL PARK] Reposition before the first rail and rescan");
+    return true;
+}
+
 void resetScanClassFrames()
 {
     classFrames = 0;
@@ -2436,6 +2508,8 @@ void final_parking_reset()
     scanAlignSign = 1;
     scanAlignTurns = 0;
     scanGeometryRetries = 0;
+    scanClearanceRetryUsed = false;
+    scanRecoverySign = 0;
     scanAlignStartMs = 0;
     trailingCandidateStored = false;
     latestWallRange = 0.0f;
@@ -2843,7 +2917,8 @@ bool final_parking_update(int8_t turn_sign)
          state == FP_CAPTURE_ALIGN_DRIVE || state == FP_CAPTURE_ALIGN_BRAKE ||
          state == FP_APPROACH_WALL_CLEAR || state == FP_FIXED_APPROACH ||
          state == FP_CORNER_TO_WALL || state == FP_LEFT_TO_WALL ||
-         state == FP_CW_LEFT_REVERSE_MERGE) &&
+         state == FP_CW_LEFT_REVERSE_MERGE || state == FP_SCAN_RECOVERY_DRIVE ||
+         state == FP_SCAN_RECOVERY_BRAKE) &&
         !checkMotionHealth(pose))
         return true;
 
@@ -3093,7 +3168,11 @@ bool final_parking_update(int8_t turn_sign)
             }
             scanAlignSign = scanFieldSign<0 && pose.x_mm < 1000.0f ? 1 : -1;
             if (cwLeftParkingScan() && !scanAlignmentPreflight(registered,&scanAlignSign))
-            { abortParking("cw_left_local_alignment_clearance"); return true; }
+            {
+                if (!beginScanClearanceRecovery())
+                    abortParking("cw_left_local_alignment_clearance");
+                return true;
+            }
             if (!cwLeftParkingScan()) scanAlignmentPreflight(registered,&scanAlignSign);
             scanAlignStartMs = millis();
             scanAlignTurns = 0;
@@ -3197,6 +3276,56 @@ bool final_parking_update(int8_t turn_sign)
         return true;
     }
 
+    if (state == FP_SCAN_RECOVERY_BRAKE)
+    {
+        if (!parkingEntryBrakeReady()) return true;
+        if (scanRecoverySign!=0)
+        {
+            if (!scanRecoveryReady(pose))
+            { abortParking("scan_recovery_stopped_off_line"); return true; }
+            stop(false);
+            servo_disabled=false;
+            set_steering(0);
+            steer(0);
+            scanRecoverySign=0;
+            state=FP_SCAN_SETTLE;
+            return true;
+        }
+        scanPhase=0;
+        classFrames=0;
+        wallTrack=ParkingWallTrack{};
+        if (!planScanClearanceRecovery(pose))
+        { abortParking("scan_clearance_recovery_unavailable"); return true; }
+        stateStartDistance=get_distance();
+        stateStartMs=millis();
+        state=FP_SCAN_RECOVERY_DRIVE;
+    }
+
+    if (state == FP_SCAN_RECOVERY_DRIVE)
+    {
+        if (scanRecoveryReady(pose))
+        {
+            stop(true);
+            stateStartMs=millis();
+            state=FP_SCAN_RECOVERY_BRAKE;
+            return true;
+        }
+        const int direction=motorDirectionForFieldMotion(scanRecoverySign);
+        const int preview=static_cast<int>(fmaxf(17.0f,parkingRollingPreviewMm()));
+        int steering=0;
+        if (!scanRecoveryCommand(pose,scanRecoverySign,scanRecoveryLookahead,preview,steering))
+        { abortParking("scan_clearance_recovery_limit"); return true; }
+        PositionEstimate ahead=pose;
+        advanceParkingPose(ahead,steering,static_cast<float>(preview*direction));
+        if (millis()-stateStartMs>9000U || distanceSince(stateStartDistance)>400.0f ||
+            !scanRecoveryWithinBounds(ahead,scanRecoverySign))
+        { abortParking("scan_clearance_recovery_limit"); return true; }
+        servo_disabled=false;
+        set_steering(steering);
+        set_speed(direction*FIXED_ENTRY_SCAN_SPEED);
+        return true;
+    }
+
     if (state == FP_SCAN_DRIVE)
     {
         const bool closeWallBefore=cwCloseWallRecovery;
@@ -3239,6 +3368,16 @@ bool final_parking_update(int8_t turn_sign)
         }
         if (!reverseAlignment && scanLineEstablished)
             measuredParkingWallSteering(pose,scanFieldSign,scanY,steering);
+        if (!practiceMode && selectedApproach==ParkingApproach::CcwCorner &&
+            scanFieldSign>0 && scanLineEstablished && scanPhase<=2 &&
+            scanLeadRemaining(pose)<180.0f && pose.y_mm<=scanY+5.0f)
+        {
+            // A wall echo can stay nearly constant even as a few degrees
+            // of outward yaw use up the reserve at the first rail (log 43).
+            // Keep the heading correction while the rail echo takes over.
+            const int parallel = parkingParallelSteering(pose,direction);
+            if (parallel<steering) steering=parallel;
+        }
         const float freeLead=scanFieldSign<0
             ? pose.x_mm-OBSTACLE_FINAL_PARKING_SCAN_START_X_MM
             : 65.0f-pose.x_mm;
@@ -3283,7 +3422,13 @@ bool final_parking_update(int8_t turn_sign)
             {
                 steering=0;
                 if (!scanCommandSafe(pose,direction,steering,slowPreview))
-                { abortParking("scan_motion_clearance"); return true; }
+                {
+                    const bool firstCcwRail=selectedApproach==ParkingApproach::CcwCorner &&
+                        scanFieldSign>0 && scanPhase<=2;
+                    if (!firstCcwRail || !beginScanClearanceRecovery())
+                        abortParking("scan_motion_clearance");
+                    return true;
+                }
             }
         }
         servo_disabled=false;

@@ -967,6 +967,45 @@ bool checkCwLocalScanFromLog9(unsigned long cadence){
  return fabsf(rearX-OBSTACLE_PARKING_NOMINAL_MOVING_INNER_FACE_X_MM)<=10.f;
 }
 
+bool checkFirstRailRecovery(int log){
+ namespace park=parking_module;
+ const int dir=log==43 ? 1 : -1;
+ startCapture(dir,247.5f,0);
+ for(auto &seat:seats)seat.confirmed=seat.injected=false;
+ for(int id : (log==37 ? std::initializer_list<int>{0,7,11,15,18,23}
+          : log==40 ? std::initializer_list<int>{0,11,17,18,23}
+                    : std::initializer_list<int>{1,5,7,11,14,18})){
+  seats[id].confirmed=seats[id].injected=true;
+  seats[id].red=id==18 || (log==37 && id==7) ||
+      (log==43 && (id==1||id==7||id==11));
+ }
+ park::selectedApproach=dir>0 ? ParkingApproach::CcwCorner : ParkingApproach::CwAfterRed;
+ park::scanFieldSign=1;
+ park::scanWallRegistered=true;
+ park::scanPhase=dir>0 ? 2 : 0;
+ park::state=dir>0 ? park::FP_SCAN_DRIVE : park::FP_APPROACH_BRAKE;
+ hostPose=truePose=log==37 ? PositionEstimate{-272.7f,-1078.7f,180.4f}
+     : log==40 ? PositionEstimate{-259.1f,-1083.3f,179.6f}
+               : PositionEstimate{140.5f,-1221.9f,353.1f};
+ if(dir>0 && !park::beginScanClearanceRecovery())return false;
+ for(int i=0;i<600 && !park::aborted;++i){
+  park::final_parking_update(dir);
+  if(park::state==park::FP_SCAN_DRIVE){
+   return park::scanClearanceRetryUsed && park::scanPhase==0 &&
+       park::scanRecoveryReady(hostPose) && !park::beginScanClearanceRecovery();
+  }
+  if(command){
+   const float ds=command*.020f;
+   if(!park::parkingEntryPoseSafe(truePose,steeringCommand,0))return false;
+   park::advanceParkingPose(hostPose,steeringCommand,ds);
+   park::advanceParkingPose(truePose,steeringCommand,ds);
+   encoder+=ds;
+  }
+  hostTime+=20;
+ }
+ return false;
+}
+
 int main(){int total=0,bad=0,captured=0,safeRejected=0;
  float maxRearError=0,maxLateralError=0,maxHeadingError=0;
  if constexpr(OBSTACLE_PARKING_LIMIT_THICKNESS_MM==32.0f){
@@ -976,6 +1015,13 @@ int main(){int total=0,bad=0,captured=0,safeRejected=0;
    if(!checkCwLocalScanFromLog9(cadence)){std::cout<<"NEW VENUE LOCAL CW SCAN FAIL "<<cadence<<"\n";return 1;}
   }
   std::cout<<"NEW VENUE LOCAL CW SCAN PASS AT 30 AND 100 MS\n";
+  for(int log:{37,40,43}){
+   if(!checkFirstRailRecovery(log)){
+    std::cout<<"NEW VENUE FIRST RAIL RECOVERY FAIL "<<log<<"\n"<<robot_logger.lines.str();
+    return 1;
+   }
+  }
+  std::cout<<"NEW VENUE FIRST RAIL RECOVERY PASS (CW 37/40, CCW 43)\n";
  }
  if(!checkRailFaces()){std::cout<<"RAIL FACES FAIL\n";return 1;}
  std::cout<<"RAIL FACES PASS\n";

@@ -5204,6 +5204,41 @@ void applyDiscoveryTargetNudge(
                     }
                 }
             }
+            // CW logs 13/36: after the first left GREEN, the outer seat
+            // stayed at the edge while the midpoint aim favoured the inner
+            // seat. Bias the view only when the outer seat would leave the
+            // useful image and the other seat still fits after the change.
+            const uint8_t left = bestStation * COURSE_SEATS_PER_STATION + 1;
+            if (!checkedAimHint && routeTurnSign < 0 &&
+                bestStation % COURSE_STATIONS_PER_SECTION != 0 &&
+                unresolved0 && unresolved1)
+            {
+                const uint8_t previous = left-COURSE_SEATS_PER_STATION;
+                const auto passedGreen = [](uint8_t id) {
+                    const CandidateSeat &seat = seats[id];
+                    return seat.confirmed && seat.injected && !seat.red;
+                };
+                const bool firstGreen = passedGreen(previous) ||
+                    (bestStation % COURSE_STATIONS_PER_SECTION == 2 &&
+                     !seats[previous].confirmed && !seats[previous-1].confirmed &&
+                     passedGreen(previous-COURSE_SEATS_PER_STATION));
+                const float leftAfterAim = wrap180(bearing[1]-desiredNudgeDeg);
+                const float rightAfterAim = wrap180(bearing[0]-desiredNudgeDeg);
+                const float earlyBias = fminf(
+                    14.0f*smoothLaneBlend(bestForward,280.0f,420.0f),
+                    fminf(leftAfterAim-(comfortableBearingDeg-10.0f),
+                          rightAfterAim+comfortableBearingDeg-3.0f));
+                if (firstGreen && earlyBias>0.0f && leftAfterAim>rightAfterAim)
+                {
+                    const float candidate = fminf(OBSTACLE_LOOK_MAX_TARGET_NUDGE_DEG,
+                                                  desiredNudgeDeg+earlyBias);
+                    if (safeNudge(candidate))
+                    {
+                        desiredNudgeDeg = candidate;
+                        checkedAimHint = true;
+                    }
+                }
+            }
             // After a corner the two rows spread across the image rapidly.
             // Start centring while forward space is available. The normal
             // aim takes over again at the hold distance where the pair can
@@ -8870,7 +8905,7 @@ void obstacle_path_start(
     recomputeSpeedProfile(livePath);
     running = pathLength > 2;
 
-    Serial.print("[PATH] control_revision=20261208_ccw_red_observation discovery_mm_s=");
+    Serial.print("[PATH] control_revision=20261210_cw_following_green_view discovery_mm_s=");
     Serial.print(OBSTACLE_DISCOVERY_SPEED_MM_S,0);
     Serial.print(" confirmed_pass_mm_s=");
     Serial.println(OBSTACLE_LAP1_CONFIRMED_PASS_SPEED_MM_S,0);

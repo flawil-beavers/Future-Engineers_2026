@@ -1624,3 +1624,38 @@ Full original files copied unchanged and verified by SHA-256. The stick was rele
 | [20261209_log_024_ccw.txt](20261209_log_024_ccw.txt) | 144548 | `e7967b3a61908610b39aeaf8bb98f77ef1ad44390f07c82e055187cbbf7bd65f` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
 | [20261209_log_025_ccw.txt](20261209_log_025_ccw.txt) | 8358 | `94d149fcc92f7e05757f6d45b5665652a998399b139db998ee047c7422c05888` | `Dec__9_2026_11_42_42` | [PARK REAR] Drive motor locked off |
 | [20261209_log_026_ccw.txt](20261209_log_026_ccw.txt) | 141533 | `87102a3917df9b605b140f1c55abf24abd8c04955a53b7aa38838ab1bc50be8f` | `Dec__9_2026_11_42_42` | SYSTEM DISABLED |
+
+## Obstacle follow-up logs 35–43 (2026-12-09 series)
+
+The original exports were copied and verified by SHA-256. All report diagnostic
+build `Dec__9_2026_14_47_53`. Runs that reached parking report
+`20261209_park_reverse_scan`. Elapsed times start at the run start event.
+
+| Original | Bytes | SHA-256 | Recorded outcome |
+| --- | ---: | --- | --- |
+| [CW 35](20261209_log_035_cw.txt) | 155037 | `62fc7468228c13d891d48c1c414e9eb6bc18ee91bdb7250c1e4e7fb6e0304636` | Complete, 136.558 s |
+| [CW 36](20261209_log_036_cw.txt) | 162021 | `ee8b48e6a95f5e594784ec7e425c96585f797cb369e091fe8ee3582fe31e4907` | Complete, 162.320 s |
+| [CW 37](20261209_log_037_cw.txt) | 112305 | `059ef75486ff82430ef2718a1a5f3b7f6f529ea8613c5284aab7c40b44176950` | Aborted at 96.943 s, `cw_left_local_alignment_clearance` |
+| [CW 38](20261209_log_038_cw.txt) | 14550 | `9f9ffe16c0278a725da25d436b790d153a8149a244b9df0d562f5d32541d5922` | Stopped at 16.473 s, `mode_pause` |
+| [CW 39](20261209_log_039_cw.txt) | 152778 | `305de9deb181c04a595690d2c92540c06c99b59ff32737f407ad9f919d8a34a6` | Complete, 131.798 s |
+| [CW 40](20261209_log_040_cw.txt) | 117404 | `fff4195ea8c8dd8d7062a0fa22f052b89299f6cefe823aed45419a590ffaac60` | Aborted at 110.556 s, `cw_left_local_alignment_clearance` |
+| [CW 41](20261209_log_041_cw.txt) | 130792 | `c337e60d1f0159f6311038b3c20ecaf8f4570f2833d8579bac3dc674ff8a9565` | Complete, 130.976 s |
+| [CW 42](20261209_log_042_cw.txt) | 144376 | `af62456a36dd99c06681290c0970b52804433f72f65113bc780721de66ebad47` | Complete, 122.327 s |
+| [CCW 43](20261209_log_043_ccw.txt) | 110478 | `f95a2ce1b6c47689503a07725105bb910be9156affc1d8c761af243c2affbe22` | Aborted at 93.518 s, `scan_motion_clearance` |
+
+- [CW 13](20261209_log_013_cw.txt#L365) and [CW 36](20261209_log_036_cw.txt#L458)
+  confirmed effective GREEN at both left positions 1 and 3 in the straight
+  after the start. CW 13 briefly voted for the far sign at 745 mm, then
+  lost it while turning. Both runs saw the later seat at bearings around 39°
+  before the view recovered. The final confirmations came at estimated
+  camera ranges of 284 mm (CW 13) and 329 mm (CW 36).
+- [CW 37](20261209_log_037_cw.txt#L749) and [CW 40](20261209_log_040_cw.txt)
+  ended before either rail was scanned. A stable side-wall measurement
+  corrected the estimated Y by +69.6 and +65.2 mm respectively. The existing
+  short alignment plans could not reacquire the scan line from the corrected
+  poses. Both completed three laps.
+- [CCW 43](20261209_log_043_ccw.txt#L729) ended at the first rail after all three
+  laps. Y moved towards the rail tips while the vehicle was angled about 7°
+  towards the wall. The side range fell from about 260 to 58 mm at the rail,
+  then the forward clearance preview failed. The log establishes the software
+  abort. Physical contact was not reported for these three parking failures.
